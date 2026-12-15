@@ -16,3 +16,15 @@ export function topic(q,label){
  if(/why|count|sale|ทำไม|ยอดขาย/i.test(q))return label
  return -1
 }
+
+// Second approved wording for each topic, in English and Thai.
+const alternatives=[
+ ['A payment counts when money comes in and the label is QR merchant sale. The bank has not verified it.','นับเงินเข้าเมื่อระบุว่าเป็นยอดขาย QR เท่านั้น ธนาคารไม่ได้ยืนยันรายการนี้'],
+ ['A transfer between your accounts moves existing money. It is excluded from sales.','เงินที่ย้ายระหว่างบัญชีของคุณไม่ใช่รายได้ใหม่ จึงไม่นับเป็นยอดขาย'],
+ ['We skip refunds and reversals and leave earlier sales unchanged.','ข้ามรายการคืนเงินและกลับรายการ โดยไม่ลดยอดขายเดิม'],
+ ['Other entries stay out of sales until you correct the label. Cash payments are outside this review.','รายการอื่นไม่นับเป็นยอดขายจนกว่าจะแก้ประเภท และไม่รวมเงินสด'],
+ ['Reset clears this review. Your file stays in the tab. Only preset demo topics can use AI.','รีเซ็ตเพื่อล้างรายการ ไฟล์อยู่ในแท็บนี้ AI ใช้เฉพาะหัวข้อสาธิตที่กำหนดไว้'],
+ ['The example gives QR flow 35%, tenure 25%, inventory 20% and obligations 20%. It cannot estimate default risk.','ตัวอย่างให้น้ำหนักยอด QR 35% ระยะเวลาเช่า 25% สินค้า 20% และภาระหนี้ 20% ใช้ประเมินการผิดนัดไม่ได้'],
+ ['The Bank of Thailand publishes responsible lending guidance. This demo has no endorsement and cannot decide loans.','ธปท. มีแนวทางการให้สินเชื่ออย่างรับผิดชอบ ตัวอย่างนี้ไม่ได้รับการรับรองและไม่ตัดสินสินเชื่อ']
+]
+kb.forEach((row,i)=>row.push(...alternatives[i]))

@@ -16,9 +16,15 @@ Consent, open the synthetic sample, inspect March, change entry 1 to Other and w
 - The isolated V1 sandbox uses fictional favorable ratings times the blueprint weights. No real ratings, stall documents, photos, location or bureau data. No validated mapping from flows to ratings exists. Assess necessity, consent, fairness, provenance and leakage before considering any signal.
 - kb.mjs and SKILL.md define local help. Product rules come from this implementation and weights from the supplied V1 blueprint. [BOT context](https://www.bot.or.th/en/financial-innovation/sustainable-finance/Responsible-Lending.html) provides background only.
 
-## Optional AI
+## Local-first explanations
 
-In zsh run `read -rs 'OPENAI_API_KEY?API key: '`, then `export OPENAI_API_KEY`, then start or restart `node server.mjs` from that shell. Unset with `unset OPENAI_API_KEY` after stopping. Requires outbound HTTPS and API access to gpt-4.1-mini. [Responses API](https://developers.openai.com/api/reference/cli/resources/responses) uses store=false and a fixed pair of KB phrasings. Only exact matches display as AI-selected. Missing credentials, errors, timeout or invalid wording use Local guide. Mock-tested only. No free text or uploaded data reaches the model. Keep keys out of files and screenshots.
+Run Ollama locally with llama3.2:3b installed (check with `ollama list`, download once if necessary with `ollama pull llama3.2:3b`). Start the Ollama app or `ollama serve`, then `node server.mjs`. No hosted account or internet is needed after installing the runtime and weights. Ollama and model weights are separate local prerequisites, not copied into Git. Use only trusted local model tags. For offline-only operation disable cloud features in Ollama as well.
+
+- Default `LLM_PROVIDER=ollama` uses [Ollama chat](https://docs.ollama.com/api/chat) at 127.0.0.1:11434. Override with `OLLAMA_MODEL=llama3.2:3b node server.mjs`. The initial screen shows configuration. After asking, the source line shows which provider actually responded.
+- `LLM_PROVIDER=off node server.mjs` uses the built-in guide only.
+- Optional external mode in zsh: run `read -rs 'OPENAI_API_KEY?API key: '`, then `export OPENAI_API_KEY`, then `LLM_PROVIDER=openai node server.mjs`. Stop with Ctrl+C and run `unset OPENAI_API_KEY`. Requires outbound HTTPS and access to gpt-4.1-mini. The [Responses API](https://developers.openai.com/api/reference/cli/resources/responses) uses store=false. Only the external adapter was mock-tested. An API key alone never enables it.
+
+Restart the server after configuration or policy changes. provider.mjs loads SKILL.md and retrieves two curated KB variants by topic and language. The model selects one using constrained JSON. The server validates the index and supplies all displayed wording. It cannot produce open-ended text. Model requests contain the policy and one preset topic only. No uploaded data or user question goes to either provider. Failure, timeout or malformed replies fall back to Local guide, never another model. Tests cover both adapters and fallback. The live local model was checked in English and Thai.
 
 Loopback only, static allowlist, origin check on POST, no application logs or database. Reset reloads the page. The original file and browser-managed history remain under user control. No authentication or rate limiting. Do not expose to a network.
 

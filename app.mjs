@@ -50,12 +50,12 @@ async function ask(){
  const prefix=id<4?(lang===1?(id===0?'Counted':'Excluded')+' · '+labels[id]+' — ':(id===0?'นับยอดขาย · ':'ไม่นับยอดขาย · '))+(r.label!==r.original?(lang===1?'Manual correction. ':'แก้ไขด้วยตนเอง '):''):''
  let response={answer:kb[id][lang],mode:'Local guide'}
  $('answer').textContent=prefix+response.answer
- $('cite').textContent=response.mode+' · '+kb[id][0]
+ $('cite').textContent=response.mode+' · '+kb[id][0]+(sample?' · Checking guide…':'')
  if(id===6)$('cite').href=bot
  if(sample)try{
   response=await (await fetch('/help',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,lang})})).json()
   if(version===revision){$('answer').textContent=prefix+response.answer;$('cite').textContent=response.mode+' · '+kb[id][0]}
- }catch{}
+ }catch{if(version===revision)$('cite').textContent='Local guide · '+kb[id][0]}
 }
 const values=[80,60,50,70]
 function recalc(){$('result').textContent='Illustrative index · '+score(values).toFixed(2)+' / 100'}
@@ -66,3 +66,6 @@ function recalc(){$('result').textContent='Illustrative index · '+score(values)
  $('ratings').append(label)
 })
 recalc()
+fetch('/mode').then(r=>r.json()).then(({mode})=>{
+ $('mode').textContent='Sample help · '+mode+'　 /　 CSV · Local guide only'
+}).catch(()=>{})
