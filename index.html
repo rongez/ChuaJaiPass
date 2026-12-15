@@ -1,0 +1,19 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ChuaJai Pass · Sales review</title><link rel=stylesheet href=style.css>
+<header><strong><b>✓</b> ChuaJai Pass</strong><span>Private preview</span><button id=reset>↺ Reset</button></header>
+<main><small>MERCHANT WORKSPACE　 /　 BANGKOK</small><h1>QR sales review</h1>
+<p>Separate customer payments from transfers and refunds. Cash is missing from statements. No lending decisions.</p>
+<section id=start><div class=hero><small>SYNTHETIC STATEMENT</small><h2>Fresh market stall</h2>January – March 2026 · 12 entries
+<div class=art aria-hidden=true>▥　 ▥　 ▥</div></div>
+<h2>Review your data privately</h2>
+<p>Use fictional data only. Files are processed in memory in this tab. Reset clears the review. Optional AI help uses preset text only. Uploaded rows and questions stay local.</p>
+<label><input type=checkbox id=agree> I consent to local statement analysis.</label>
+<div class=actions><button class=primary id=load disabled>Review sample →</button><button id=upload disabled>Choose CSV</button><input hidden type=file id=file accept=".csv"></div>
+<details><summary>CSV format & limits</summary>UTF-8 · 64 KiB · 500 rows. Use date,description,amount with ISO dates, Thai or English words and signed THB amounts. No quotes, names or identifiers. <a download href=sample.csv>Download template</a></details><p id=error role=alert></p></section>
+<div hidden id=review><div id=summary class=hero></div>
+<section><small id=source></small><h2>Transactions</h2>Change a label to update totals. Confidence reflects rule strength only.
+<div id=rows></div></section>
+<section id=guide><small>EXPLANATION ONLY　 /　 EN + ไทย</small><h2>Ask about a transaction</h2><select id=pick aria-label="Selected transaction"></select>
+<form><input id=q aria-label=Question value="Why was this transaction counted as sales?" maxlength=180><button class=primary>Ask</button></form>
+<p id=answer aria-live=polite></p><a id=cite></a></section>
+<section><details><summary>Explore the illustrative V1 scorecard</summary><p>Independent fictional ratings, 0–100. Move a slider to test the proposed weights. No statement data, default probability or decision.</p><div id=ratings></div><h2 id=result></h2></details></section></div>
+<footer>ChuaJai Pass　·　Classroom prototype　·　No bank connection</footer></main><script type=module src=app.mjs></script></html>

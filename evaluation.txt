@@ -1,0 +1,15 @@
+Checks passed. Synthetic demo holdout · 16 cases · 4 per class
+
+QR-first baseline · precision / recall
+QR merchant sale 0.286 0.500
+Own-account transfer 1.000 0.250
+Refund / reversal 1.000 0.500
+Other 0.500 0.750
+Macro-F1 0.508
+
+Priority rules · precision / recall
+QR merchant sale 1.000 0.750
+Own-account transfer 1.000 0.750
+Refund / reversal 1.000 1.000
+Other 0.667 1.000
+Macro-F1 0.879
