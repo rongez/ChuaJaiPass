@@ -1,0 +1,7 @@
+{
+  "title": "Statement intake",
+  "options": [
+    "Check the extracted row count and signs against the original. Scanned pages need OCR.",
+    "Confirm each debit is negative and every page is represented before using totals."
+  ]
+}

@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>ChuaJai Pass | Vendor review</title>
+<link rel=stylesheet href="/style.css"><link rel=stylesheet href="/lab/lab.css">
+<header><strong><b>✓</b> ChuaJai Pass</strong><a href="/index.html">QR & CSV</a><button id="reset">Reset</button></header>
+<main><small>FRESH MARKET　 /　 LENDER WORKSPACE</small>
+<h1>Vendor cash flow</h1><p>Review trading activity and compare repayment scenarios. The lender makes the decision.</p>
+<section id="entry">
+<div class="hero"><small>01　 /　 STATEMENT INTAKE</small><h2>Three months at a market stall</h2>24 fictional transactions · January–March 2026
+<div class="actions"><button id="demo" disabled>Use sample PDF →</button><a href="/lab/protected.pdf" download>Download locked PDF</a></div>
+Sample password　<code>market123</code>　 ·　 <a href="/lab/market.pdf" download>Plain PDF</a></div>
+<h2>Review a local statement</h2>
+<p>Use synthetic data for this demo. Files and passwords stay in this tab. Reset clears the session. Only preset guide IDs go to the local server. No bank connection or credit decision.</p>
+<label><input type="checkbox" id="consent"> I consent to local analysis.</label>
+<form id="upload"><input required id="file" aria-label="Statement PDF" type="file" accept=".pdf"><input id="password" type="password" autocomplete="off" placeholder="PDF password if needed" aria-label="PDF password"><button class="primary" disabled id="run">Analyze PDF</button></form>
+<details><summary>Supported statement format</summary>Text PDF, 8 MiB, 30 pages, 1,500 rows. Each line needs YYYY-MM-DD or DD/MM/YYYY, a description and one amount with two decimals. Debits must use a minus sign. No balance column, scans or separate debit/credit columns. Check extracted values manually.</details>
+<div role="alert" id="error"></div></section>
+<div id="report" hidden>
+<div class="hero" id="overview"></div>
+<section><small>02　 /　 TRANSACTION REVIEW</small><h2>Check the labels</h2><p id="quality"></p>
+<details id="ledger"><summary>Inspect and correct entries</summary><p>Match shows the model’s strongest text class before rules. It is uncalibrated. Unknown words are hidden.</p><div id="rows"></div></details></section>
+<section><small>03　 /　 CASH FLOW</small><h2>Where the money went</h2><div id="months"></div>
+<p>Operating surplus estimates profit from QR sales less refund debits and business costs. Free cash also deducts personal spending and recorded debt payments. Transfers, refund credits and Other are excluded. Cash, taxes, stock changes and missing expenses can materially change the result.</p></section>
+<section><small>04　 /　 CRITERIA REVIEW</small><h2 id="index"></h2><div id="criteria"></div><p>Illustrative cash-flow index with fixed weights. No default probability, credit grade or approval threshold.</p></section>
+<section><small>05　 /　 HUMAN REVIEW</small><h2>Repayment scenarios</h2>
+<p>Fictional assumptions only. The budget uses a share of the lowest monthly free cash. The rate is an input. No pricing model or offer.</p>
+<div class="inputs"><label>Requested THB<input id="amount" type="number" value="20000" min="1" max="10000000"></label><label>Annual rate %<input id="rate" type="number" value="12" min="0" max="100" step=".1"></label><label>Budget share %<input id="share" type="number" value="30" min="1" max="100"></label></div>
+<label><input id="checked" type="checkbox"> I checked dates, signs, duplicates, labels and monthly completeness against the statement.</label>
+<div id="terms" aria-live="polite"></div>
+<p>Equal monthly payments on a declining balance. No fees. Confirm outstanding obligations, unrecorded costs and actual lender policy before any decision.</p>
+<button id="print">Print review</button></section></div>
+<section><small>AI GUIDE　 /　 <span id="mode"></span></small><h2>Review notes by agent</h2><p>Each agent uses its own instructions and knowledge base. The model selects general reminders. Browser code computes all case results.</p><button id="guides">Run five guides</button><div id="notes" aria-live="polite"></div></section>
+<footer>Private classroom demo　 ·　 <a href="/index.html">Original QR review and V1 sandbox</a></footer></main>
+<script type=module src="/lab/ui.mjs"></script></html>

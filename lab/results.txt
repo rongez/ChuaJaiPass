@@ -1,0 +1,19 @@
+Synthetic only · 42 training descriptions · 28 held-out descriptions · no borrower outcomes
+Rules · precision / recall
+QR sale 1.00 0.50
+Own transfer 1.00 0.50
+Refund 1.00 0.75
+Business cost 1.00 0.25
+Personal 0.00 0.00
+Debt payment 1.00 0.25
+Other 0.21 1.00
+Macro-F1 0.477 · misclassified sales value / true sales 0.7
+Multinomial naive Bayes + guards · precision / recall
+QR sale 1.00 0.75
+Own transfer 1.00 0.75
+Refund 1.00 0.75
+Business cost 1.00 0.75
+Personal 1.00 0.75
+Debt payment 1.00 0.75
+Other 0.40 1.00
+Macro-F1 0.816 · misclassified sales value / true sales 0.4

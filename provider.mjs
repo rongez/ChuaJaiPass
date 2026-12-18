@@ -9,22 +9,23 @@ export const config={
  model:process.env.OLLAMA_MODEL||'llama3.2:3b',
  key:process.env.OPENAI_API_KEY
 }
-export async function explain(id,lang,{provider,model,key}=config,send=fetch){
+export async function explain(id,lang,{provider,model,key}=config,send=fetch,agent){
  if(!Number.isInteger(id)||id<0||id>=kb.length||![1,2].includes(lang))throw Error()
- const answer=kb[id][lang], fallback={answer,mode:'Local guide'}
+ const answer=agent?.options[0]??kb[id][lang], fallback={answer,mode:'Local guide'}
  const local=provider==='ollama'
  if(local ? !/^[a-zA-Z0-9._-]+(:[a-zA-Z0-9._-]+)?$/.test(model||'')||/cloud/i.test(model) : provider!=='openai'||!key)return fallback
- const options=[answer,kb[id][lang+2]]
- const prompt=JSON.stringify({source:kb[id][0],language:lang===1?'English':'Thai',options})
+ const options=agent?.options??[answer,kb[id][lang+2]]
+ const policy=agent?.skill??skill
+ const prompt=JSON.stringify({source:agent?.title??kb[id][0],language:lang===1?'English':'Thai',options})
  const schema={type:'object',properties:{choice:{type:'integer',enum:[0,1]}},required:['choice'],additionalProperties:false}
  const headers={'Content-Type':'application/json'}
  let body
  if(local){
   body={model,stream:false,options:{temperature:0,num_predict:32},format:schema,
-   messages:[{role:'system',content:skill},{role:'user',content:prompt}]}
+   messages:[{role:'system',content:policy},{role:'user',content:prompt}]}
  }else{
   headers.Authorization='Bearer '+key
-  body={model:'gpt-4.1-mini',store:false,instructions:skill,input:prompt,
+  body={model:'gpt-4.1-mini',store:false,instructions:policy,input:prompt,
    text:{format:{type:'json_schema',name:'guide',strict:true,schema}}}
  }
  try{

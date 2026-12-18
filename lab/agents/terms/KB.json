@@ -1,0 +1,7 @@
+{
+  "title": "Repayment scenarios",
+  "options": [
+    "At a fixed rate, a longer term lowers monthly payments but increases total interest when interest is positive.",
+    "The example reserves part of the weakest month for payments. Verify missing expenses and actual lender terms separately."
+  ]
+}

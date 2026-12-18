@@ -1,0 +1,7 @@
+{
+  "title": "Cash flow",
+  "options": [
+    "Subtract refund debits and business costs from QR sales. Personal spending and existing debt reduce remaining cash.",
+    "Statement surplus omits unrecorded costs and cash sales. Verify inventory and household withdrawals separately."
+  ]
+}
