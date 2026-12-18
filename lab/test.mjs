@@ -24,3 +24,17 @@ for(let id=0;id<5;id++){
 }
 await assert.rejects(guidance(5))
 console.log('Parser, labels, cash flow, terms and five agent contracts passed')
+import {krungsri} from './analysis.mjs'
+const cell=(x,str)=>({transform:[0,0,0,0,x],str})
+const pages=[[
+ [cell(275,'100.00'),cell(325,'B/F')],
+ [cell(25,'01/11/2026'),cell(210,'20.00'),cell(275,'120.00'),cell(350,'Payment - QR PromptPay')],
+ [cell(25,'02/11/2026'),cell(110,'10.00'),cell(275,'110.00'),cell(350,'Transfer Withdrawal')]
+],[[cell(25,'Total')],[cell(110,'10.00')],[cell(200,'20.00')]]]
+assert.deepEqual(krungsri(pages).rows.map(r=>[r.cents,r.candidate,r.label]),[[2000,true,6],[-1000,false,6]])
+pages[1][2][0].str='30.00'
+assert.throws(()=>krungsri(pages))
+pages[1][2][0].str='20.00'
+pages[0][2][2].str='120.00'
+assert.throws(()=>krungsri(pages))
+console.log('Bank column mapping, balance and total checks passed')

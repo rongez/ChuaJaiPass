@@ -11,11 +11,15 @@ Sample password　<code>market123</code>　 ·　 <a href="/lab/market.pdf" down
 <p>Use synthetic data for this demo. Files and passwords stay in this tab. Reset clears the session. Only preset guide IDs go to the local server. No bank connection or credit decision.</p>
 <label><input type="checkbox" id="consent"> I consent to local analysis.</label>
 <form id="upload"><input required id="file" aria-label="Statement PDF" type="file" accept=".pdf"><input id="password" type="password" autocomplete="off" placeholder="PDF password if needed" aria-label="PDF password"><button class="primary" disabled id="run">Analyze PDF</button></form>
-<details><summary>Supported statement format</summary>Text PDF, 8 MiB, 30 pages, 1,500 rows. Each line needs YYYY-MM-DD or DD/MM/YYYY, a description and one amount with two decimals. Debits must use a minus sign. No balance column, scans or separate debit/credit columns. Check extracted values manually.</details>
+<details><summary>Supported statement format</summary>Text PDF, 8 MiB, 100 pages. Krungsri English savings statements with separate withdrawal, deposit, balance and final totals support up to 5,000 rows. Generic format supports 1,500 rows. Each line needs YYYY-MM-DD or DD/MM/YYYY, a description and one amount with two decimals. Debits must use a minus sign. No balance column, scans or separate debit/credit columns. Check extracted values manually.</details>
 <div role="alert" id="error"></div></section>
 <div id="report" hidden>
 <div class="hero" id="overview"></div>
-<section><small>02　 /　 TRANSACTION REVIEW</small><h2>Check the labels</h2><p id="quality"></p>
+<section><small>02　 /　 TRANSACTION REVIEW</small><h2>Check the labels</h2><div id="bank" hidden><div id="breakdown"></div>
+<p>Incoming QR payments are candidates. Check merchant receipts before counting them. Transfer ownership and spending purpose cannot be inferred from bank codes.</p>
+<label>Review group <select id="filter"><option value="">All entries</option></select></label>
+<button id="confirmQR" type="button">Mark remaining QR credits as sales…</button>
+<button id="undoQR" type="button" hidden>Undo group change</button></div><p id="quality"></p>
 <details id="ledger"><summary>Inspect and correct entries</summary><p>Match shows the model’s strongest text class before rules. It is uncalibrated. Unknown words are hidden.</p><div id="rows"></div></details></section>
 <section><small>03　 /　 CASH FLOW</small><h2>Where the money went</h2><div id="months"></div>
 <p>Operating surplus estimates profit from QR sales less refund debits and business costs. Free cash also deducts personal spending and recorded debt payments. Transfers, refund credits and Other are excluded. Cash, taxes, stock changes and missing expenses can materially change the result.</p></section>

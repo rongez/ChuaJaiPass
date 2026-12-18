@@ -10,3 +10,4 @@ article{grid-template-columns:1.2fr 1fr 1.2fr 1.4fr;overflow-wrap:anywhere}
 #notes p{margin:15px 0}summary{color:#08604f}
 @media(max-width:760px){article{grid-template-columns:1fr auto}article select,article div:last-of-type{grid-column:1/-1}header{flex-wrap:wrap}header strong{font-size:17px}header button{padding:7px}.hero .actions{align-items:start;flex-direction:column}}
 @media print{button,header a,footer,#ledger,#guides{display:none}section{break-inside:avoid;padding:8px}.hero,.hero small{background:white;color:black}main{margin:0;width:100%}}
+[hidden]{display:none!important}#breakdown>div{padding:8px 0;border-bottom:1px solid #dae5de}#bank button{margin:5px 0}#bank select{max-width:100%}

@@ -52,3 +52,45 @@ export function scenario(floor,share,rate,n,request){
  const payment=request/factor
  return {budget,ceiling,payment,interest:Math.max(0,payment*n-request)}
 }
+
+// Bank of Ayudhya English savings export. Keep account and counterparty fields out of model input.
+export function krungsri(pages){
+ const entries=[],totals=[0,0],reported=[null,null]
+ let balance=null
+ const fail=()=>{throw Error('Krungsri layout or balances could not be reconciled. Verify the original PDF.')}
+ const amount=s=>Math.round(Number(s.replaceAll(',',''))*100)
+ const numeric=s=>/^-?[\d,]+\.\d{2}$/.test(s)
+ for(const page of pages){
+  const cells=page.flat()
+  const summary=cells.some(x=>x.str.trim()==='Total')
+  for(const group of page){
+   const col=(lo,hi)=>group.filter(x=>x.transform[4]>=lo&&x.transform[4]<hi).map(x=>x.str.trim()).join(' ')
+   const date=col(0,90),code=col(320,349),after=col(246,320)
+   const debit=col(90,167),credit=col(167,246)
+   if(code==='B/F'&&numeric(after)){balance=amount(after);continue}
+   if(!/^\d{2}\/\d{2}\/\d{4}$/.test(date)){
+    if(summary&&!date&&!code&&!after){
+     if(numeric(debit))reported[0]=amount(debit)
+     if(numeric(credit))reported[1]=amount(credit)
+    }
+    continue
+   }
+   if(balance===null||!numeric(after)||numeric(debit)===numeric(credit))fail()
+   const incoming=numeric(credit),value=amount(incoming?credit:debit)
+   if(value<=0||balance+(incoming?value:-value)!==amount(after))fail()
+   balance=amount(after);totals[Number(incoming)]+=value
+   const detail=col(349,490)
+   const qr=/QR\s*PromptPay/i.test(detail)
+   const type=qr?'QR PROMPTPAY':/Transfer/i.test(detail)?'TRANSFER':/Bill Payment/i.test(detail)?'BILL PAYMENT':'UNKNOWN'
+   const row=parseLines([date+' '+type+' '+(incoming?'':'-')+(value/100).toFixed(2)]).rows[0]
+   row.candidate=qr&&incoming
+   row.masked=type+(incoming?' IN':' OUT')
+   row.label=row.initial=6
+   row.reason=row.candidate?'Check merchant receipt before counting':'Purpose unknown · verify manually'
+   row.bank=true
+   entries.push(row)
+  }
+ }
+ if(!entries.length||entries.length>5000||totals.some((n,i)=>n!==reported[i]))fail()
+ return {rows:entries,skipped:0,bank:true}
+}
