@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import {demo,economics} from './demo.mjs'
-import {classify,probabilities,evidence,label} from './engine.mjs'
+import {readFileSync} from 'node:fs'
+import {classify,predict,modelInfo,evidence,label} from './engine.mjs'
 import {guidance} from '../lab/agents.mjs'
-import tests from '../ml/parity.json' with {type:'json'}
-const error=Math.max(...tests.flatMap(x=>probabilities(x.text,x.cat,x.num).map((v,i)=>Math.abs(v-x.p[i]))))
+const tests=JSON.parse(readFileSync(new URL('../ml/own/models/'+modelInfo.version+'.parity.json',import.meta.url)))
+const error=Math.max(...tests.flatMap(x=>predict(x.text,x).p.map((v,i)=>Math.abs(v-x.p[i]))))
 assert(error<1e-10)
 const rows=demo()
 classify(rows,new Set(['P01']))
@@ -28,7 +29,7 @@ for(let id=5;id<12;id++){
  const g=await guidance(id,{provider:'off'})
  assert(g.answer&&g.title)
 }
-console.log('Passed · 80 sklearn comparisons, max error',error,'· grade boundaries, aliases, transfers, lender math, seven agent KBs')
+console.log('Passed · '+tests.length+' sklearn comparisons for '+modelInfo.version+', max error',error,'· grade boundaries, aliases, transfers, lender math, seven agent KBs')
 import {handoff} from './engine.mjs'
 const example=['01','02','03'].flatMap(m=>[[18400,0],[7780,1],[-14400,4]].map(([n,suggested])=>({date:'2026-'+m,cents:n*100,suggested})))
 const proposal=evidence(example)

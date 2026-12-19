@@ -8,7 +8,7 @@
 <p>Use fictional data only. Files are processed in memory in this tab. Reset clears the review. Optional AI help uses preset text only. Uploaded rows and questions stay local.</p>
 <p id=mode></p><label><input type=checkbox id=agree> I consent to local statement analysis.</label>
 <div class=actions><button class=primary id=load disabled>Review sample →</button><button id=upload disabled>Choose CSV</button><input hidden type=file id=file accept=".csv"></div>
-<details><summary>CSV format & limits</summary>UTF-8 · 64 KiB · 500 rows. Use date,description,amount with ISO dates, Thai or English words and signed THB amounts. No quotes, names or identifiers. <a download href=sample.csv>Download template</a></details><p id=error role=alert></p></section>
+<details><summary>CSV format & limits</summary>UTF-8 · 1 MiB · 5,000 rows. Use date,description,amount with ISO dates, Thai or English words and signed THB amounts. No quotes, names or identifiers. <a download href=sample.csv>Download template</a></details><p id=error role=alert></p></section>
 <div hidden id=review><div id=summary class=hero></div>
 <section><small id=source></small><h2>Transactions</h2>Change a label to update totals. Confidence reflects rule strength only.
 <div id=rows></div></section>

@@ -12,7 +12,7 @@ $('upload').onclick=()=>$('file').click()
 $('file').onchange=e=>{if(e.target.files.length)openData(e.target.files[0]);e.target.value=''}
 async function openData(file){
  try{
-  if(file && (file.size>65536||!file.name.match(/\.csv$/i)))throw Error('Choose a CSV up to 64 KiB.')
+  if(file && (file.size>1048576||!file.name.match(/\.csv$/i)))throw Error('Choose a CSV up to 1 MiB.')
   const raw=file?await file.text():await (await fetch('/sample.csv')).text()
   if(!$('agree').checked||data.length)return
   data=parse(raw);sample=!file

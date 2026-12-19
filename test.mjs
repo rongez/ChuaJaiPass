@@ -9,7 +9,7 @@ assert.deepEqual(monthly(rows).map(([,m])=>m.sales),[241000,315000,378000])
 rows[0].label=3
 assert.equal(monthly(rows)[2][1].sales,253000)
 const csv='date,description,amount\n'
-for(const bad of ['2026-02-30,QR,1','2026-01-01,=X,5','2026-01-01,QR,NaN','2026-01-01,QR,2,5','2026-01-01,QR,1.001','2026-01-01,QR,0','2026-01-01,QR,5\n'.repeat(501)])assert.throws(()=>parse(csv+bad))
+for(const bad of ['2026-02-30,QR,1','2026-01-01,=X,5','2026-01-01,QR,NaN','2026-01-01,QR,2,5','2026-01-01,QR,1.001','2026-01-01,QR,0','2026-01-01,QR,5\n'.repeat(5001)])assert.throws(()=>parse(csv+bad))
 assert.equal(parse(csv+'2026-01-01,Jane,10')[0].desc,'•••')
 assert.equal(score([80,60,50,70]),67)
 assert.equal(score([100,0,0,0]),35)

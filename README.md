@@ -46,3 +46,7 @@ Public GitHub repository metadata showed all unarchived. Last pushes in December
 - [Frappe Lending](https://github.com/frappe/lending) GPL-3.0, [Fineract](https://github.com/apache/fineract) Apache-2.0 and [Mifos web app](https://github.com/openMF/web-app) MPL-2.0 are workflow references. Their backend or service APIs exceed a local review task.
 - [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) and [docTR](https://github.com/mindee/doctr) Apache-2.0 require a separate image pipeline and measured Thai layout and numeric accuracy before use.
 - [LightGBM](https://github.com/microsoft/LightGBM) MIT, [XGBoost](https://github.com/dmlc/xgboost) and [CatBoost](https://github.com/catboost/catboost) Apache-2.0 are later tabular challengers. [OptBinning](https://github.com/guillermo-navas-palencia/optbinning) Apache-2.0 and [scorecardpy](https://github.com/ShichenXie/scorecardpy) MIT could support interpretable comparisons. [SHAP](https://github.com/shap/shap) MIT explains fitted models. None supplies repayment labels or a required native browser interface here.
+
+## Testing on your own statement
+
+See `real/README_TH.md` (Thai). `real/convert.mjs` converts a Thai bank CSV export locally (BE dates, Thai months, deposit/withdrawal columns, quoted amounts) and masks account numbers, references and listed names. `real/evaluate.mjs` scores the rules against your own labels. Real files stay in `real/work/`, which git ignores.

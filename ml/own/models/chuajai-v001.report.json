@@ -1,0 +1,257 @@
+{
+  "format": "chuajai-own-1",
+  "note": "Synthetic and seed results are not evidence of real-world accuracy. Only the real section speaks to real statements.",
+  "synthetic_holdout": {
+    "base": {
+      "train_rows": 50146,
+      "model": {
+        "rows": 10704,
+        "macro_f1": 0.9933,
+        "accuracy": 0.9967,
+        "per_class": {
+          "sale": {
+            "precision": 0.9991,
+            "recall": 0.9973,
+            "support": 9737
+          },
+          "own_transfer": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 170
+          },
+          "refund_reversal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 101
+          },
+          "other": {
+            "precision": 0.9635,
+            "recall": 0.9871,
+            "support": 696
+          }
+        },
+        "false_sale_value_share": 0.0018,
+        "sale_value_error": -0.003,
+        "confusion": [
+          [
+            9711,
+            0,
+            0,
+            26
+          ],
+          [
+            0,
+            170,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            101,
+            0
+          ],
+          [
+            9,
+            0,
+            0,
+            687
+          ]
+        ],
+        "brier": 0.0068,
+        "ece": 0.0093,
+        "max_confidence": 1.0
+      },
+      "rules": {
+        "rows": 10704,
+        "macro_f1": 0.5003,
+        "accuracy": 0.6174,
+        "per_class": {
+          "sale": {
+            "precision": 1.0,
+            "recall": 0.5969,
+            "support": 9737
+          },
+          "own_transfer": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 170
+          },
+          "refund_reversal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 101
+          },
+          "other": {
+            "precision": 0.1453,
+            "recall": 1.0,
+            "support": 696
+          }
+        },
+        "false_sale_value_share": 0.0,
+        "sale_value_error": -0.4019,
+        "confusion": [
+          [
+            5812,
+            0,
+            0,
+            3925
+          ],
+          [
+            0,
+            0,
+            0,
+            170
+          ],
+          [
+            0,
+            0,
+            101,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            696
+          ]
+        ]
+      }
+    },
+    "stress": {
+      "train_rows": 52604,
+      "model": {
+        "rows": 11347,
+        "macro_f1": 0.9631,
+        "accuracy": 0.977,
+        "per_class": {
+          "sale": {
+            "precision": 0.9956,
+            "recall": 0.9788,
+            "support": 10227
+          },
+          "own_transfer": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 130
+          },
+          "refund_reversal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 107
+          },
+          "other": {
+            "precision": 0.7945,
+            "recall": 0.9502,
+            "support": 883
+          }
+        },
+        "false_sale_value_share": 0.0089,
+        "sale_value_error": -0.0366,
+        "confusion": [
+          [
+            10010,
+            0,
+            0,
+            217
+          ],
+          [
+            0,
+            130,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            107,
+            0
+          ],
+          [
+            44,
+            0,
+            0,
+            839
+          ]
+        ],
+        "brier": 0.0444,
+        "ece": 0.0336,
+        "max_confidence": 1.0
+      },
+      "rules": {
+        "rows": 11347,
+        "macro_f1": 0.4441,
+        "accuracy": 0.4376,
+        "per_class": {
+          "sale": {
+            "precision": 1.0,
+            "recall": 0.3887,
+            "support": 10227
+          },
+          "own_transfer": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "support": 130
+          },
+          "refund_reversal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 107
+          },
+          "other": {
+            "precision": 0.1215,
+            "recall": 1.0,
+            "support": 883
+          }
+        },
+        "false_sale_value_share": 0.0,
+        "sale_value_error": -0.6102,
+        "confusion": [
+          [
+            3975,
+            0,
+            0,
+            6252
+          ],
+          [
+            0,
+            0,
+            0,
+            130
+          ],
+          [
+            0,
+            0,
+            107,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            883
+          ]
+        ]
+      }
+    }
+  },
+  "real": {
+    "status": "No labelled real rows yet. Put labelled CSV files in real/work/labels/."
+  },
+  "version": "chuajai-v001",
+  "training_rows": {
+    "synthetic": {
+      "sale": 200302,
+      "refund_reversal": 2037,
+      "other": 15901,
+      "own_transfer": 2800
+    },
+    "seed": {
+      "sale": 13,
+      "own_transfer": 8,
+      "refund_reversal": 7,
+      "other": 27
+    },
+    "real": {}
+  }
+}

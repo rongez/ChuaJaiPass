@@ -13,5 +13,6 @@ for(const name of ['base','stress']){
 }
 if(process.argv.includes('--promote-reviewed')){
  assert(checks.every(Boolean),'Candidate held. Check errors and investigate before promotion.')
- for(const name of ['base.json','stress.json','parity.json','model.mjs'])copyFileSync('work/candidate/'+name,'ml/'+name)
+ // ml/model.mjs now holds your own classifier (ml/own). This legacy benchmark only updates its metric files.
+ for(const name of ['base.json','stress.json'])copyFileSync('work/candidate/'+name,'ml/'+name)
 }else console.log('No model files changed.')

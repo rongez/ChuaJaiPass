@@ -1,35 +1,45 @@
 import model from '../ml/model.mjs'
 
-// Mirror sklearn char_wb TF-IDF, OneHotEncoder, StandardScaler and multinomial softmax.
-export function probabilities(text,cat,num){
- const x=new Map()
- for(const token of text.toUpperCase().replace(/\d/g,'#').toLowerCase().split(/\s+/).filter(Boolean)){
-  const word=' '+token+' '
-  for(let n=3;n<=5;n++){
-   for(let i=0;i<=word.length-n;i++){
-    const j=model.words[word.slice(i,i+n)]
-    if(Number.isInteger(j))x.set(j,(x.get(j)||0)+model.idf[j])
-   }
-   if(n>=word.length)break
-  }
- }
- const norm=Math.hypot(...x.values())||1
- for(const [i,v] of x)x.set(i,v/norm)
- let offset=model.idf.length
- model.categories.forEach((values,i)=>{
-  const j=values.indexOf(cat[i])
-  if(j>=0)x.set(offset+j,1)
-  offset+=values.length
- })
- num.forEach((v,i)=>x.set(offset+i,(v-model.mean[i])/model.scale[i]))
- const logits=model.weights.map((w,i)=>{
-  let z=model.bias[i]
-  for(const [j,v] of x)z+=w[j]*v
-  return z
- })
- const p=logits.map(v=>Math.exp(v-Math.max(...logits)))
- return p.map(v=>v/p.reduce((s,t)=>s+t))
+// Tum's own classifier (ml/own/train.py). Mirrors its features exactly: keep both in step.
+const band=(v,edges,names)=>{for(let i=0;i<edges.length;i++)if(v<edges[i])return names[i];return names.at(-1)}
+export function normalize(text){
+ return String(text||'').toUpperCase().replace(/[0-9\u0E50-\u0E59]+/g,'#').replace(/[^A-Z#\u0E00-\u0E7F ]+/g,' ').replace(/ +/g,' ').trim()
 }
+export function tokens(text){
+ const out=[]
+ for(const w of normalize(text).split(' ')){
+  if(!w)continue
+  out.push('w:'+w)
+  const p=' '+w+' '
+  for(const n of [3,4])for(let i=0;i<=p.length-n;i++)out.push('c:'+p.slice(i,i+n))
+ }
+ return out
+}
+export function context({cents,time,senders}){
+ const baht=Math.abs(cents)/100
+ return ['dir:'+(cents>0?'CR':'DR'),
+  'amt:'+band(baht,[50,100,200,500,1000,2000,5000,10000],['a0','a1','a2','a3','a4','a5','a6','a7','a8']),
+  'round:'+(cents!==0&&Math.abs(cents)%10000===0?'y':'n'),
+  'hr:'+(time?band(Number(time.slice(0,2)),[5,11,14,18],['night','morning','midday','afternoon','evening']):'none'),
+  'rep:'+(senders?band(senders,[2,4,10],['r1','r2','r3','r4']):'none')]
+}
+// Returns probabilities in model.classes order, the top class, its confidence and how much of the wording the model knows.
+export function predict(text,ctx,m=model){
+ const toks=tokens(text),tf=new Map()
+ let known=0
+ for(const t of toks){const j=m.words[t];if(Number.isInteger(j)){known++;tf.set(j,(tf.get(j)||0)+1)}}
+ const x=new Map()
+ for(const [j,c] of tf)x.set(j,(1+Math.log(c))*m.idf[j])
+ const norm=Math.sqrt([...x.values()].reduce((s,v)=>s+v*v,0))||1
+ for(const [j,v] of x)x.set(j,v/norm)
+ const off=m.idf.length
+ for(const t of context(ctx))if(Number.isInteger(m.context[t]))x.set(off+m.context[t],1)
+ const z=m.weights.map((w,i)=>{let s=m.bias[i];for(const [j,v] of x)s+=w[j]*v;return s})
+ const top=Math.max(...z),e=z.map(v=>Math.exp(v-top)),sum=e.reduce((a,b)=>a+b)
+ const p=e.map(v=>v/sum),conf=Math.max(...p)
+ return {p,pred:m.classes[p.indexOf(conf)],conf,coverage:toks.length?known/toks.length:0}
+}
+export const modelInfo={version:model.version,format:model.format,real:Object.values(model.training?.rows?.real||{}).reduce((a,b)=>a+b,0)}
 export const labels=['Confirmed sale','Likely sale','Own transfer','Refund','Business cost','Personal','Debt payment','Other','Review','Duplicate']
 export function classify(rows,personal=new Set()){
  const contacts=new Map(),pairs=new Map()
@@ -53,26 +63,30 @@ export function classify(rows,personal=new Set()){
   const median=n?(a[n>>1]+a[(n-1)>>1])/2:0
   const hour=r.time?Number(r.time.slice(0,2)):null
   const credit=r.cents>0,channel=r.channel||'UNKNOWN'
-  const p=probabilities(r.masked,[credit?'CR':'DR',channel,r.bankName||'UNKNOWN'],
-   [Math.log1p(amt),hour??model.mean[1],(new Date(r.date).getUTCDay()+6)%7,+!!r.own,+r.mirror,n,median,+(amt%100===0)])
-  r.conf=Math.max(...p);r.pred=model.classes[p.indexOf(r.conf)]
+  const m=predict(r.masked,{cents:r.cents,time:r.time,senders:r.sender?n:0})
+  // The model speaks only when it knows the wording and is confident. Otherwise the rules decide.
+  const sure=m.coverage>=.5&&m.conf>=.9
+  r.conf=m.conf;r.pred=m.coverage<.5?'unfamiliar wording':m.pred;r.coverage=m.coverage;r.modelVersion=model.version
   r.frequency=n
   const decision=(label,reason,thai)=>Object.assign(r,{suggested:label,reason,thai})
-  if(r.conf<.70)decision(8,'Model confidence below 0.70. Check the source.','ความมั่นใจต่ำกว่า 0.70 โปรดตรวจสอบรายการ')
-  else if(r.duplicate)decision(8,'Possible repeat. Compare both entries.','อาจซ้ำ โปรดตรวจสอบทั้งสองรายการ')
+  const said=' · your model '+m.pred.replaceAll('_',' ')+' '+m.conf.toFixed(3)
+  if(r.duplicate)decision(8,'Possible repeat. Compare both entries.','อาจซ้ำ โปรดตรวจสอบทั้งสองรายการ')
   else if(channel==='REV'||r.initial===2)decision(3,'Refund marker','รายการคืนเงิน')
   else if(r.sender&&personal.has(r.sender))decision(7,'Vendor marked this sender as personal','ผู้ค้าระบุว่าเป็นเงินส่วนตัว')
   else if(r.own||r.initial===1)decision(2,'Own-account marker','โอนระหว่างบัญชีตนเอง')
   else if(r.mirror)decision(8,'Opposite flow on another account within five minutes. Verify ownership.','พบยอดตรงกันต่างบัญชีภายในห้านาที โปรดยืนยัน')
+  else if(sure&&m.pred==='refund_reversal')decision(3,'Refund wording'+said,'แบบจำลองของคุณคาดว่าเป็นการคืนเงิน')
+  else if(sure&&credit&&m.pred==='own_transfer')decision(2,'Own-transfer wording'+said+' · check it is your account','แบบจำลองของคุณคาดว่าเป็นการโอนระหว่างบัญชีตนเอง')
   else if(!credit&&[3,4,5].includes(r.initial))decision(r.initial+1,'Expense wording · check purpose','ตรวจสอบวัตถุประสงค์ของรายจ่าย')
   else if(!credit&&/SUPPLIER STOCK|STALL RENT/.test(r.masked))decision(4,'Supplier or stall expense','ค่าสินค้าหรือค่าเช่า')
   else if(!credit&&/HOUSEHOLD|LOAN PAYMENT/.test(r.masked))decision(r.masked==='HOUSEHOLD'?5:6,'Household or loan marker','ค่าใช้จ่ายส่วนตัวหรือชำระหนี้')
   else if(!credit)decision(8,'Debit counted in outflows. Check purpose.','นับเป็นเงินออก กรุณาตรวจสอบประเภท')
   else if(channel==='QRM')decision(0,'Merchant QR channel','รับเงินผ่านคิวอาร์ร้านค้า')
-  else if(channel==='PP'&&r.pred==='sale'&&r.conf>=.7&&hour!==null&&hour>=5&&hour<=13&&amt<500&&r.sender)
-   decision(1,'Model suggests sale · small daytime PromptPay','แบบจำลองคาดว่าเป็นยอดขาย เงินเข้าช่วงค้าขาย')
+  else if(sure&&m.pred==='sale')decision(1,'Sale wording'+said+' · check receipt','แบบจำลองของคุณคาดว่าเป็นยอดขาย โปรดตรวจสอบหลักฐาน')
+  else if(channel==='PP'&&(m.coverage<.5||(m.pred==='sale'&&m.conf>=.7))&&hour!==null&&hour>=5&&hour<=13&&amt<500&&r.sender)
+   decision(1,'Small daytime PromptPay'+(m.coverage<.5?' · rule only':said),'เงินเข้าช่วงค้าขาย ยอดเล็ก')
   else if(['INT','LN'].includes(channel))decision(7,'Interest or loan proceeds','ดอกเบี้ยหรือเงินกู้')
-  else decision(8,'Insufficient evidence. Check receipt.','ข้อมูลไม่พอ โปรดตรวจสอบหลักฐาน')
+  else decision(8,'Insufficient evidence'+(m.coverage>=.5?said:'')+'. Check receipt.','ข้อมูลไม่พอ โปรดตรวจสอบหลักฐาน')
  }
 }
 export function label(r){return r.override??r.suggested}
@@ -119,4 +133,20 @@ export function handoff(s,skipped,verified){
  const budget=ready&&grade!=='D'?Math.floor(Math.max(0,s.kept)/(2*s.months.length)):null
  return {status:!ready?'Check your statements':grade==='D'?'Manual review needed':'Ready for lender review',
   route:ready?routes[grade]:'Waiting for review',budget,reasons}
+}
+
+// Labelled lines for retraining (ml/own/train.py reads real/work/labels/*.csv).
+// A line gets a label when you corrected it, or when you ticked the review box (all lines checked). Review/Duplicate stay blank.
+const trainingClass=['sale','sale','own_transfer','refund_reversal','other','other','other','other','','']
+export function trainingCSV(rows,checked=false){
+ const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s}
+ const head='date,time,description,amount,sender_count,app_label,model_version,model_pred,model_conf,label,source'
+ let labelled=0
+ const lines=rows.map(r=>{
+  const l=label(r),cls=trainingClass[l]
+  const use=cls&&(r.override!=null||checked)
+  if(use)labelled++
+  return [r.date,r.time||'',r.masked,(r.cents/100).toFixed(2),r.sender?r.frequency:0,labels[l],r.modelVersion,r.pred,r.conf?.toFixed(3),use?cls:'',use?(r.override!=null?'corrected':'checked'):''].map(q).join(',')
+ })
+ return {csv:head+'\n'+lines.join('\n')+'\n',labelled}
 }

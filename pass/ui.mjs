@@ -1,6 +1,6 @@
 import {initialize,update,inspect,sample} from '../v4/client.mjs'
 import {localize} from '../v4/lang.mjs'
-import {classify,label,labels,evidence,handoff} from './engine.mjs'
+import {classify,label,labels,evidence,handoff,trainingCSV,modelInfo} from './engine.mjs'
 import {readPDF} from '../lab/pdf.mjs'
 const isDemo=document.documentElement.dataset.mode==='Demo'
 const simulator=isDemo?await import('./value.mjs'):null
@@ -23,7 +23,7 @@ window.addEventListener('beforeprint',()=>{
  list.replaceChildren()
  for(const r of rows){
   const line=document.createElement('div')
-  line.textContent=[r.date,r.time||'',r.channel||'–',r.account,r.sender||'–',cash(r.cents),labels[label(r)],r.override==null?'':'Edited','Model '+r.pred+' '+r.conf.toFixed(3),$('thai').checked?r.thai:r.reason].filter(Boolean).join(' · ')
+  line.textContent=[r.date,r.time||'',r.channel||'–',r.account,r.sender||'–',cash(r.cents),labels[label(r)],r.override==null?'':'Edited','Model '+r.modelVersion+' '+r.pred+' '+r.conf.toFixed(3),$('thai').checked?r.thai:r.reason].filter(Boolean).join(' · ')
   list.append(line)
  }
 })
@@ -152,7 +152,7 @@ function ledger(){
   middle.innerHTML='<strong>'+cash(r.cents)+'</strong><br>'
   middle.append(select)
   const why=document.createElement('div')
-  why.textContent='Model · '+r.pred.replaceAll('_',' ')+' · '+r.conf.toFixed(3)+' — '+(r.override!=null?($('thai').checked?'ผู้ใช้แก้ไขรายการ · ':'Edited · '):'')+($('thai').checked?r.thai:r.reason)
+  why.textContent='Model '+r.modelVersion+' · '+(r.pred==='unfamiliar wording'?'unfamiliar wording, rules decide':r.pred.replaceAll('_',' ')+' · '+r.conf.toFixed(3))+' — '+(r.override!=null?($('thai').checked?'ผู้ใช้แก้ไขรายการ · ':'Edited · '):'')+($('thai').checked?r.thai:r.reason)
   const expert=document.createElement('button')
   expert.textContent='Inspect & classify'
   expert.onclick=()=>inspect(r)
@@ -168,7 +168,7 @@ $('previous').onclick=()=>{page--;ledger()}
 $('next').onclick=()=>{page++;ledger()}
 async function metrics(){
  const values=await Promise.all(['base','stress'].map(k=>fetch('/ml/'+k+'.json').then(r=>r.json())))
- $('metrics').innerHTML='<p>Synthetic, unseen vendors V28–39 in October–November. Stress model used in this browser. These figures evaluate the four-class model before app-specific rules and manual corrections.</p><table><tr><th>Dataset</th><th>Method</th><th>Macro-F1</th><th>False sale value</th><th>Median monthly error</th></tr>'+values.map((d,i)=>['rules','logreg','logreg_abstain_0.7'].map((key,j)=>'<tr><td>'+(i?'Stress':'Standard')+'</td><td>'+['Rules','Logistic','Below 0.70 held'][j]+'</td><td>'+d[key].macro_f1+'</td><td>'+pct(d[key].false_sale_amount_share)+'</td><td>'+pct(d[key].monthly_abs_err_median)+'</td></tr>').join('')).join('')+'</table><p>Stress review misses the 5% monthly target. Held entries await review. Results differ from proposal Table 3. This test does not validate borrower risk or live bank performance.</p>'
+ $('metrics').innerHTML='<p>Synthetic, unseen vendors V28–39 in October–November. Legacy synthetic benchmark of the earlier model. The browser now runs your own classifier '+modelInfo.version+' (see ml/own/models for its report). These figures are before app-specific rules and manual corrections.</p><table><tr><th>Dataset</th><th>Method</th><th>Macro-F1</th><th>False sale value</th><th>Median monthly error</th></tr>'+values.map((d,i)=>['rules','logreg','logreg_abstain_0.7'].map((key,j)=>'<tr><td>'+(i?'Stress':'Standard')+'</td><td>'+['Rules','Logistic','Below 0.70 held'][j]+'</td><td>'+d[key].macro_f1+'</td><td>'+pct(d[key].false_sale_amount_share)+'</td><td>'+pct(d[key].monthly_abs_err_median)+'</td></tr>').join('')).join('')+'</table><p>Stress review misses the 5% monthly target. Held entries await review. Results differ from proposal Table 3. This test does not validate borrower risk or live bank performance.</p>'
 }
 async function guides(){
  $('guides').disabled=true;$('notes').replaceChildren()
@@ -183,6 +183,14 @@ async function guides(){
  $('guides').disabled=false
 }
 $('guides').onclick=guides
+$('exportLabels').onclick=()=>{
+ const {csv,labelled}=trainingCSV(rows,$('verified').checked&&!$('verified').disabled)
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ link.download='chuajai-labels-'+new Date().toISOString().slice(0,10)+'.csv'
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ $('exportStatus').textContent=labelled+' of '+rows.length+' lines carry a label. Move the file to real/work/labels/ and run ml/own/retrain.sh.'
+}
 fetch('/mode').then(r=>r.json()).then(x=>$('mode').textContent=x.mode+' · Seven general reminders use preset topics. Individual expert checks require separate consent.')
 
 initialize();localize();$('consent').disabled=false
