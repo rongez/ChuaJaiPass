@@ -62,9 +62,9 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <div class="brand"><img src="../../pass/logo.svg" alt="">ChuaJai Pass</div>
  <h1>Technical<br>Specification</h1>
  <p class="sub">From a fresh-market seller's bank statement to a verified income pass and an affordable, indicative loan estimate.</p>
- <div class="status"><b>Status:</b> working prototype, 19 December 2026. The classifier has no real-world accuracy figure yet, the evidence score is an unvalidated baseline (not a probability of default), and loan figures are indicative estimates, not credit decisions.</div>
+ <div class="status"><b>Status:</b> working prototype, 19 December 2026. The classifier has been checked on 144 lines of the owner's own business statements but not yet on other sellers, the evidence score is an unvalidated baseline (not a probability of default), and loan figures are indicative estimates, not credit decisions.</div>
  <div class="meta">
-  <div><b>Version</b>Specification 1.0<br>Classifier chuajai-v005<br>Engine engine-1.0.0 · API 1.0.0</div>
+  <div><b>Version</b>Specification 1.1<br>Classifier chuajai-v005<br>Engine engine-1.0.0 · API 1.0.0</div>
   <div><b>Code</b>Branch oss-credit-review<br>Commit 903fe5c and later</div>
   <div><b>Prepared for</b>ChuaJai Pass proposal<br>Supporting material</div>
  </div>
@@ -83,8 +83,9 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <div><span>8</span>API for bank apps and LINE OA</div>
  <div><span>9</span>Training loop and model governance</div>
  <div><span>10</span>Security, privacy and PDPA</div>
- <div><span>11</span>Validation status and roadmap</div>
- <div><span>12</span>Technology, testing and licences</div>
+ <div><span>11</span>Validation, failures and fairness</div>
+ <div><span>12</span>Validation status and roadmap</div>
+ <div><span>13</span>Technology, testing and licences</div>
  <div><span>A</span>References</div>
 </div>
 
@@ -101,10 +102,10 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <tr><td>Client page for sellers (English and Thai) with live corrections</td><td><span class="tag">Built</span> runs locally</td></tr>
  <tr><td>Training workspace with one-click labels and in-app retraining</td><td><span class="tag">Built</span> runs locally</td></tr>
  <tr><td>API v1 for a bank app or LINE OA backend</td><td><span class="tag">Built</span> key-protected, needs HTTPS hosting to go live</td></tr>
- <tr><td>Classifier chuajai-v005, 22 trainable classes</td><td><span class="tag amber">Unmeasured on real data</span> synthetic and public results only</td></tr>
+ <tr><td>Classifier chuajai-v005, 22 trainable classes</td><td><span class="tag amber">Early real result</span> 94.4% on 144 of the owner's own lines</td></tr>
  <tr><td>Evidence score and outcome routing</td><td><span class="tag amber">Unvalidated baseline</span> hand-set weights</td></tr>
  <tr><td>Loan estimate within BOT caps</td><td><span class="tag amber">Indicative</span> policy rules, not calibrated</td></tr>
- <tr><td>Automated tests</td><td><span class="tag">Passing</span> 81 unit, 18 integration, plus legacy suites</td></tr>
+ <tr><td>Automated tests</td><td><span class="tag">Passing</span> 84 unit, 19 integration, plus legacy suites</td></tr>
 </table>
 </section>
 
@@ -120,7 +121,7 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <tr><td>Future channels (bank app, LINE OA, Your Data)</td><td>API v1 accepts plain transactions, open-banking style "Your Data" JSON (provisional mapping) and CSV, and returns the same results as the client page.</td></tr>
  <tr><td>Improving accuracy over time</td><td>Training workspace saves labelled lines and retrains, gates and promotes a new model version in one click; versions are kept for rollback.</td></tr>
 </table>
-<div class="note"><b>Honest limits for reviewers.</b> No repayment data exists yet, so no part of the system predicts default. The classifier's published scores are on synthetic and public synthetic data; its real-world accuracy will be measured once a second month of real labelled statements exists. Section 11 lists what is needed to validate each part.</div>
+<div class="note"><b>Honest limits for reviewers.</b> No repayment data exists yet, so no part of the system predicts default. The classifier's real-world check covers 144 lines from the owner's own two shops in one month; more sellers and a later month are needed for a robust figure. Sections 11 and 12 show the validation so far and what is still needed.</div>
 </section>
 
 <section class="section">
@@ -185,10 +186,10 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
 <h2><span class="n">4</span>Seller and training experience</h2>
 <p class="small">The client page is the commercial face of the product. It hides model names, confidence scores and reason codes and speaks in plain words in English or Thai. The screenshots below use a fictional seller with four months of statements.</p>
 <figure class="shot"><img src="img/client.jpg" alt=""><figcaption>Figure 2. Start page: add PDF statements (password supported), consent, then see results.</figcaption></figure>
-<figure class="shot"><img src="img/results-top.jpg" alt=""><figcaption>Figure 3. Results: status, income score, typical monthly sales, money kept, costs, and the loan estimate with five plans and the recommended plan highlighted. The disclaimer is always shown.</figcaption></figure>
+<figure class="shot"><img src="img/results-top.jpg" alt=""><figcaption>Figure 3. Results: status, income score, typical monthly sales, money kept, costs, and the loan estimate with five plans, the recommended plan and the three over-indebtedness checks. The disclaimer is always shown.</figcaption></figure>
 </section>
 <section class="section">
-<figure class="shot"><img src="img/results-review.jpg" alt=""><figcaption>Figure 4. "Payments to check": the seller taps the right category; score, loan estimate and charts update straight away. In testing, marking a ฿1,500 transfer as capital rather than a sale lowered the estimate from ฿65,000 to ฿64,000.</figcaption></figure>
+<figure class="shot"><img src="img/results-review.jpg" alt=""><figcaption>Figure 4. "Payments to check": the seller taps the right category; score, loan estimate and charts update straight away. In testing, marking a ฿1,500 transfer as capital rather than a sale lowered the estimate from ฿52,000 to ฿50,000.</figcaption></figure>
 <figure class="shot"><img src="img/results-charts.jpg" alt=""><figcaption>Figure 5. Cash flow: where money came from and went, by group and category, and weekly Buy vs Sell (with a table view for accessibility).</figcaption></figure>
 </section>
 <section class="section">
@@ -222,7 +223,7 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <tr><td>Synthetic vendors</td><td class="num">224,300</td><td>Generated statements; category lines from example wordings</td></tr>
  <tr><td>Hand-written format seed</td><td class="num">84</td><td>Thai bank wording patterns</td></tr>
  <tr><td>Public Thai statements</td><td class="num">8,061</td><td>Netra Thai Accounting Synth (CC BY-SA 4.0), itself synthetic, labelled by the default rule</td></tr>
- <tr><td>Real labelled lines</td><td class="num">144</td><td>Owner's own statement, November 2026 only</td></tr>
+ <tr><td>Real labelled lines</td><td class="num">144</td><td>Owner's own Krungsri business statements (bar and restaurant, dessert shop), November 2026</td></tr>
 </table>
 <h3>Results, reported by source</h3>
 <table>
@@ -230,9 +231,9 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <tr><td>Synthetic, unseen vendors</td><td>Learned the made-up patterns</td><td class="num">macro-F1 0.969<br>false-sale value 0.2%</td><td class="num">0.889<br>19.6%</td></tr>
  <tr><td>Synthetic stress (noisy wording)</td><td>Robustness to wording</td><td class="num">0.975 · 1.0%</td><td class="num">0.895 · 22.3%</td></tr>
  <tr><td>Public validation (379 statements)</td><td>Agreement with the default rule on Thai bank wording</td><td class="num">1.000</td><td class="num">1.000</td></tr>
- <tr><td>Real statements</td><td>Real-world accuracy</td><td colspan="2" class="num"><b>Not measurable yet</b></td></tr>
+ <tr><td>Real statements, owner's shops (144 lines)</td><td>Model predicting lines it had not seen</td><td class="num"><b>94.4%</b> of lines<br>false-sale value 0.0%</td><td class="num">app suggestion<br>accepted 99.3%</td></tr>
 </table>
-<div class="note"><b>Reading these numbers.</b> Synthetic scores show the model learned patterns we generated, partly from the same wordings the rules use. The public score is agreement with the rule that produced its labels. Neither is real-world accuracy. Real accuracy will be measured on a later month than the months used for training; all 144 real labels are currently from one month. "False-sale value" is the share of baht wrongly counted as sales, the error that matters most to a lender.</div>
+<div class="note"><b>Reading these numbers.</b> Synthetic scores show the model learned patterns we generated, partly from the same wordings the rules use. The public score is agreement with the rule that produced its labels. Neither is real-world accuracy. The real-statement figure is out-of-sample (predicted before the owner labelled the lines) but small, from one month, and drawn from lines the owner reviewed; Section 11 has the detail. "False-sale value" is the share of baht wrongly counted as sales, the error that matters most to a lender.</div>
 </section>
 
 <section class="section">
@@ -267,18 +268,19 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <tr><td>Rate</td><td>Effective (reducing-balance) 16%, 19%, 22%, 25% a year for evidence bands 1–4; no estimate for band 5 or DECLINE</td><td>BOT ceiling for supervised personal loans: 25% a year, effective rate (FPG 4/2563)</td></tr>
  <tr><td>Amount</td><td>Present value of min(50% of typical monthly money kept, 20% of typical monthly sales) over 6 months; at most 1.5× monthly sales and ฿100,000; halved with under 3 months of history; rounded down to ฿1,000; nothing under ฿3,000. "Typical" is the median month.</td><td>Nano-finance limit ฿100,000 per borrower; affordability first</td></tr>
  <tr><td>Plans</td><td>Daily 120 days · Weekly 26 or 52 weeks · Monthly 6 or 12 months; level installments</td><td>Standard amortizing; daily 120 days as in the proposal</td></tr>
+ <tr><td>Over-indebtedness</td><td>No estimate if existing loan repayments seen in the statement exceed 30% of sales. All loan repayments (existing + new) ≤ 50% of money kept before debt. Stress test: still payable if sales fall 20% with all costs unchanged. All three checks are shown to the seller.</td><td>Responsible lending; avoids stacking loans</td></tr>
  <tr><td>Comfort test</td><td>Payment ≤ 50% of money kept in a slow period (25th percentile day, week or month; daily plans tested per week)</td><td>Leaves room for slow trading days</td></tr>
  <tr><td>Recommendation</td><td>Seller's rhythm from the statement (daily if selling 6+ days a week with steady weeks, weekly if most days, otherwise monthly). Recommend the comfortable plan in that rhythm with the least total interest; if none is comfortable, the longest plan with advice to borrow less.</td><td>Seller pays the least interest that is still affordable; lender has the shortest safe exposure</td></tr>
 </table>
 <h3>Worked example (fictional seller, Figure 3)</h3>
-<p>Four months of statements, typical monthly sales ฿69,722, money kept ฿23,128 a month, score 83 (band 2). Rate 19% a year. Amount limited by affordability: <b>up to ฿65,000</b>.</p>
+<p>Four months of statements, typical monthly sales ฿69,722, money kept ฿23,128 a month, no existing loans, score 83 (band 2). Rate 19% a year. The 20% sales-drop stress test is the binding limit: <b>up to ฿52,000</b>. All loan payments would take 21% of money kept.</p>
 <table>
  <tr><th>Plan</th><th class="num">Installment</th><th class="num">Total interest</th><th>Assessment</th></tr>
- <tr><td>Daily · 120 days</td><td class="num">฿559 a day</td><td class="num">฿2,068</td><td>Least interest, but over half of a slow week's money kept</td></tr>
- <tr><td>Weekly · 26 weeks</td><td class="num">฿2,625 a week</td><td class="num">฿3,255</td><td>Over half of a slow week's money kept</td></tr>
- <tr style="background:var(--brand2)"><td><b>Weekly · 52 weeks ★</b></td><td class="num"><b>฿1,375 a week</b></td><td class="num">฿6,489</td><td><b>Recommended:</b> comfortable, matches near-daily selling</td></tr>
- <tr><td>Monthly · 6 months</td><td class="num">฿11,442 a month</td><td class="num">฿3,649</td><td>Over half of a slow month's money kept</td></tr>
- <tr><td>Monthly · 12 months</td><td class="num">฿5,990 a month</td><td class="num">฿6,882</td><td>Comfortable, but more interest and off-rhythm</td></tr>
+ <tr><td>Daily · 120 days</td><td class="num">฿447 a day</td><td class="num">฿1,655</td><td>Least interest, but over half of a slow week's money kept</td></tr>
+ <tr><td>Weekly · 26 weeks</td><td class="num">฿2,100 a week</td><td class="num">฿2,604</td><td>Over half of a slow week's money kept</td></tr>
+ <tr style="background:var(--brand2)"><td><b>Weekly · 52 weeks ★</b></td><td class="num"><b>฿1,100 a week</b></td><td class="num">฿5,191</td><td><b>Recommended:</b> comfortable, matches near-daily selling</td></tr>
+ <tr><td>Monthly · 6 months</td><td class="num">฿9,153 a month</td><td class="num">฿2,919</td><td>Comfortable, but a monthly lump does not match near-daily selling</td></tr>
+ <tr><td>Monthly · 12 months</td><td class="num">฿4,792 a month</td><td class="num">฿5,506</td><td>Comfortable, but more interest and off-rhythm</td></tr>
 </table>
 <p class="small">Proposal check: ฿10,000 over 120 days costs ฿420.01 interest at 25% and ฿556.79 at 33% (effective, daily compounding period), matching the proposal's ≈฿420 and ≈฿557.</p>
 <div class="note"><b>Indicative only.</b> These are policy rules, not a calibrated model. Debts not visible in the statement are not seen. BOT has signalled a possible cut of the personal-loan ceiling to 20% from 2027; if confirmed, only <code>legalCapApr</code> and <code>aprByBand</code> change. The lender decides amount, rate and plan.</div>
@@ -298,12 +300,13 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
                   "description":"QR PROMPTPAY IN","channel":"QRM"},
                  {"date":"2026-11-03","amount":-3000,"description":"ค่าเช่าแผง"}],
  "verified":true,
+ "consent":{"given":true,"at":"2026-12-19T10:00:00+07:00"},
  "corrections":[{"index":1,"category":"rent"}]}
 
 → {"indicative":true,"disclaimer":"… Not a credit decision …",
    "summary":{"months":[…],"totalSales":…,"consecutiveHistory":true},
    "score":{"value":83,"band":2,"status":"unvalidated-baseline","outcome":"READY","needsReview":0},
-   "offer":{"amount":65000,"annualRate":0.19,"recommendedPlan":"weekly-52","plans":[…],
+   "offer":{"amount":52000,"annualRate":0.19,"recommendedPlan":"weekly-52","plans":[…],
             "reasons":{"en":[…],"th":[…]}},
    "charts":{…},"transactions":[{"category":"rent","categoryNameTh":"…","needsReview":false},…]}</pre>
 <p>Inputs may also be open-banking "Your Data" JSON (<code>source:"yourdata"</code>, provisional field mapping until the BOT specification is final) or CSV. Responses never contain sender references or model confidence.</p>
@@ -334,19 +337,52 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <tr><td>Production mode</td><td>Serves only the client page and API; training pages, label writing and retraining do not exist.</td></tr>
  <tr><td>API</td><td>Off by default; hashed constant-time key check; per-key rate limit; body and content-type checks; stateless.</td></tr>
  <tr><td>AI explanations</td><td>A local model (Ollama) receives preset help topics only, never statement data. External providers are off unless explicitly configured.</td></tr>
- <tr><td>Consent</td><td>Explicit consent before analysis; seller confirms completeness before the pass is ready; nothing is shared unless the seller sends it.</td></tr>
+ <tr><td>Consent</td><td>Analysis stays disabled until the seller ticks consent; the consent time is printed on the income pass inside a tamper-evident record (SHA-256). The API refuses <code>assess</code> without <code>consent:{given, at}</code> and echoes it back. The seller confirms completeness before a pass is ready.</td></tr>
+ <tr><td>Retention</td><td>Client page and API store nothing. Training labels are git-ignored, file mode 0600, and deleted by age with <code>real/retention.mjs</code> (proposed limit 12 months).</td></tr>
 </table>
-<p class="small muted">A hosted deployment would add PDPA items not yet in scope: a privacy notice, lawful basis and retention policy for any stored data, data processing agreements with lenders, and access logging.</p>
+<p class="small muted">Full control list and threat table: docs/security.md. A hosted deployment would add PDPA items not yet in scope: a privacy notice, lawful basis and retention policy for any stored data, data processing agreements with lenders, and access logging.</p>
 </section>
 
 <section class="section">
-<h2><span class="n">11</span>Validation status and roadmap</h2>
+<h2><span class="n">11</span>Validation, failure analysis and fairness</h2>
+<p>Produced by <code>npm run validate</code> (docs/validation/README.md). The report holds counts and rates only; real statement lines stay on the owner's Mac.</p>
+<h3>Real-world validation: the owner's own shops</h3>
+<p>The owner ran the app on Krungsri business statements from a bar and restaurant and a dessert shop and reviewed 144 lines in the training workspace (November 2026).</p>
+<table>
+ <tr><th>Measure</th><th class="num">Result</th><th>Meaning</th></tr>
+ <tr><td>App suggestion accepted</td><td class="num"><b>99.3%</b> (143/144)</td><td>Rules + model proposed the right category</td></tr>
+ <tr><td>Model correct before labelling</td><td class="num"><b>94.4%</b> (136/144)</td><td>Out-of-sample: the model had not seen these lines</td></tr>
+ <tr><td>Sales value found by the model</td><td class="num">83.9%</td><td>Four large customer payments looked like capital to the model; the app's rules still counted them as sales</td></tr>
+ <tr><td>False-sale value</td><td class="num"><b>0.0%</b></td><td>No baht wrongly counted as sales</td></tr>
+ <tr><td>Accuracy by line size</td><td class="num">99% / 82% / 83%</td><td>Under ฿500 (104 lines) / ฿500–4,999 (34) / ≥ ฿5,000 (6)</td></tr>
+</table>
+<p class="small muted">Limits: one month, two businesses of one owner, and lines the owner reviewed (which lean towards flagged ones). Next: label each shop separately and a later month, and add sellers outside the team.</p>
+<h3>Failure analysis</h3>
+<table class="small">
+ <tr><th>Source</th><th>Main confusions</th></tr>
+ <tr><td>Real statements</td><td>sale → capital_in (4 large payments), stock_purchase → other (2), other → stock_purchase (1), sale → other (1)</td></tr>
+ <tr><td>Synthetic stress</td><td>sale → other (1.2% of sales), other → sale (28% of "other" lines)</td></tr>
+</table>
+<p>Twelve invented look-alike hard cases were run through the full pipeline; 9 were handled. The three failures and their fixes:</p>
+<table class="small">
+ <tr><th>Error type</th><th>App result</th><th>Risk</th><th>Mitigation</th></tr>
+ <tr><td>Friend repays a personal loan in small transfers</td><td>sale (flagged for review)</td><td>Inflates sales</td><td>Review queue; lender checks repeat named senders</td></tr>
+ <tr><td>Large one-off catering order by transfer</td><td>capital in (not flagged)</td><td>Understates sales</td><td>Seller can correct; add order wording; label and retrain</td></tr>
+ <tr><td>Personal shopping from the shop account</td><td>stock (flagged)</td><td>Overstates costs</td><td>Add store wordings to the personal category</td></tr>
+</table>
+<h3>Fairness across business types and sizes</h3>
+<p class="small">The app collects no gender, age, ethnicity or location, so fairness is checked across business type and size with synthetic four-month sellers (fresh-market stall, dessert shop, bar and restaurant, noodle stall; small, medium, large). All 12 profiles were READY; every estimate kept all debt payments within 50% of money kept and passed the 20% sales-drop test.</p>
+<div class="note small"><b>Finding.</b> Rates follow the evidence score, which rewards a high share of sales kept. Low-margin fresh-market stalls (about 30% kept) landed in band 2 (19%) while dessert and noodle shops landed in band 1 (16%) with equally steady sales. This disadvantages the target group; lenders should compare retention with a margin benchmark for the business type before pricing. Real fairness needs outcomes from many sellers per type.</div>
+</section>
+
+<section class="section">
+<h2><span class="n">12</span>Validation status and roadmap</h2>
 <table>
  <tr><th>Part</th><th>Status today</th><th>Needed to validate</th></tr>
- <tr><td>Classifier</td><td>Synthetic macro-F1 0.969; real accuracy unknown</td><td>Consented, labelled statements from several sellers and banks; test on months and sellers not used for training; report false-sale value by bank</td></tr>
+ <tr><td>Classifier</td><td>Synthetic macro-F1 0.969; 94.4% on 144 of the owner's real lines</td><td>Consented, labelled statements from several sellers and banks; test on months and sellers not used for training; report false-sale value by bank</td></tr>
  <tr><td>Evidence score</td><td>Hand-set weights</td><td>Repayment outcomes for sellers who used the pass; refit weights; measure discrimination (AUC, KS) and calibration per band; fairness checks</td></tr>
  <tr><td>Loan estimate</td><td>Policy rules within BOT caps</td><td>Lending partner's credit policy; back-test affordability against actual repayments; confirm 2027 rate ceiling</td></tr>
- <tr><td>Client page</td><td>Tested with fictional data; PDF upload path not yet tested by hand on the new page</td><td>Usability sessions with sellers in Thai; accessibility review</td></tr>
+ <tr><td>Client page</td><td>Tested with fictional data; the owner's statements were run through the training page</td><td>Usability sessions with sellers in Thai; accessibility review</td></tr>
  <tr><td>API</td><td>Automated tests on a local server</td><td>HTTPS hosting, partner keys, PDPA review, load test</td></tr>
 </table>
 <h3>Next steps</h3>
@@ -358,10 +394,10 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <li>Refit the evidence engine and loan rules on outcomes; publish new model-card versions.</li>
 </ol>
 
-<h2 style="margin-top:10mm"><span class="n">12</span>Technology, testing and licences</h2>
+<h2 style="margin-top:10mm"><span class="n">13</span>Technology, testing and licences</h2>
 <div class="grid2 keep">
  <div class="card"><h4>Stack</h4><p>Node.js 24 ES modules, no build step and no runtime npm dependencies; PDF.js in the browser; Python 3 with scikit-learn for training; node:test for tests.</p></div>
- <div class="card"><h4>Tests</h4><p>81 unit and 18 integration tests (real servers on spare ports: routes, allow-lists, security headers, training loop, API auth, assess, corrections, errors) plus legacy suites. All passing on 19 December 2026.</p></div>
+ <div class="card"><h4>Tests</h4><p>84 unit and 19 integration tests (real servers on spare ports: routes, allow-lists, security headers, training loop, API auth, assess, corrections, errors) plus legacy suites. All passing on 19 December 2026.</p></div>
 </div>
 <table class="small">
  <tr><th>Third-party source</th><th>Licence</th><th>Use</th></tr>

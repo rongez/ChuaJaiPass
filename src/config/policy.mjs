@@ -122,5 +122,13 @@ export const LOAN=Object.freeze({
  comfortShare:0.50,
  // …choosing daily only when the seller sells on at least this many days a week and weekly sales are steady (CV below).
  dailyMinSaleDays:6,
- dailyMaxWeeklyCv:0.35
+ dailyMaxWeeklyCv:0.35,
+ // Over-indebtedness guards (responsible lending). Debt repayments already seen in the statement:
+ // above maxExistingDebtShare of sales there is no estimate, and all debt payments together (existing + new)
+ // stay within maxTotalDebtShare of the money kept before debt payments.
+ maxExistingDebtShare:0.30,
+ maxTotalDebtShare:0.50,
+ // Stress test: the new payment must still be payable from money kept if sales fall by salesShock
+ // while every cost stays the same (a deliberately harsh month).
+ salesShock:0.20
 })

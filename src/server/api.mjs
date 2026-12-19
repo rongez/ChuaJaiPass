@@ -41,6 +41,9 @@ async function readJson(req){
 
 // The assessment an outside system gets. Money in baht. No model internals beyond the version ids.
 export function assessPayload(payload){
+ // The seller's consent, collected by the calling app, is required and echoed in the response for its audit trail.
+ const consent=payload?.consent
+ if(consent?.given!==true||!Number.isFinite(Date.parse(consent?.at)))throw Object.assign(Error('consent is required: {"given":true,"at":"<ISO time the seller agreed>"}.'),{status:400})
  const source=payload?.source??'transactions'
  const kinds={transactions:['api',payload?.transactions],yourdata:['yourdata',payload?.yourdata],csv:['csv',payload?.csv]}
  if(!kinds[source])throw Object.assign(Error('source must be transactions, yourdata or csv.'),{status:400})
@@ -60,15 +63,17 @@ export function assessPayload(payload){
  }
  const x=report(rows,{skipped:rejected.length,verified:payload?.verified===true})
  const o=x.offer,b=v=>Math.round(v)/100
- return {requestId:randomUUID(),apiVersion:API_VERSION,model:modelInfo.version,engine:ENGINE_VERSION,indicative:true,
+ return {requestId:randomUUID(),apiVersion:API_VERSION,consent:{given:true,at:new Date(Date.parse(consent.at)).toISOString()},model:modelInfo.version,engine:ENGINE_VERSION,indicative:true,
   disclaimer:'Indicative estimate from bank statement evidence. Not a credit decision or a loan offer; only a lender decides. The score is an unvalidated baseline, not a probability of default.',
   summary:{months:x.summary.months.map(m=>({month:m.key,sales:b(m.sales),kept:b(m.kept),costs:b(m.cost),otherIncome:b(m.income),debtPayments:b(m.debt),cashWithdrawals:b(m.cash)})),
    totalSales:b(x.summary.sales),totalKept:b(x.summary.kept),consecutiveHistory:x.summary.history,rejectedLines:rejected.length},
   score:{value:x.composite.available?x.composite.score:null,band:x.composite.band,status:SCORE_STATUS,outcome:x.decision.decision,needsReview:x.review.length},
   offer:o.available?{available:true,amount:b(o.amount),annualRate:o.apr,rateMethod:'effective (reducing balance)',legalCapAnnualRate:o.legalCapApr,limitedBy:o.limitedBy,shortHistory:o.shortHistory,
    recommendedPlan:o.recommended,reasons:{en:o.why,th:o.whyTh},
+   checks:{existingDebtShareOfSales:o.checks.existingDebtShare,existingDebtMonthly:b(o.checks.existingDebtMonthly),totalDebtShareOfKept:o.checks.totalDebtShareOfKept,
+    maxTotalDebtShare:o.checks.maxTotalDebtShare,salesShock:o.checks.salesShock,passesStress:o.checks.passesStress},
    plans:o.plans.map(p=>({id:p.id,frequency:p.frequency,payments:p.periods,installment:b(p.installment),totalInterest:b(p.interest),totalRepaid:b(p.total),recommended:p.recommended,comfortable:p.comfortable}))}
-   :{available:false,reason:o.reason,message:o.why?.[0]},
+   :{available:false,reason:o.reason,message:o.why?.[0],messageTh:o.whyTh?.[0]},
   charts:{moneyIn:x.charts.breakdown.in.map(g=>({group:g.key,name:g.name,amount:b(g.cents),share:g.share})),moneyOut:x.charts.breakdown.out.map(g=>({group:g.key,name:g.name,amount:b(g.cents),share:g.share})),
    weekly:x.charts.weekly.map(w=>({weekStart:w.week,sell:b(w.sell),buy:b(w.buy)}))},
   transactions:rows.map(publicLine)}

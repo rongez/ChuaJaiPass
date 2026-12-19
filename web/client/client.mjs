@@ -6,10 +6,12 @@ import {ingest} from '../../src/ingest/index.mjs'
 import {classify,label,labels,thaiLabels} from '../../src/domain/classifier.mjs'
 import {report} from '../../src/service/report.mjs'
 import {drawCashflow} from '../../pass/charts.mjs'
+import {decisionRecord} from '../../src/governance/audit.mjs'
+import {evidence,handoff} from '../../src/domain/evidence.mjs'
 
 const $=id=>document.getElementById(id)
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
-let lang='en',rows=[],skipped=0,shown=6
+let lang='en',rows=[],skipped=0,shown=6,consentAt=null
 const files=new Map(),senders=new Map(),hashes=new Set()
 
 const TEXT={
@@ -30,7 +32,9 @@ const TEXT={
   months:n=>n+(n===1?' month':' months')+' of statements',
   plan:{daily:'Daily',weekly:'Weekly',monthly:'Monthly'},per:{daily:'a day',weekly:'a week',monthly:'a month'},
   forN:(n,f)=>'for '+n+' '+({daily:'days',weekly:'weeks',monthly:'months'})[f],interest:'Total interest ',best:'Best for you',
-  limited:{affordability:'Sized so repayments stay within half of the money you keep.',sales:'Limited to one and a half months of sales.',legal:'Capped at ฿100,000, the nano-finance limit per borrower.'},
+  limited:{affordability:'Sized so repayments stay within half of the money you keep.',sales:'Limited to one and a half months of sales.',legal:'Capped at ฿100,000, the nano-finance limit per borrower.',
+   existing_debt:'Lowered because you already repay other loans: all your loan payments stay within half of what you keep.',stress:'Lowered so you could still pay in a month when sales drop 20%.'},
+  checks:{debt:'Loans you already repay',debtOf:'of sales (limit 30%)',total:'All loan payments with this one',totalOf:'of money kept (limit 50%)',stress:'If sales drop 20% in a month',pass:'Still payable',fail:'Too tight'},
   short:'Fewer than three months of statements, so the estimate is halved. Add more months for a fuller estimate.',
   status:{NOT_READY:'Almost there',READY:'Ready to show a lender',RESIZE:'Ready, with a smaller amount',MANUAL_REVIEW:'A lender will look at this with you',DECLINE:'Not ready yet'},
   statusText:{NOT_READY:'Finish the steps below and your income pass is ready to share.',READY:'Your statements show steady income. Save your income pass and take it to a lender.',
@@ -39,6 +43,7 @@ const TEXT={
   band:{1:'Very strong',2:'Strong',3:'Fair',4:'Building',5:'Early'},scoreOf:'Income score',
   steps:{review:n=>'Choose a category for '+n+' payment'+(n===1?'':'s')+' above.',history:'Add statements for at least three months in a row.',verify:'Tick the box below once you have checked everything.',
    skipped:n=>n+' lines in your PDF could not be read. Check them against your statement.',none:'Everything is ready. Save your income pass below.'},
+  record:(id,at)=>'Income pass record '+id+' · consent given '+at+' on this device',
   sale:'Sale'},
  th:{eyebrow:'สำหรับพ่อค้าแม่ค้าตลาดสด',title:'เปลี่ยนรายการเดินบัญชี เป็นวงเงินกู้ที่ผ่อนไหว',
   lead:'ใส่ไฟล์ PDF รายการเดินบัญชีของคุณ ภายในหนึ่งนาทีคุณจะเห็นรายได้ของร้าน วงเงินที่อาจกู้ได้ อัตราดอกเบี้ย และแผนผ่อนที่เหมาะกับยอดขาย',
@@ -57,7 +62,9 @@ const TEXT={
   months:n=>'รายการเดินบัญชี '+n+' เดือน',
   plan:{daily:'รายวัน',weekly:'รายสัปดาห์',monthly:'รายเดือน'},per:{daily:'ต่อวัน',weekly:'ต่อสัปดาห์',monthly:'ต่อเดือน'},
   forN:(n,f)=>n+' '+({daily:'วัน',weekly:'สัปดาห์',monthly:'เดือน'})[f],interest:'ดอกเบี้ยรวม ',best:'เหมาะกับคุณที่สุด',
-  limited:{affordability:'คำนวณให้ค่างวดไม่เกินครึ่งหนึ่งของเงินที่เหลือ',sales:'จำกัดไม่เกินยอดขายหนึ่งเดือนครึ่ง',legal:'สูงสุด 100,000 บาท ตามเพดานสินเชื่อนาโนไฟแนนซ์ต่อราย'},
+  limited:{affordability:'คำนวณให้ค่างวดไม่เกินครึ่งหนึ่งของเงินที่เหลือ',sales:'จำกัดไม่เกินยอดขายหนึ่งเดือนครึ่ง',legal:'สูงสุด 100,000 บาท ตามเพดานสินเชื่อนาโนไฟแนนซ์ต่อราย',
+   existing_debt:'ลดวงเงินลงเพราะคุณมีหนี้เดิมที่ผ่อนอยู่ ค่างวดหนี้ทั้งหมดรวมกันไม่เกินครึ่งหนึ่งของเงินที่เหลือ',stress:'ลดวงเงินลงเพื่อให้ยังผ่อนไหวแม้ยอดขายลดลง 20% ในเดือนใดเดือนหนึ่ง'},
+  checks:{debt:'หนี้เดิมที่ผ่อนอยู่',debtOf:'ของยอดขาย (ไม่เกิน 30%)',total:'ค่างวดหนี้ทั้งหมดรวมสินเชื่อนี้',totalOf:'ของเงินที่เหลือ (ไม่เกิน 50%)',stress:'ถ้ายอดขายลดลง 20% ในหนึ่งเดือน',pass:'ยังผ่อนไหว',fail:'ตึงเกินไป'},
   short:'มีรายการเดินบัญชีไม่ถึงสามเดือน วงเงินจึงลดลงครึ่งหนึ่ง เพิ่มเดือนเพื่อประเมินเต็มวงเงิน',
   status:{NOT_READY:'ใกล้เสร็จแล้ว',READY:'พร้อมนำไปให้ผู้ให้กู้ดู',RESIZE:'พร้อม แต่ควรลดวงเงิน',MANUAL_REVIEW:'ผู้ให้กู้จะพิจารณาร่วมกับคุณ',DECLINE:'ยังไม่พร้อม'},
   statusText:{NOT_READY:'ทำขั้นตอนด้านล่างให้ครบ ใบรับรองรายได้ก็พร้อมใช้',READY:'รายการเดินบัญชีแสดงรายได้สม่ำเสมอ บันทึกใบรับรองรายได้แล้วนำไปให้ผู้ให้กู้',
@@ -66,6 +73,7 @@ const TEXT={
   band:{1:'แข็งแรงมาก',2:'แข็งแรง',3:'พอใช้',4:'กำลังสร้าง',5:'เริ่มต้น'},scoreOf:'คะแนนรายได้',
   steps:{review:n=>'เลือกหมวดให้ '+n+' รายการด้านบน',history:'เพิ่มรายการเดินบัญชีอย่างน้อยสามเดือนติดต่อกัน',verify:'ติ๊กช่องด้านล่างเมื่อตรวจสอบครบแล้ว',
    skipped:n=>'มี '+n+' บรรทัดใน PDF ที่อ่านไม่ได้ โปรดเทียบกับรายการเดินบัญชี',none:'ทุกอย่างพร้อมแล้ว บันทึกใบรับรองรายได้ด้านล่าง'},
+  record:(id,at)=>'เลขที่ใบรับรองรายได้ '+id+' · ให้ความยินยอมเมื่อ '+at+' บนเครื่องนี้',
   sale:'ยอดขาย'}
 }
 const T=()=>TEXT[lang]
@@ -112,7 +120,7 @@ const drop=$('drop')
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
 drop.ondragleave=()=>drop.classList.remove('over')
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add([...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name)))}
-$('consent').onchange=listFiles
+$('consent').onchange=()=>{consentAt=$('consent').checked?new Date().toISOString():null;listFiles()}
 function showResults(){
  rows.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))
  classify(rows)
@@ -128,7 +136,13 @@ export function load(contractRows,{skippedLines=0,language}={}){
 }
 $('addMore').onclick=()=>{$('results').hidden=true;$('welcome').hidden=false;window.scrollTo({top:0})}
 $('verified').onchange=render
-$('print').onclick=()=>window.print()
+// The printed pass carries a tamper-evident record ID and when the seller gave consent.
+$('print').onclick=async()=>{
+ const verified=$('verified').checked,s=evidence(rows,skipped),x=report(rows,{skipped,verified})
+ const rec=await decisionRecord(rows,s,handoff(s,skipped,verified),{skipped,verified,source:'client-upload',outcome:x.decision,consent:{given:true,at:consentAt||new Date().toISOString()}})
+ $('record').textContent=T().record(rec.id,new Date(rec.consent.at).toLocaleString(lang==='th'?'th-TH':'en-GB'))
+ window.print()
+}
 
 // ---------- results ----------
 function render(){
@@ -162,9 +176,9 @@ function render(){
 }
 function renderOffer(o){
  const t=T()
- $('plans').replaceChildren();$('why').replaceChildren()
+ $('plans').replaceChildren();$('why').replaceChildren();$('checks').replaceChildren()
  if(!o.available){
-  $('offerAmount').textContent=t.noOffer;$('offerSub').textContent=lang==='th'?'':(o.why||[]).join(' ')
+  $('offerAmount').textContent=t.noOffer;$('offerSub').textContent=((lang==='th'?o.whyTh:o.why)||[]).join(' ')
   $('offerRate').textContent='–';$('rateNote').textContent='';return
  }
  $('offerAmount').textContent=t.upTo+bahtExact(o.amount)
@@ -179,6 +193,11 @@ function renderOffer(o){
   $('plans').append(card)
  }
  for(const line of (lang==='th'?o.whyTh:o.why))$('why').append(el('p',line))
+ const c=o.checks,pct=v=>Math.round(v*100)+'%'
+ const check=(title,value,detail,ok=true)=>{const li=el('li',null,ok?'':'fail');li.append(el('small',title),el('b',value),el('small',detail));return li}
+ if(c)$('checks').append(check(t.checks.debt,pct(c.existingDebtShare),t.checks.debtOf),
+  check(t.checks.total,pct(c.totalDebtShareOfKept),t.checks.totalOf,c.totalDebtShareOfKept<=c.maxTotalDebtShare+0.005),
+  check(t.checks.stress,c.passesStress?t.checks.pass:t.checks.fail,'',c.passesStress))
 }
 function renderQueue(list){
  const t=T()

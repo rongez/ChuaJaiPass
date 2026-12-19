@@ -15,13 +15,14 @@ describe('loan maths (effective, reducing balance)',()=>{
  })
 })
 
-const seller=({days=120,saleEvery=1,margin=1}={})=>{
+const seller=({days=120,saleEvery=1,margin=1,debt=0}={})=>{
  const rows=[]
  for(let d=0;d<days;d++){
   const day=new Date(Date.UTC(2026,7,3)+d*864e5).toISOString().slice(0,10)
   if(d%7===6||d%saleEvery)continue
   for(let k=0;k<6;k++)rows.push({date:day,time:'08:00',cents:(250+((d*37+k*91)%400))*100,masked:'QR PROMPTPAY IN',channel:'QRM'})
   if(d%2===0)rows.push({date:day,time:'05:00',cents:-Math.round((2500+(d*53)%1500)*100*margin),masked:'TRANSFER OUT',channel:'UNKNOWN'})
+  if(debt&&d%30===3)rows.push({date:day,time:'10:00',cents:-debt*100,masked:'LOAN PAYMENT',channel:'UNKNOWN'})
  }
  classify(rows);for(const r of rows)r.checked=true
  return rows
@@ -50,5 +51,17 @@ describe('indicative offer',()=>{
  })
  it('makes no offer without sales',()=>{
   assert.equal(loanOffer({rows:[],summary:{months:[],sales:0},composite:{},decision:{}}).available,false)
+ })
+ it('counts loans the seller already repays: all payments stay within half of money kept',()=>{
+  const d=report(seller({debt:12000}),{verified:true}).offer
+  assert.equal(d.available,true);assert(d.amount<o.amount);assert(d.checks.existingDebtShare>0.1)
+  assert(d.checks.totalDebtShareOfKept<=LOAN.maxTotalDebtShare+0.01)
+ })
+ it('makes no offer when existing debt repayments are over 30% of sales',()=>{
+  const d=report(seller({debt:30000}),{verified:true}).offer
+  assert.equal(d.available,false);assert.equal(d.reason,'existing_debt')
+ })
+ it('stays payable if sales fall 20% with costs unchanged',()=>{
+  assert.equal(o.checks.passesStress,true);assert.equal(o.checks.salesShock,LOAN.salesShock)
  })
 })

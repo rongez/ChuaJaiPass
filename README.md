@@ -90,9 +90,9 @@ flowchart LR
 | Synthetic, unseen vendors | Learned the made-up patterns | macro-F1 0.969, false-sale value 0.2% | 0.889, 19.6% |
 | Synthetic stress (noisy wording) | Robustness to wording | 0.975, 1.0% | 0.895, 22.3% |
 | Public Netra validation (379 statements) | Agreement with the rule that labelled it | 1.000 | 1.000 |
-| Real statements | Real accuracy | **Not measurable yet**: all 144 real labels are from one month, so there is no later month to test on | |
+| Real statements, the owner's Krungsri business accounts (144 reviewed lines, Nov 2026) | Model predicting lines it had not seen | **94.4%** of lines; 83.9% of sales value found; 0.0% false-sale value | App (rules + model) suggestion accepted on 99.3% |
 
-Model card: [docs/model-cards/classifier.md](docs/model-cards/classifier.md).
+The real-statement result is out-of-sample (the model had not seen those lines) but small and from one month; see the [validation report](docs/validation/README.md). Model card: [docs/model-cards/classifier.md](docs/model-cards/classifier.md).
 
 ## 6. Evidence engine
 
@@ -116,8 +116,18 @@ Score = 100 × (1 − composite risk). Bands 1–5 at risk 0.15 / 0.30 / 0.45 / 
 | Rate | Effective (reducing-balance) 16% / 19% / 22% / 25% a year for bands 1–4; no estimate for band 5 or DECLINE | BOT ceiling for supervised personal loans 25% a year (FPG 4/2563); BOT has signalled a possible cut to 20% in 2027 |
 | Amount | Present value of min(50% of typical monthly money kept, 20% of typical monthly sales) over 6 months; ≤ 1.5 × monthly sales; ≤ ฿100,000; × 0.5 under 3 months of history; rounded down to ฿1,000; under ฿3,000 → none | Nano-finance limit ฿100,000 per borrower; "typical" = median month |
 | Plans | Daily 120 days (the proposal's plan), weekly 26 or 52 weeks, monthly 6 or 12 months; level installments | Standard amortizing loans, not sales-linked |
+| Over-indebtedness | No estimate if existing loan repayments seen in the statement exceed 30% of sales; all loan repayments (existing + new) ≤ 50% of money kept before debt; new payment still payable if sales fall 20% with costs unchanged; checks shown to the seller | Responsible lending |
 | Recommendation | Seller's rhythm from the statement (daily if sales ≥ 6 days a week and steady, weekly if most days, else monthly). A plan is comfortable when its payment ≤ 50% of money kept in a slow period (25th percentile). Recommend the comfortable plan in that rhythm with the least total interest; else the longest plan with a note to borrow less. | Good for the seller (affordable, least interest) and the lender (shortest safe exposure) |
 | Check | ฿10,000 over 120 days at 25% ≈ ฿420 interest, as in the proposal (unit test) | |
+
+## 7a. Validation, failure analysis and fairness
+
+`npm run validate` writes [docs/validation/README.md](docs/validation/README.md) (counts and rates only; real lines stay in `real/work/`):
+
+- **Real-world:** 144 reviewed lines from the owner's own Krungsri business statements (a bar and restaurant, and a dessert shop). App suggestion accepted 99.3%; model correct before labelling 94.4%; sales value found 83.9%; false-sale value 0.0%. Per-shop results with `--shop "Name=file.csv"`.
+- **Failure analysis:** top confusions on synthetic, public and real data, and 12 invented look-alike hard cases run through the full pipeline (9 handled; failures: a friend repaying a loan counted as a sale, a large catering transfer counted as capital, personal shopping counted as stock), with root causes and mitigations.
+- **Fairness:** 4 business types × 3 sizes of synthetic sellers through the same rules. Finding: low-margin businesses (fresh-market stalls) get a higher rate band than high-margin ones with equally steady sales; flagged for lenders.
+- **Over-indebtedness:** every estimate keeps all debt payments within 50% of money kept and passes the 20% sales-drop stress test.
 
 ## 8. Training loop
 
@@ -129,6 +139,11 @@ Client-page corrections are **not** sent to training.
 
 ## 9. Security and privacy
 
+Full detail, threats and PDPA gaps: [docs/security.md](docs/security.md).
+
+- Consent: the client page and training page require a consent tick before reading statements; the consent time is printed on the income pass inside a tamper-evident record. The API refuses `assess` without `consent:{given:true, at}`.
+- Retention: training labels can be deleted by age with `node real/retention.mjs --older-than-days 365`.
+
 - PDFs are read in the browser; files and passwords are not uploaded. Account and reference numbers are masked at ingest.
 - Server binds to 127.0.0.1, checks the Host header, serves only an allow-list of files, sets CSP `default-src 'self'`, `frame-ancestors 'none'`, `no-store` caching.
 - Training endpoints accept same-origin JSON only and do not exist in production mode.
@@ -137,12 +152,12 @@ Client-page corrections are **not** sent to training.
 
 ## 10. Limits and honest status
 
-- **Classifier:** no real-world accuracy figure. Synthetic and public scores show learning of the patterns and agreement with the default rule only. A second real month of labels is needed for the first real score.
+- **Classifier:** the real-world figure (94.4% on 144 lines) comes from one month of the owner's own two shops and from lines the owner reviewed; a later month and more sellers are needed for a robust figure.
 - **Default rule:** every ordinary credit counts as a sale, so a friend's repayment in small amounts would be counted as income.
 - **Score:** unvalidated baseline; the bands have no measured default rate. Needs repayment outcomes to fit weights and test discrimination and calibration.
 - **Loan estimate:** policy rules, not calibrated on repayment; debts not visible in the statement are not seen. A lender must apply its own credit policy.
 - **Data:** public training data is synthetic; the share-alike licence may apply to model files trained with it.
-- **Not yet tested by hand:** PDF upload on the new client page in a browser.
+- **Fairness:** checked on synthetic profiles only; real fairness needs outcomes from many sellers per business type.
 
 ## 11. Run, test and deploy
 
@@ -156,7 +171,7 @@ npm test                                   # unit, integration, legacy suites
 ml/own/retrain.sh                          # retrain from the command line
 ```
 
-Tests: 81 unit and 18 integration tests (`node:test`; integration starts real servers on ports 4183–4185), plus legacy scripts. Deploying for a bank app or LINE OA needs an HTTPS reverse proxy or cloud host in front of the server, key management, and logging that meets PDPA; the server never stores request data itself.
+Tests: 84 unit and 19 integration tests (`node:test`; integration starts real servers on ports 4183–4185), plus legacy scripts. Deploying for a bank app or LINE OA needs an HTTPS reverse proxy or cloud host in front of the server, key management, and logging that meets PDPA; the server never stores request data itself.
 
 ## 12. Repository map
 

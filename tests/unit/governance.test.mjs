@@ -27,6 +27,10 @@ const edited=rows.map(r=>({...r}));edited[0].override=7
 const c=await decisionRecord(edited,evidence(edited),handoff(evidence(edited),0,true),{verified:true,created})
 assert.notEqual(c.evidence.fingerprint,a.evidence.fingerprint)
 assert(c.reasons.includes('CJ20'))
+// Consent is part of the record: changing when consent was given breaks the hash.
+const withConsent=await decisionRecord(rows,s,handoff(s,0,true),{verified:true,created,consent:{given:true,at:'2026-12-19T03:00:00.000Z'}})
+assert.equal(withConsent.consent.given,true);assert(await verifyRecord(withConsent))
+assert.equal(await verifyRecord({...withConsent,consent:{...withConsent.consent,at:'2026-12-20T03:00:00.000Z'}}),false)
 
 // PSI: identical shares give 0, the source's bands give GREEN/AMBER/RED.
 assert.equal(psi({x:5,y:5},{x:1,y:1}),0)

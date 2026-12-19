@@ -1,0 +1,357 @@
+{
+ "generated": "2026-12-19T11:26:51.112Z",
+ "model": "chuajai-v005",
+ "real": [
+  {
+   "name": "All labelled lines",
+   "n": 144,
+   "duplicates": 0,
+   "months": [
+    "2026-11"
+   ],
+   "versions": [
+    "chuajai-v002",
+    "chuajai-v003"
+   ],
+   "modelRight": 136,
+   "accepted": 143,
+   "corrected": 1,
+   "per": {
+    "capital_in": {
+     "support": 0,
+     "precision": 0,
+     "recall": null
+    },
+    "other": {
+     "support": 1,
+     "precision": 0,
+     "recall": 0
+    },
+    "sale": {
+     "support": 132,
+     "precision": 1,
+     "recall": 0.9621212121212122
+    },
+    "stock_purchase": {
+     "support": 11,
+     "precision": 0.9,
+     "recall": 0.8181818181818182
+    }
+   },
+   "classes": [
+    "capital_in",
+    "other",
+    "sale",
+    "stock_purchase"
+   ],
+   "bands": {
+    "small": [
+     104,
+     103
+    ],
+    "medium": [
+     34,
+     28
+    ],
+    "large": [
+     6,
+     5
+    ]
+   },
+   "saleValueFound": 0.8389353144437509,
+   "falseSaleValue": 0
+  }
+ ],
+ "probes": [
+  {
+   "type": "Friend repays a personal loan in small amounts",
+   "expect": "other",
+   "risk": "Inflates sales",
+   "got": "sale",
+   "ok": false,
+   "review": true
+  },
+  {
+   "type": "Family top-up of a round amount",
+   "expect": "capital_in",
+   "risk": "Inflates sales if missed",
+   "got": "capital_in",
+   "ok": true,
+   "review": false
+  },
+  {
+   "type": "Large one-off catering order paid by transfer",
+   "expect": "sale",
+   "risk": "Understates sales",
+   "got": "capital_in",
+   "ok": false,
+   "review": false
+  },
+  {
+   "type": "Delivery platform payout",
+   "expect": "sale",
+   "risk": "Understates sales",
+   "got": "sale",
+   "ok": true,
+   "review": true
+  },
+  {
+   "type": "Card machine settlement",
+   "expect": "sale",
+   "risk": "Understates sales",
+   "got": "sale",
+   "ok": true,
+   "review": true
+  },
+  {
+   "type": "Supplier paid by plain transfer",
+   "expect": "stock_purchase",
+   "risk": "None if default holds",
+   "got": "stock_purchase",
+   "ok": true,
+   "review": true
+  },
+  {
+   "type": "Personal shopping paid from the shop account",
+   "expect": "personal",
+   "risk": "Overstates costs",
+   "got": "stock_purchase",
+   "ok": false,
+   "review": true
+  },
+  {
+   "type": "Loan repayment with a bank wording",
+   "expect": "debt_payment",
+   "risk": "Hides existing debt",
+   "got": "debt_payment",
+   "ok": true,
+   "review": false
+  },
+  {
+   "type": "Own account transfer without SELF wording",
+   "expect": "own_transfer",
+   "risk": "Overstates costs",
+   "got": "own_transfer",
+   "ok": true,
+   "review": false
+  },
+  {
+   "type": "Electricity bill",
+   "expect": "utilities",
+   "risk": "Small",
+   "got": "utilities",
+   "ok": true,
+   "review": false
+  },
+  {
+   "type": "Refund to a customer",
+   "expect": "refund_reversal",
+   "risk": "Small",
+   "got": "refund_reversal",
+   "ok": true,
+   "review": false
+  },
+  {
+   "type": "Alcohol wholesaler (bar)",
+   "expect": "stock_purchase",
+   "risk": "None if default holds",
+   "got": "stock_purchase",
+   "ok": true,
+   "review": true
+  }
+ ],
+ "fairness": [
+  {
+   "type": "Fresh-market stall",
+   "size": "Small",
+   "outcome": "READY",
+   "score": 79,
+   "band": 2,
+   "available": true,
+   "amount": 2800000,
+   "apr": 0.19,
+   "sales": 5056708,
+   "kept": 1511708,
+   "amountToSales": 0.5537199300414419,
+   "rec": "weekly-26",
+   "burden": 0.32416274463985073,
+   "stress": true
+  },
+  {
+   "type": "Fresh-market stall",
+   "size": "Medium",
+   "outcome": "READY",
+   "score": 80,
+   "band": 2,
+   "available": true,
+   "amount": 8800000,
+   "apr": 0.19,
+   "sales": 16757988,
+   "kept": 4901212,
+   "amountToSales": 0.525122705661324,
+   "rec": "weekly-26",
+   "burden": 0.3142313074348766,
+   "stress": true
+  },
+  {
+   "type": "Fresh-market stall",
+   "size": "Large",
+   "outcome": "READY",
+   "score": 78,
+   "band": 2,
+   "available": true,
+   "amount": 10000000,
+   "apr": 0.19,
+   "sales": 44288019,
+   "kept": 13177122,
+   "amountToSales": 0.22579470081965056,
+   "rec": "daily-120",
+   "burden": 0.19847863460417614,
+   "stress": true
+  },
+  {
+   "type": "Dessert shop",
+   "size": "Small",
+   "outcome": "READY",
+   "score": 91,
+   "band": 1,
+   "available": true,
+   "amount": 3400000,
+   "apr": 0.16,
+   "sales": 2990638,
+   "kept": 1327031,
+   "amountToSales": 1.1368811604747884,
+   "rec": "weekly-26",
+   "burden": 0.4449842461546035,
+   "stress": true
+  },
+  {
+   "type": "Dessert shop",
+   "size": "Medium",
+   "outcome": "READY",
+   "score": 92,
+   "band": 1,
+   "available": true,
+   "amount": 9900000,
+   "apr": 0.16,
+   "sales": 8682347,
+   "kept": 3918242,
+   "amountToSales": 1.140244682687757,
+   "rec": "weekly-26",
+   "burden": 0.4388240670928399,
+   "stress": true
+  },
+  {
+   "type": "Dessert shop",
+   "size": "Large",
+   "outcome": "READY",
+   "score": 93,
+   "band": 1,
+   "available": true,
+   "amount": 10000000,
+   "apr": 0.16,
+   "sales": 25916626,
+   "kept": 11792755,
+   "amountToSales": 0.3858526954859016,
+   "rec": "weekly-26",
+   "burden": 0.14727576380582824,
+   "stress": true
+  },
+  {
+   "type": "Bar and restaurant",
+   "size": "Small",
+   "outcome": "READY",
+   "score": 79,
+   "band": 2,
+   "available": true,
+   "amount": 10000000,
+   "apr": 0.19,
+   "sales": 22214244,
+   "kept": 7819427,
+   "amountToSales": 0.45016161702374385,
+   "rec": "weekly-26",
+   "burden": 0.22381811215679376,
+   "stress": true
+  },
+  {
+   "type": "Bar and restaurant",
+   "size": "Medium",
+   "outcome": "READY",
+   "score": 80,
+   "band": 2,
+   "available": true,
+   "amount": 10000000,
+   "apr": 0.19,
+   "sales": 75491088,
+   "kept": 25763441,
+   "amountToSales": 0.13246596737352626,
+   "rec": "weekly-26",
+   "burden": 0.06793072852149878,
+   "stress": true
+  },
+  {
+   "type": "Bar and restaurant",
+   "size": "Large",
+   "outcome": "READY",
+   "score": 83,
+   "band": 2,
+   "available": true,
+   "amount": 10000000,
+   "apr": 0.19,
+   "sales": 210579789,
+   "kept": 73677604,
+   "amountToSales": 0.04748793817055254,
+   "rec": "weekly-26",
+   "burden": 0.023753885172626894,
+   "stress": true
+  },
+  {
+   "type": "Noodle stall",
+   "size": "Small",
+   "outcome": "READY",
+   "score": 88,
+   "band": 1,
+   "available": true,
+   "amount": 1900000,
+   "apr": 0.16,
+   "sales": 1701956,
+   "kept": 691279,
+   "amountToSales": 1.116362585166714,
+   "rec": "weekly-52",
+   "burden": 0.24821062229863458,
+   "stress": true
+  },
+  {
+   "type": "Noodle stall",
+   "size": "Medium",
+   "outcome": "READY",
+   "score": 86,
+   "band": 1,
+   "available": true,
+   "amount": 6200000,
+   "apr": 0.16,
+   "sales": 5467511,
+   "kept": 2185768,
+   "amountToSales": 1.1339711982289564,
+   "rec": "weekly-52",
+   "burden": 0.25615578967113384,
+   "stress": true
+  },
+  {
+   "type": "Noodle stall",
+   "size": "Large",
+   "outcome": "READY",
+   "score": 89,
+   "band": 1,
+   "available": true,
+   "amount": 10000000,
+   "apr": 0.16,
+   "sales": 14175982,
+   "kept": 5686621,
+   "amountToSales": 0.7054185029298147,
+   "rec": "weekly-26",
+   "burden": 0.3054163447854183,
+   "stress": true
+  }
+ ]
+}

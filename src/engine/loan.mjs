@@ -40,18 +40,30 @@ export function cashPattern(rows){
 // summary: evidence(); composite: assess().composite; decision: assess().decision.
 export function loanOffer({rows,summary,composite,decision},policy=LOAN){
  const months=summary.months
- const no=(reason,why)=>({available:false,reason,why:[why],indicative:true})
+ const no=(reason,why)=>({available:false,reason,why:[why],whyTh:[],indicative:true})
  if(!months.length||!summary.sales)return no('no_sales','No customer sales found yet.')
  if(decision?.decision==='DECLINE'||composite?.band===5)return no('weak_evidence','The statement does not yet show enough steady income for an offer.')
  const band=composite?.band??4
  const apr=Math.min(policy.aprByBand[band]??policy.legalCapApr,policy.legalCapApr)
  // A typical month: the lower of the mean and the median, so one good month does not inflate the offer.
  const typical=k=>Math.min(mean(months.map(m=>m[k])),quantile(months.map(m=>m[k]),.5))
- const sales=typical('sales'),kept=typical('kept')
+ const sales=typical('sales'),kept=typical('kept'),debt=typical('debt')
+ // Over-indebtedness checks. Debt repayments already in the statement count against the seller first.
+ const existingDebtShare=sales>0?debt/sales:0
+ if(existingDebtShare>policy.maxExistingDebtShare)return {...no('existing_debt','You already repay more than '+Math.round(policy.maxExistingDebtShare*100)+'% of your sales to other loans. Adding another loan now could be too much.'),
+  whyTh:['คุณผ่อนหนี้เดิมเกิน '+Math.round(policy.maxExistingDebtShare*100)+'% ของยอดขายแล้ว การกู้เพิ่มตอนนี้อาจเป็นภาระเกินไป'],checks:{existingDebtShare}}
  if(kept<=0)return no('no_margin','Money paid out is as large as sales, so there is no room for a repayment yet.')
- const monthlyPayment=Math.min(policy.paymentShareOfKept*kept,policy.paymentShareOfSales*sales)
+ const stressedKept=kept-policy.salesShock*sales
+ const limits=[
+  ['affordability',Math.min(policy.paymentShareOfKept*kept,policy.paymentShareOfSales*sales)],
+  ['existing_debt',policy.maxTotalDebtShare*(kept+debt)-debt],
+  ['stress',stressedKept]]
+ const payLimit=limits.reduce((a,b)=>b[1]<a[1]?b:a)
+ const monthlyPayment=Math.max(0,payLimit[1])
+ if(monthlyPayment<=0)return {...no('stress','If sales fell by '+Math.round(policy.salesShock*100)+'% in a month, there would be nothing left for a repayment.'),
+  whyTh:['ถ้ายอดขายลดลง '+Math.round(policy.salesShock*100)+'% ในเดือนใดเดือนหนึ่ง จะไม่เหลือเงินพอผ่อน'],checks:{existingDebtShare,stressedKept}}
  let amount=principalFor(monthlyPayment,apr/12,policy.sizingTermMonths)
- const caps=[['affordability',amount],['sales',policy.maxMonthsOfSales*sales],['legal',policy.maxAmountBaht*100]]
+ const caps=[[payLimit[0],amount],['sales',policy.maxMonthsOfSales*sales],['legal',policy.maxAmountBaht*100]]
  const binding=caps.reduce((a,b)=>b[1]<a[1]?b:a)
  amount=binding[1]
  const shortHistory=(summary.history===false)||months.length<GATES.minConsecutiveMonths
@@ -66,7 +78,9 @@ export function loanOffer({rows,summary,composite,decision},policy=LOAN){
   const [burden,weak]=o.frequency==='daily'?[pay*7,pattern.weakKept.weekly]:[pay,pattern.weakKept[o.frequency]]
   return {...o,installment:Math.ceil(pay),total:Math.round(total),interest:Math.round(total-amount),
    months:Math.round(12*o.periods/o.perYear*10)/10,
-   shareOfWeakKept:weak>0?burden/weak:null,comfortable:weak>0&&burden<=policy.comfortShare*weak}
+   shareOfWeakKept:weak>0?burden/weak:null,
+   // Comfortable: fits a slow period, and its monthly total stays within the debt and stress limits.
+   comfortable:weak>0&&burden<=policy.comfortShare*weak&&pay*o.perYear/12<=monthlyPayment*1.005}
  })
  // Recommendation, good for both sides: pay in the rhythm the seller earns in (fewer missed payments for the lender,
  // no big monthly lump for the seller), then the shortest comfortable term (least interest for the seller).
@@ -91,7 +105,12 @@ export function loanOffer({rows,summary,composite,decision},policy=LOAN){
   best.comfortable?'ค่างวดไม่เกินครึ่งหนึ่งของเงินที่เหลือใน'+unit+'ที่ขายได้น้อย และเสียดอกเบี้ยน้อยที่สุดในบรรดาแผนที่ผ่านเกณฑ์นี้':
   'แม้แผนที่ยาวที่สุดก็ใช้เงินเกินครึ่งของเงินที่เหลือในช่วงที่ขายได้น้อย ควรพิจารณาวงเงินที่น้อยลง'
  ]
- return {available:true,indicative:true,whyTh,amount,apr,legalCapApr:policy.legalCapApr,band,shortHistory,limitedBy:binding[0],
+ // Checks shown to the seller and the lender. Payments are compared per month (daily and weekly plans scaled up).
+ const monthlyOf=p=>p.installment*p.perYear/12
+ const checks={existingDebtShare,existingDebtMonthly:Math.round(debt),
+  totalDebtShareOfKept:(debt+monthlyOf(best))/(kept+debt),maxTotalDebtShare:policy.maxTotalDebtShare,
+  salesShock:policy.salesShock,stressedKept:Math.round(stressedKept),passesStress:monthlyOf(best)<=stressedKept}
+ return {available:true,indicative:true,whyTh,checks,amount,apr,legalCapApr:policy.legalCapApr,band,shortHistory,limitedBy:binding[0],
   monthlyCapacity:Math.round(monthlyPayment),typicalMonth:{sales:Math.round(sales),kept:Math.round(kept)},
   rhythm,saleDaysPerWeek:Math.round(pattern.saleDaysPerWeek*10)/10,plans,recommended:best.id,why}
 }

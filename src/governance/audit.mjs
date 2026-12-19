@@ -42,7 +42,8 @@ export async function fingerprint(rows){
 
 // s = evidence(rows,skipped), review = handoff(s,skipped,verified).
 // outcome (optional) = assess(...).decision from src/engine, so the record also carries the engine's routing.
-export async function decisionRecord(rows,s,review,{skipped=0,verified=false,source='upload',created=new Date().toISOString(),outcome=null}={}){
+// consent (optional) = {given:true, at:ISO time}: when and how the seller agreed to the analysis.
+export async function decisionRecord(rows,s,review,{skipped=0,verified=false,source='upload',created=new Date().toISOString(),outcome=null,consent=undefined}={}){
  const codes=reasonCodes(s,skipped,verified)
  const overrides=rows.filter(r=>r.override!=null&&r.override!==r.suggested).length
  if(overrides)codes.push('CJ20')
@@ -50,6 +51,7 @@ export async function decisionRecord(rows,s,review,{skipped=0,verified=false,sou
  for(const r of rows){const n=labels[label(r)];mix[n]=(mix[n]||0)+1}
  const body={
   engine:ENGINE_VERSION,model:modelInfo.version,created,source,
+  consent:consent?{given:consent.given===true,at:consent.at,scope:consent.scope||'analysis on this device'}:undefined,
   evidence:{lines:rows.length,fingerprint:await fingerprint(rows),labels:mix,overrides,skipped,verified},
   result:{grade:s.grade,status:review.status,route:review.route,budget:review.budget,
    months:s.months.length,first:s.months[0]?.key??null,last:s.months.at(-1)?.key??null,

@@ -25,6 +25,7 @@ The server binds to 127.0.0.1. To reach it from a phone app or LINE, deploy it b
     {"date":"2026-11-03","amount":-3000,"description":"ค่าเช่าแผง"}
   ],
   "verified": true,
+  "consent": {"given": true, "at": "2026-12-19T10:00:00+07:00"},
   "corrections": [{"index": 1, "category": "rent"}]
 }
 ```

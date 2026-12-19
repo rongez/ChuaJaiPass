@@ -55,3 +55,10 @@ h1{font-size:clamp(34px,5vw,54px);line-height:1.1;letter-spacing:-.03em;margin:0
 .ring .value.low{stroke:var(--amber)}
 
 /* Money in stays green and money out red, whatever the brand colour. */
+.checks{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.checks li{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;font-size:14px}.checks b{display:block;font-size:18px}
+.checks li.fail{background:rgba(255,122,89,.25)}
+@media(max-width:860px){.checks{grid-template-columns:1fr}}
+@media print{.checks li{border:1px solid #999}}
+.checks small{display:block;opacity:.85;font-size:12px}
+.record{font-weight:600;color:var(--ink)}

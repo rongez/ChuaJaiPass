@@ -16,6 +16,7 @@
     "test:integration": "node --test \"tests/integration/**/*.test.mjs\"",
     "test:legacy": "node test.mjs && node lab/test.mjs && node v4/tests/unit.mjs && node v4/tests/econ.mjs",
     "monitor": "node src/governance/monitor.mjs",
-    "retrain": "sh ml/own/retrain.sh"
+    "retrain": "sh ml/own/retrain.sh",
+    "validate": "node ml/validation/run.mjs"
   }
 }

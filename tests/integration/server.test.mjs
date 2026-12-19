@@ -89,7 +89,8 @@ describe('production server',()=>{
 })
 
 describe('API v1',()=>{
- const api=(path,body,key=KEY,port=prod)=>get(port,'/api/v1'+path,body===undefined?{headers:{authorization:'Bearer '+key}}:{method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify(body)})
+ const consent={given:true,at:'2026-12-19T10:00:00+07:00'}
+ const api=(path,body,key=KEY,port=prod)=>get(port,'/api/v1'+path,body===undefined?{headers:{authorization:'Bearer '+key}}:{method:'POST',headers:{authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify(body.noConsent?{...body,noConsent:undefined}:{consent,...body})})
  const tx=[]
  for(let d=0;d<95;d++){
   const day=new Date(Date.UTC(2026,7,3)+d*864e5).toISOString().slice(0,10)
@@ -117,6 +118,7 @@ describe('API v1',()=>{
   assert(Number.isInteger(x.score.value))
   assert.equal(x.offer.available,true);assert(x.offer.amount>0&&x.offer.amount<=100000);assert(x.offer.annualRate<=0.25)
   assert.equal(x.offer.plans.filter(p=>p.recommended).length,1)
+  assert.equal(x.consent.given,true);assert.equal(typeof x.offer.checks.passesStress,'boolean');assert(x.offer.checks.totalDebtShareOfKept<=0.5)
   assert(x.charts.weekly.length>10)
   const find=d=>x.transactions.find(t=>t.description===d)
   assert.equal(find('ค่าเช่าแผง').category,'rent');assert.equal(find('BILL PAYMENT PEA').category,'utilities');assert.equal(find('SALARY').category,'salary')
@@ -128,6 +130,9 @@ describe('API v1',()=>{
   const x=await (await api('/assess',{transactions:tx,corrections:[{index,category:'packaging'}]})).json()
   assert.equal(x.transactions[index].category,'packaging');assert.equal(x.transactions[index].needsReview,false)
   const bad=await api('/assess',{transactions:tx,corrections:[{index,category:'salary'}]});assert.equal(bad.status,400);await bad.arrayBuffer()
+ })
+ it('requires the seller\'s consent',async()=>{
+  const r=await api('/assess',{transactions:tx,noConsent:true});assert.equal(r.status,400);assert.match((await r.json()).error,/consent/)
  })
  it('rejects bad bodies',async()=>{
   const a=await api('/assess',{transactions:'nope'});assert.equal(a.status,400);await a.arrayBuffer()
