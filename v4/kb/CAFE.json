@@ -1,0 +1,12 @@
+{
+  "id": "CAFE",
+  "title": "cafe",
+  "keywords": "cafe packaging grocery ingredients ขนม บรรจุภัณฑ์",
+  "industry": "cafe",
+  "text": "Verify ingredients, packaging and the receiving branch using delivery records.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

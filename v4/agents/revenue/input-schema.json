@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "Credit signals",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "revenue"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

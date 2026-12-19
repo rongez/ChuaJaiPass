@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "Industry and relation",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "business"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

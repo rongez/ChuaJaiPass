@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "Debit signals",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "expense"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

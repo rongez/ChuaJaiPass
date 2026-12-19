@@ -1,0 +1,12 @@
+{
+  "id": "INVENTORY",
+  "title": "stock",
+  "keywords": "stock jewelry goods purchase สินค้า คงเหลือ",
+  "industry": "all",
+  "text": "Inventory purchased for resale may remain an asset until sold. Check the stock ledger before estimating profit.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

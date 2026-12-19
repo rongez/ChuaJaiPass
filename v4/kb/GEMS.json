@@ -1,0 +1,12 @@
+{
+  "id": "GEMS",
+  "title": "jewelry",
+  "keywords": "jewelry stock gemstone diamond เพชร เครื่องประดับ",
+  "industry": "jewelry",
+  "text": "Reconcile stones and jewelry to item-level stock records. Separate stock from owner purchases.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

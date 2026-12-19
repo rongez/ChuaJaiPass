@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "Proposals and checks",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "audit"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

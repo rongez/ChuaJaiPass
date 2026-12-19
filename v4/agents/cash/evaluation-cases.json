@@ -1,0 +1,10 @@
+[
+  {
+    "case": "Cash and accruals missing",
+    "expected": "review"
+  },
+  {
+    "case": "Missing evidence",
+    "expected": "waiting"
+  }
+]

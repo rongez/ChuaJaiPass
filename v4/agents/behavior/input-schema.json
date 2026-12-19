@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "Local date and amount groups",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "behavior"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

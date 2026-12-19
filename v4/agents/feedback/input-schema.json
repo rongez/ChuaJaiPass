@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "User corrections",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "feedback"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

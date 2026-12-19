@@ -1,0 +1,12 @@
+{
+  "id": "CASH",
+  "title": "cash",
+  "keywords": "cash withdrawal ATM ถอนเงิน",
+  "industry": "all",
+  "text": "A withdrawal does not establish its use. Request a receipt.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

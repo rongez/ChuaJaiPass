@@ -1,0 +1,10 @@
+[
+  {
+    "case": "Any inconsistency",
+    "expected": "review"
+  },
+  {
+    "case": "Missing evidence",
+    "expected": "waiting"
+  }
+]

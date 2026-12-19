@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "Checked labels",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "cash"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

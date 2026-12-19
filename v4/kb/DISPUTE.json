@@ -1,0 +1,12 @@
+{
+  "id": "DISPUTE",
+  "title": "review",
+  "keywords": "review correction dispute แก้ไข",
+  "industry": "all",
+  "text": "Keep ambiguous items pending. Only the vendor can verify the correction.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

@@ -1,0 +1,12 @@
+{
+  "id": "HOUSE",
+  "title": "family",
+  "keywords": "family pet household ครอบครัว สัตว์เลี้ยง",
+  "industry": "all",
+  "text": "Confirm household or veterinary purpose with the owner. Check business exceptions.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

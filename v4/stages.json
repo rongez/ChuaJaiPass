@@ -1,0 +1,52 @@
+[
+  {
+    "id": "intake",
+    "title": "Statement intelligence",
+    "tool": "readPDF"
+  },
+  {
+    "id": "identity",
+    "title": "Entity resolution",
+    "tool": "classify"
+  },
+  {
+    "id": "revenue",
+    "title": "Revenue intelligence",
+    "tool": "probabilities"
+  },
+  {
+    "id": "expense",
+    "title": "Expense intelligence",
+    "tool": "retrieve"
+  },
+  {
+    "id": "business",
+    "title": "Business attribution",
+    "tool": "lookupMemory"
+  },
+  {
+    "id": "behavior",
+    "title": "Behavioral intelligence",
+    "tool": "behavior"
+  },
+  {
+    "id": "cash",
+    "title": "Cash flow intelligence",
+    "tool": "evidence"
+  },
+  {
+    "id": "audit",
+    "title": "Evidence validation",
+    "tool": "validate"
+  },
+  {
+    "id": "pass",
+    "title": "Income Pass",
+    "tool": "handoff"
+  },
+  {
+    "id": "feedback",
+    "title": "Explanation and feedback",
+    "tool": "saveVerified"
+  }
+]

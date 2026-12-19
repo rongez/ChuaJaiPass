@@ -1,0 +1,6 @@
+{
+  "allowed": [
+    "retrieve"
+  ],
+  "authority": "host only"
+}

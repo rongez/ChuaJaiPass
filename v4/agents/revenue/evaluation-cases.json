@@ -1,0 +1,10 @@
+[
+  {
+    "case": "Personal money can resemble sales",
+    "expected": "review"
+  },
+  {
+    "case": "Missing evidence",
+    "expected": "waiting"
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "Account aliases",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "identity"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

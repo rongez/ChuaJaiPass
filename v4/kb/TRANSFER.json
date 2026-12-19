@@ -1,0 +1,12 @@
+{
+  "id": "TRANSFER",
+  "title": "transfer",
+  "keywords": "transfer owner mirror โอนเงิน บัญชีตนเอง",
+  "industry": "all",
+  "text": "A verified movement between owned accounts is excluded. A mirror alone needs ownership verification.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

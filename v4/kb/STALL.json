@@ -1,0 +1,12 @@
+{
+  "id": "STALL",
+  "title": "market",
+  "keywords": "market rent stock fresh ตลาด แผง",
+  "industry": "market",
+  "text": "Confirm stall rent and supplier invoices. Cash turnover is not visible in the bank file.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

@@ -1,0 +1,12 @@
+{
+  "id": "QR",
+  "title": "qr",
+  "keywords": "qr merchant พร้อมเพย์ รับเงิน ลูกค้า",
+  "industry": "all",
+  "text": "PromptPay supports transfers and payments. Check merchant evidence and payer context before counting a receipt.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "https://www.bot.or.th/en/financial-innovation/digital-finance/digital-payment/promptpay.html",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

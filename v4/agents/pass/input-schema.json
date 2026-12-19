@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "description": "Monthly summaries",
+  "required": [
+    "stage",
+    "evidence"
+  ],
+  "properties": {
+    "stage": {
+      "const": "pass"
+    },
+    "evidence": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "case": "Conflicting business evidence",
+    "expected": "review"
+  },
+  {
+    "case": "Missing evidence",
+    "expected": "waiting"
+  }
+]

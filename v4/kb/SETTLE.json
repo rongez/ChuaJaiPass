@@ -1,0 +1,12 @@
+{
+  "id": "SETTLE",
+  "title": "platform",
+  "keywords": "platform commission fee GrabFood LINE MAN Robinhood ShopeeFood ค่าคอม",
+  "industry": "all",
+  "text": "Match incoming platform settlements to sales reports. Verify withheld fees before recording another cost.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

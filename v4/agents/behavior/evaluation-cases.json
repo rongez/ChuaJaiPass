@@ -1,0 +1,10 @@
+[
+  {
+    "case": "Sparse history",
+    "expected": "review"
+  },
+  {
+    "case": "Missing evidence",
+    "expected": "waiting"
+  }
+]

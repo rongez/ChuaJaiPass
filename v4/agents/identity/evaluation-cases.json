@@ -1,0 +1,10 @@
+[
+  {
+    "case": "Masked references can collide",
+    "expected": "review"
+  },
+  {
+    "case": "Missing evidence",
+    "expected": "waiting"
+  }
+]

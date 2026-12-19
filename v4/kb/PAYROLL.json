@@ -1,0 +1,12 @@
+{
+  "id": "PAYROLL",
+  "title": "wages",
+  "keywords": "wages salary เงินเดือน พนักงาน",
+  "industry": "all",
+  "text": "Check payroll records and a verified staff link. Repetition alone is insufficient.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

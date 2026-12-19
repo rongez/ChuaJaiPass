@@ -1,0 +1,12 @@
+{
+  "id": "TAX",
+  "title": "tax",
+  "keywords": "tax VAT SSO withholding ภาษี ประกันสังคม",
+  "industry": "all",
+  "text": "Request the official payment record before recording a tax or government payment. No tax advice.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

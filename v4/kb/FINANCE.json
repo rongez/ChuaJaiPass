@@ -1,0 +1,12 @@
+{
+  "id": "FINANCE",
+  "title": "proceeds",
+  "keywords": "proceeds capital financing loan เงินกู้เข้า เงินทุน",
+  "industry": "all",
+  "text": "Separate financing flows from operating receipts. Require loan or capital records.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "https://www.ifrs.org/issued-standards/list-of-standards/ias-7-statement-of-cash-flows/",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

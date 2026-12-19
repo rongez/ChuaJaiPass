@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "description": "Masked rows and warnings",
+  "required": [
+    "summary",
+    "status"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "checked",
+        "review",
+        "waiting"
+      ]
+    },
+    "summary": {
+      "type": "string"
+    }
+  }
+}

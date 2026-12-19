@@ -1,0 +1,12 @@
+{
+  "id": "ASSET",
+  "title": "equipment",
+  "keywords": "equipment oven fridge อุปกรณ์ ตู้เย็น",
+  "industry": "all",
+  "text": "Check the invoice and useful life before classifying equipment as an expense.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

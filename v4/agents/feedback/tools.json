@@ -1,0 +1,6 @@
+{
+  "allowed": [
+    "saveVerified"
+  ],
+  "authority": "host only"
+}

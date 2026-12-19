@@ -1,0 +1,12 @@
+{
+  "id": "RETURN",
+  "title": "refund",
+  "keywords": "refund reversal คืนเงิน",
+  "industry": "all",
+  "text": "Match to the original payment. Supplier refunds are not customer sales.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

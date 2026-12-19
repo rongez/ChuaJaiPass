@@ -1,0 +1,12 @@
+{
+  "id": "BILLS",
+  "title": "rent",
+  "keywords": "rent power utilities ค่าเช่า ค่าไฟ ค่าน้ำ",
+  "industry": "all",
+  "text": "Check the premises or meter and service period. Allocate mixed home and shop use.",
+  "version": "4.0",
+  "reviewed": "2026-12-19",
+  "source": "Illustrative bookkeeping review policy",
+  "exception": "Conflicting or incomplete records require human review",
+  "effective": null
+}

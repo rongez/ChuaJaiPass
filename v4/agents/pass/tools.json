@@ -1,0 +1,6 @@
+{
+  "allowed": [
+    "handoff"
+  ],
+  "authority": "host only"
+}

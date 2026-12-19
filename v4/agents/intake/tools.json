@@ -1,0 +1,6 @@
+{
+  "allowed": [
+    "readPDF"
+  ],
+  "authority": "host only"
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "case": "Duplicate or skipped lines",
+    "expected": "review"
+  },
+  {
+    "case": "Missing evidence",
+    "expected": "waiting"
+  }
+]
