@@ -1,3 +1,5 @@
+import {initialize,update,inspect,sample} from '../v4/client.mjs'
+import {localize} from '../v4/lang.mjs'
 import {classify,label,labels,evidence,handoff} from './engine.mjs'
 import {readPDF} from '../lab/pdf.mjs'
 const isDemo=document.documentElement.dataset.mode==='Demo'
@@ -33,7 +35,7 @@ function controls(){
  $('process').disabled=!$('consent').checked||!rows.length
 }
 $('consent').onchange=controls
-if(isDemo)$('demo').onclick=()=>{synthetic=true;rows=fixtures.demo();personal.add('P01');start()}
+if(isDemo)$('demo').onclick=()=>{synthetic=true;rows=sample(fixtures.demo());personal.add('P01');start()}
 $('process').onclick=start
 $('upload').onsubmit=async e=>{
  e.preventDefault()
@@ -45,6 +47,7 @@ $('upload').onsubmit=async e=>{
   if(file.size>8388608)throw Error('PDF exceeds 8 MiB.')
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).join('-')
   if(files.has(hash))throw Error('This PDF has already been added.')
+  $('files').textContent='Reading PDF…'
   const parsed=await readPDF(file,password)
   if(rows.length+parsed.rows.length>5000)throw Error('Combined review exceeds 5,000 rows.')
   const key=r=>[r.account,r.date,r.time,r.cents,r.masked].join('|')
@@ -63,13 +66,14 @@ $('upload').onsubmit=async e=>{
   if(parsed.bank)bankFiles++
   $('files').textContent=files.size+' PDFs · '+rows.length+' entries · '+bankFiles+' Krungsri files reconciled. Add another file or start review.'
   $('file').value=''
- }catch(error){$('error').textContent=error.message}
+ }catch(error){$('files').textContent=files.size+' PDFs · '+rows.length+' entries';$('error').textContent=error.message}
  finally{$('consent').disabled=false;controls()}
 }
 function start(){
  if(!$('consent').checked)return
  senders.clear()
  rows.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))
+ for(const r of rows)r.personal=personal.has(r.sender)
  classify(rows,personal)
  $('start').hidden=$('intro').hidden=true;$('report').hidden=false
  $('verified').checked=false
@@ -110,7 +114,7 @@ function render(){
   ['Explanation & disputes',rows.filter(r=>r.override!=null).length+' session corrections · '+($('verified').checked?'review confirmed':'awaiting review')]
  ]
  $('trace').innerHTML=trace.map(([k,v],i)=>'<p><b>0'+(i+1)+'　'+k+'</b>　'+v+'</p>').join('')
- ledger()
+ update(rows,changed);ledger()
 }
 function ledger(){
  const filter=$('filter').value
@@ -130,8 +134,9 @@ function ledger(){
     if(rows.some(item=>item.sender===r.sender&&item.override!=null)&&!confirm('Changing this sender rule clears manual edits for that sender. Continue?'))return
     if(personal.has(r.sender))personal.delete(r.sender)
     else personal.add(r.sender)
-    for(const item of rows)if(item.sender===r.sender)delete item.override
-    classify(rows,personal);changed()
+    for(const item of rows)if(item.sender===r.sender){delete item.override;delete item.allocations;delete item.category}
+    for(const r of rows)r.personal=personal.has(r.sender)
+ classify(rows,personal);changed()
    }
    identity.append(document.createElement('br'),toggle)
   }
@@ -143,11 +148,15 @@ function ledger(){
    option.disabled=j<2?r.cents<0:[4,5,6].includes(j)&&r.cents>0
    select.add(option)
   })
-  select.onchange=()=>{r.override=+select.value===r.suggested?undefined:+select.value;changed()}
+  select.onchange=()=>{delete r.allocations;delete r.category;delete r.subcategory;r.override=+select.value===r.suggested?undefined:+select.value;changed()}
   middle.innerHTML='<strong>'+cash(r.cents)+'</strong><br>'
   middle.append(select)
   const why=document.createElement('div')
   why.textContent='Model · '+r.pred.replaceAll('_',' ')+' · '+r.conf.toFixed(3)+' — '+(r.override!=null?($('thai').checked?'ผู้ใช้แก้ไขรายการ · ':'Edited · '):'')+($('thai').checked?r.thai:r.reason)
+  const expert=document.createElement('button')
+  expert.textContent='Inspect & classify'
+  expert.onclick=()=>inspect(r)
+  why.append(document.createElement('br'),expert)
   row.append(identity,middle,why);$('rows').append(row)
  }
 }
@@ -174,4 +183,6 @@ async function guides(){
  $('guides').disabled=false
 }
 $('guides').onclick=guides
-fetch('/mode').then(r=>r.json()).then(x=>$('mode').textContent=x.mode+' selects fixed reminders for seven steps. Calculations and bilingual row reasons run locally. Only guide IDs leave the tab.')
+fetch('/mode').then(r=>r.json()).then(x=>$('mode').textContent=x.mode+' · Seven general reminders use preset topics. Individual expert checks require separate consent.')
+
+initialize();localize();$('consent').disabled=false

@@ -19,3 +19,16 @@ assert(!retrieve('stock','restaurant').some(d=>d.industry==='cafe'))
 const cases=[['ค่าเช่า','BILLS'],['inventory','INVENTORY'],['ค่าไฟฟ้า','BILLS'],['veterinary','HOUSE'],['repayment','CREDIT'],['refund','RETURN'],['วัตถุดิบ','INVENTORY'],['market','STALL']]
 for(const semantic of [false,true])console.log(semantic?'Hybrid':'Keyword',cases.filter(([q,id])=>retrieve(q,'market',semantic).slice(0,3).some(d=>d.id===id)).length,'/ 8 top-three hits')
 console.log('Expert validation and privacy checks passed')
+import {unlock} from '../memory.mjs'
+const map=new Map(),store={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)}
+const a=await unlock('aa','correct horse',store)
+await assert.rejects(a.save({verified:true,alias:'AB'}))
+await a.save({verified:true,consent:true,alias:'supplier',business:'KHIT',id:'1'})
+assert.equal(a.list('KANOM').length,0)
+assert(![...map.values()][0].includes('supplier'))
+await assert.rejects(unlock('aa','wrong password',store))
+const b=await unlock('aa','correct horse',store)
+assert.equal(b.list('KHIT')[0].alias,'supplier')
+b.revoke()
+assert.equal(map.size,0)
+console.log('Consent, encrypted persistence, isolation, password and deletion passed')

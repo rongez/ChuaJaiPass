@@ -1,9 +1,10 @@
+import {assess,stages,kb,info} from './v4/expert.mjs'
 import {guidance} from './lab/agents.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {explain,config} from './provider.mjs'
-const shared=['pass/logo.svg','pass/index.html','pass/ui.mjs','pass/style.css','pass/engine.mjs','ml/model.mjs','lab/pdf.mjs','lab/analysis.mjs','lab/model.mjs','lab/weights.mjs','lab/vendor/pdf.min.mjs','lab/vendor/pdf.worker.min.mjs']
-const mock=['pass/demo.mjs','pass/value.mjs','ml/base.json','ml/stress.json','lab/index.html','lab/ui.mjs','lab/lab.css','lab/market.pdf','lab/protected.pdf','index.html','style.css','app.mjs','core.mjs','parser.mjs','kb.mjs','sample.csv']
+const shared=['v4/domain.mjs','v4/client.mjs','v4/memory.mjs','v4/behavior.mjs','v4/lang.mjs','v4/v4.css','pass/logo.svg','pass/index.html','pass/ui.mjs','pass/style.css','pass/engine.mjs','ml/model.mjs','lab/pdf.mjs','lab/analysis.mjs','lab/model.mjs','lab/weights.mjs','lab/vendor/pdf.min.mjs','lab/vendor/pdf.worker.min.mjs']
+const mock=['v4/benchmark.json','v4/scenarios.mjs','pass/demo.mjs','pass/value.mjs','ml/base.json','ml/stress.json','lab/index.html','lab/ui.mjs','lab/lab.css','lab/market.pdf','lab/protected.pdf','index.html','style.css','app.mjs','core.mjs','parser.mjs','kb.mjs','sample.csv']
 if(process.argv[1]===new URL(import.meta.url).pathname || import.meta.main){
  const selected=process.env.APP_MODE??'demo'
  if(!['demo','production','both'].includes(selected))throw Error('APP_MODE must be demo, production or both')
@@ -21,6 +22,17 @@ function serve(demo,port,both){
   res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
   try{
    if(req.headers.host!==host)throw Error()
+   if(req.method==='GET'&&req.url==='/workspace'){
+    res.setHeader('Content-Type','application/json')
+    return res.end(JSON.stringify(demo?{stages,kb,info}:{info,stages:stages.map(({id,version,title})=>({id,version,title}))}))
+   }
+   if(req.url==='/expert'&&req.method==='POST'&&req.headers.origin==='http://'+host&&req.headers['content-type']==='application/json'){
+    let raw=''
+    for await(const chunk of req){raw+=chunk;if(raw.length>1500)throw Error()}
+    const result=await assess(JSON.parse(raw))
+    res.setHeader('Content-Type','application/json')
+    return res.end(JSON.stringify(result))
+   }
    if(!demo&&req.url==='/help'){res.writeHead(404);return res.end()}
    if(req.method==='POST'&&['/help','/agent'].includes(req.url)&&req.headers.origin==='http://'+host&&req.headers['content-type']==='application/json'){
     let body=''

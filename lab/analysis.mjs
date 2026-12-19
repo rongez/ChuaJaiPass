@@ -1,3 +1,4 @@
+import {hints} from '../v4/domain.mjs'
 import {predict} from './model.mjs'
 import weights from './weights.mjs'
 export function parseLines(lines){
@@ -12,7 +13,7 @@ export function parseLines(lines){
   if(!/^20/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||!cents||/\d[,.]\d\d\b/.test(text)){skipped++;continue}
   const prediction=predict(weights,text,cents)
   const key=date+' '+text+' '+cents
-  rows.push({date,cents,...prediction,initial:prediction.label,duplicate:seen.has(key)})
+  rows.push({date,cents,tags:hints(text),...prediction,initial:prediction.label,duplicate:seen.has(key)})
   seen.add(key)
  }
  if(!rows.length||rows.length>1500)throw Error('No supported rows or over 1,500 entries. Use a text PDF with date, description and one signed amount. Scans require OCR.')
@@ -92,6 +93,7 @@ export function krungsri(pages){
     const ref=detail.match(/From Acc No\.\s*:\s*([0-9xX*-]{4,})/i)
     if(incoming&&ref)row.senderRef=ref[1]
    }
+   row.tags=hints(detail)
    row.channel=qr?'PP':type==='TRANSFER'?'TRF':type==='BILL PAYMENT'?'BILL':'UNKNOWN'
    row.bankName='BAY'
    row.candidate=qr&&incoming

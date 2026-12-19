@@ -1,0 +1,122 @@
+[
+  {
+    "tag": "debt",
+    "target": "debt_payment",
+    "variant": "Expert",
+    "category": "debt_payment",
+    "ms": 12857,
+    "source": "CREDIT",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 1067
+  },
+  {
+    "tag": "debt",
+    "target": "debt_payment",
+    "variant": "No retrieval",
+    "category": "debt_payment",
+    "ms": 2595,
+    "source": "NONE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 172
+  },
+  {
+    "tag": "refund",
+    "target": "refund",
+    "variant": "Expert",
+    "category": "refund",
+    "ms": 9127,
+    "source": "CAFE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 1041
+  },
+  {
+    "tag": "refund",
+    "target": "refund",
+    "variant": "No retrieval",
+    "category": "uncategorized",
+    "ms": 2674,
+    "source": "NONE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 169
+  },
+  {
+    "tag": "grocery",
+    "target": "uncategorized",
+    "variant": "Expert",
+    "category": "uncategorized",
+    "ms": 4143,
+    "source": "CAFE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 1055
+  },
+  {
+    "tag": "grocery",
+    "target": "uncategorized",
+    "variant": "No retrieval",
+    "category": "uncategorized",
+    "ms": 2547,
+    "source": "NONE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 170
+  },
+  {
+    "tag": "proceeds",
+    "target": "loan_proceeds",
+    "variant": "Expert",
+    "category": "uncategorized",
+    "ms": 4300,
+    "source": "CAFE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 1047
+  },
+  {
+    "tag": "proceeds",
+    "target": "loan_proceeds",
+    "variant": "No retrieval",
+    "category": "uncategorized",
+    "ms": 2701,
+    "source": "NONE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 172
+  },
+  {
+    "tag": "power",
+    "target": "business_cost",
+    "variant": "Expert",
+    "category": "uncategorized",
+    "ms": 4447,
+    "source": "CAFE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 1074
+  },
+  {
+    "tag": "power",
+    "target": "business_cost",
+    "variant": "No retrieval",
+    "category": "uncategorized",
+    "ms": 2611,
+    "source": "NONE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 169
+  },
+  {
+    "tag": "cash",
+    "target": "uncategorized",
+    "variant": "Expert",
+    "category": "uncategorized",
+    "ms": 4190,
+    "source": "CASH",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 1049
+  },
+  {
+    "tag": "cash",
+    "target": "uncategorized",
+    "variant": "No retrieval",
+    "category": "uncategorized",
+    "ms": 2705,
+    "source": "NONE",
+    "mode": "Ollama · llama3.2:3b",
+    "tokens": 169
+  }
+]

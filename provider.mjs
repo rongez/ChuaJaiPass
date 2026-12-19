@@ -7,7 +7,7 @@ const remoteURL='https://api.openai.com/v1/responses'
 export const config={
  provider:process.env.LLM_PROVIDER??'ollama',
  model:process.env.OLLAMA_MODEL||'llama3.2:3b',
- key:process.env.OPENAI_API_KEY
+ key:process.env.ENABLE_EXTERNAL_LLM==='true'?process.env.OPENAI_API_KEY:undefined
 }
 export async function explain(id,lang,{provider,model,key}=config,send=fetch,agent){
  if(!Number.isInteger(id)||id<0||id>=kb.length||![1,2].includes(lang))throw Error()

@@ -1,0 +1,19 @@
+.vbox{padding:16px 22px;background:white;border-radius:16px;border:1px solid #dce2f4;margin:10px 0}
+.vbox>summary{margin:0}.vbox[open]>summary{margin-bottom:14px}
+.vbox label,.grid label,#expert label{display:block;margin:9px 0}
+.vbox label>input,.vbox select,#expert .grid input,#expert select{display:block;width:100%;margin-top:5px}
+.hero select{color:#183c91;background:white}
+#expert{margin:20px 0;padding:20px;border-radius:18px;background:#eef2ff;overflow-wrap:anywhere}
+#expert h2{font-size:22px}#expert button,#history button{margin:6px}
+#askExpert,#verifyBook{background:#234abc;color:white}
+#advice:not(:empty){padding:16px;margin:12px 0;background:white;border-radius:14px;border-left:4px solid coral}
+#catalog,#series,#history{max-height:310px;overflow:auto}
+#catalog details,#pipeline details{padding:10px;border-bottom:1px solid #d5dff4;margin:0}
+#series>div{display:grid;grid-template-columns:1.3fr 1fr 1fr;align-items:center;gap:12px;font-size:14px;margin:8px 0}
+#series progress{width:100%;accent-color:#234abc}#series progress:last-child{accent-color:#f2754d}
+#providerStatus,#comparison,#calls{font-size:14px;color:#39517e}
+#menu nav a{border:1px solid #cdd7f0;border-radius:9px;padding:6px 9px;text-decoration:none;font-size:14px}
+#profiles,#memory,#expert,.vbox{scroll-margin-top:12px}
+@media(max-width:700px){#series>div{grid-template-columns:1fr}#expert{padding:12px}#expert button{margin:4px 0}.vbox{padding:14px}header>div{gap:6px}#history p{overflow-wrap:anywhere}}
+@media print{#trends,.vbox,#expert{display:none!important}}
+#impact>div{display:grid;grid-template-columns:1fr 2fr;margin:10px 0;align-items:center;gap:10px}#impact progress{width:100%;accent-color:#264ec6}#impact .loss{accent-color:#df6143}
