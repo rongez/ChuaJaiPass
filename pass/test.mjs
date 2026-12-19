@@ -29,3 +29,14 @@ for(let id=5;id<12;id++){
  assert(g.answer&&g.title)
 }
 console.log('Passed · 80 sklearn comparisons, max error',error,'· grade boundaries, aliases, transfers, lender math, seven agent KBs')
+import {handoff} from './engine.mjs'
+const example=['01','02','03'].flatMap(m=>[[18400,0],[7780,1],[-14400,4]].map(([n,suggested])=>({date:'2026-'+m,cents:n*100,suggested})))
+const proposal=evidence(example)
+assert.equal(proposal.grade,'A')
+assert.equal(proposal.kept/3,1178000)
+assert.equal(handoff(proposal,0,true).budget,589000)
+assert.equal(handoff(proposal,0,false).budget,null)
+assert.equal(handoff(proposal,1,true).budget,null)
+assert.equal(handoff(evidence([...example,{date:'2026-03',suggested:8,cents:2000}]),0,true).budget,null)
+assert.equal(handoff({...proposal,grade:'D'},0,true).budget,null)
+console.log('Proposal example and incomplete-review holds passed')

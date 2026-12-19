@@ -2,7 +2,7 @@ import {guidance} from './lab/agents.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {explain,config} from './provider.mjs'
-const shared=['pass/index.html','pass/ui.mjs','pass/style.css','pass/engine.mjs','ml/model.mjs','lab/pdf.mjs','lab/analysis.mjs','lab/model.mjs','lab/weights.mjs','lab/vendor/pdf.min.mjs','lab/vendor/pdf.worker.min.mjs']
+const shared=['pass/logo.svg','pass/index.html','pass/ui.mjs','pass/style.css','pass/engine.mjs','ml/model.mjs','lab/pdf.mjs','lab/analysis.mjs','lab/model.mjs','lab/weights.mjs','lab/vendor/pdf.min.mjs','lab/vendor/pdf.worker.min.mjs']
 const mock=['pass/demo.mjs','pass/value.mjs','ml/base.json','ml/stress.json','lab/index.html','lab/ui.mjs','lab/lab.css','lab/market.pdf','lab/protected.pdf','index.html','style.css','app.mjs','core.mjs','parser.mjs','kb.mjs','sample.csv']
 if(process.argv[1]===new URL(import.meta.url).pathname || import.meta.main){
  const selected=process.env.APP_MODE??'demo'
@@ -12,8 +12,8 @@ if(process.argv[1]===new URL(import.meta.url).pathname || import.meta.main){
 }
 function serve(demo,port,both){
  const host='127.0.0.1:'+port
- const mode=demo?'Demo':'Production'
- const switchLink=both?'<a id="switchMode" href="http://127.0.0.1:'+(demo?4174:4173)+'/">Switch to '+(demo?'Production':'Demo')+'</a>':''
+ const mode=demo?'Demo':'Seller'
+ const switchLink=both&&demo?'<a id="switchMode" href="http://127.0.0.1:4174/">Switch to seller view</a>':''
  const allowed=new Set(demo?[...shared,...mock]:shared)
 
  createServer(async(req,res)=>{
@@ -41,10 +41,10 @@ function serve(demo,port,both){
    if(file==='pass/index.html'){
     const template=await readFile(new URL(file,import.meta.url),'utf8')
     res.setHeader('Content-Type','text/html; charset=utf-8')
-    return res.end(template.replace(/<!--(demo|production)-->([\s\S]*?)<!--end-->/g,(_,target,html)=>target===mode.toLowerCase()?html:'')
+    return res.end(template.replace(/<!--(demo|production)-->([\s\S]*?)<!--end-->/g,(_,target,html)=>target===(demo?'demo':'production')?html:'')
      .replaceAll('{{mode}}',mode).replace('{{switch}}',switchLink).replace('{{open}}',demo?'':'open').replaceAll('{{step}}',demo?'04':'03'))
    }
-   res.setHeader('Content-Type',({'json':'application/json','pdf':'application/pdf','html':'text/html','css':'text/css','csv':'text/csv','mjs':'text/javascript'})[file.split('.').pop()]+'; charset=utf-8')
+   res.setHeader('Content-Type',({'svg':'image/svg+xml','json':'application/json','pdf':'application/pdf','html':'text/html','css':'text/css','csv':'text/csv','mjs':'text/javascript'})[file.split('.').pop()]+'; charset=utf-8')
    res.end(await readFile(new URL(file,import.meta.url)))
   }catch{res.writeHead(400);res.end()}
  }).listen(port,'127.0.0.1',()=>console.log(mode,'http://'+host))

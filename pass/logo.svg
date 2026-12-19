@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" role="img" aria-label="ChuaJai Pass">
+<rect x="1" y="1" width="78" height="78" rx="23" fill="#193caa"/>
+<path d="M17 32h46v25a7 7 0 0 1-7 7H24a7 7 0 0 1-7-7Z" fill="white"/>
+<path fill="#ff8868" d="M13 29l7-12q1-2 4-2h32q3 0 4 2l7 12v2a9 9 0 0 1-18 0 9 9 0 0 1-18 0 9 9 0 0 1-18 0Z"/>
+<path fill="#ffebcc" d="M31 31l3-16h12l3 16a9 9 0 0 1-18 0"/>
+<path d="M40 60 30 51c-6-6 3-14 10-7 7-7 16 1 10 7Z" fill="#193caa"/>
+</svg>

@@ -1,4 +1,4 @@
-import {classify,label,labels,evidence} from './engine.mjs'
+import {classify,label,labels,evidence,handoff} from './engine.mjs'
 import {readPDF} from '../lab/pdf.mjs'
 const isDemo=document.documentElement.dataset.mode==='Demo'
 const simulator=isDemo?await import('./value.mjs'):null
@@ -16,11 +16,12 @@ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()}
 $('reset').onclick=()=>location.reload()
 $('print').onclick=()=>window.print()
 window.addEventListener('beforeprint',()=>{
+ if(!$('includeRows').checked)return
  const list=$('appendix')
  list.replaceChildren()
  for(const r of rows){
   const line=document.createElement('div')
-  line.textContent=[r.date,r.account,r.sender||'–',cash(r.cents),labels[label(r)],r.override==null?'':'Edited','LR '+r.pred+' '+r.conf.toFixed(3),$('thai').checked?r.thai:r.reason].filter(Boolean).join(' · ')
+  line.textContent=[r.date,r.time||'',r.channel||'–',r.account,r.sender||'–',cash(r.cents),labels[label(r)],r.override==null?'':'Edited','Model '+r.pred+' '+r.conf.toFixed(3),$('thai').checked?r.thai:r.reason].filter(Boolean).join(' · ')
   list.append(line)
  }
 })
@@ -79,7 +80,21 @@ function render(){
  const accounts=new Set(rows.map(r=>r.account)).size
  const metric=(name,v)=>'<div>'+name+'<strong>'+v+'</strong></div>'
  $('evidence').innerHTML='<small>'+(synthetic?'SYNTHETIC STALL':'LOCAL PDF')+'　 /　 '+accounts+' ACCOUNTS　 /　 '+rows.length+' ENTRIES</small><div class="grid">'+metric('Confirmed sales',cash(s.confirmed))+metric('Likely sales',cash(s.likely))+metric('Indicative grade',s.grade)+'</div>'
- $('months').innerHTML=s.months.map(m=>'<div class="card"><h3>'+m.key+'</h3>'+Object.entries({confirmed:'Confirmed',likely:'Likely',out:'Paid out',cost:'Business costs',refund:'Refunds',personal:'Personal',debt:'Debt payments',surplus:'Operating surplus',kept:'Money kept'}).map(([k,title])=>'<div class="line">'+title+'<b>'+cash(m[k])+'</b></div>').join('')+'</div>').join('')
+ const review=handoff(s,skipped,$('verified').checked)
+ const range=s.months.length?s.months[0].key+' – '+s.months.at(-1).key:'No included months'
+ const gradeReason=s.grade==='A'?'At least 40% kept with three months of history.':s.grade==='B'?'You kept at least 25% and less than 40% of sales.':s.grade==='C'?'You kept at least 10% and less than 25% of sales.':s.grade==='D'?'You kept less than 10% of sales.':'Your grade will appear when the required evidence is available.'
+ $('handoff').innerHTML='<small>YOUR INCOME PASS　 /　 '+range+'</small><h2>'+review.status+'</h2><p>'+gradeReason+'</p><div class="grid">'+
+ metric('Total sales',cash(s.sales))+metric('Money kept',cash(s.kept))+metric('Share kept',s.ratio===null?'—':pct(s.ratio))+'</div>'+
+ '<div class="decision"><b>Illustrative lender path · '+review.route+'</b><br>Monthly repayment guideline · '+(review.budget===null?'Withheld':cash(review.budget)+' maximum, based on half of average monthly money kept')+'</div>'+
+ (review.reasons.length?'<ul>'+review.reasons.map(msg=>'<li>'+msg+'</li>').join('')+'</ul>':'<p>Save this summary and share it only with your chosen lender.</p>')+
+ '<p class="hint">Cash sales are missing. Only a lender can decide approval, amount, interest and repayment terms. No application has been submitted.</p>'
+ if($('thai').checked){
+  const thai=document.createElement('p')
+  thai.lang='th'
+  thai.textContent=(/^[ABCD]$/.test(s.grade)?'เกรด '+s.grade+' · เงินคงเหลือ '+pct(s.ratio)+' ของยอดขาย':'กรุณาตรวจสอบรายการและประวัติยอดขายเพิ่มเติม')+' · ผู้ให้กู้เป็นผู้พิจารณาอนุมัติสินเชื่อเท่านั้น'
+  $('handoff').append(thai)
+ }
+ $('months').innerHTML=s.months.map(m=>'<div class="card"><h3>'+m.key+'</h3>'+Object.entries({confirmed:'Confirmed',likely:'Likely',sales:'Total sales',out:'Paid out',cost:'Business costs',refund:'Refunds',personal:'Personal',debt:'Debt payments',surplus:'Operating surplus',kept:'Money kept'}).map(([k,title])=>'<div class="line">'+title+'<b>'+cash(m[k])+'</b></div>').join('')+'</div>').join('')
  $('grade').textContent=cash(s.sales)+' sales − '+cash(s.out)+' paid out = '+cash(s.kept)+' kept · '+(s.ratio==null?'No verified sales':pct(s.ratio))+' · Grade '+s.grade+'. '+(s.pending||skipped?'Provisional totals. Uncertain credits excluded. All unresolved debits reduce kept cash.':(isDemo?'Confirm coverage before using the scenario caps.':'Check the source before printing the evidence pack.'))
  $('quality').textContent=s.pending+' need review · '+skipped+' unmatched numeric lines · '+rows.filter(r=>r.override!=null).length+' corrections · '+bankFiles+' bank files reconciled. '+(synthetic?'P01 is a fictional personal sender.':'Sender references may be masked or shared. Check identity before excluding a group. Missing sender or time blocks automatic likely sales.')
  $('personal').textContent='Personal sender exclusions · '+([...personal].join(', ')||'None')
@@ -132,14 +147,14 @@ function ledger(){
   middle.innerHTML='<strong>'+cash(r.cents)+'</strong><br>'
   middle.append(select)
   const why=document.createElement('div')
-  why.textContent='LR · '+r.pred.replaceAll('_',' ')+' · '+r.conf.toFixed(3)+' — '+(r.override!=null?($('thai').checked?'ผู้ใช้แก้ไขรายการ · ':'Edited · '):'')+($('thai').checked?r.thai:r.reason)
+  why.textContent='Model · '+r.pred.replaceAll('_',' ')+' · '+r.conf.toFixed(3)+' — '+(r.override!=null?($('thai').checked?'ผู้ใช้แก้ไขรายการ · ':'Edited · '):'')+($('thai').checked?r.thai:r.reason)
   row.append(identity,middle,why);$('rows').append(row)
  }
 }
 function changed(){$('verified').checked=false;render()}
 $('verified').onchange=render
 $('filter').onchange=()=>{page=0;ledger()}
-$('thai').onchange=ledger
+$('thai').onchange=render
 $('previous').onclick=()=>{page--;ledger()}
 $('next').onclick=()=>{page++;ledger()}
 async function metrics(){

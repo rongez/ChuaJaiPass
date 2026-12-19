@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;color:#19294f;font:14px/1.48 Arial,sans-serif}section{position:relative;width:210mm;height:296mm;padding:16mm 17mm;break-after:page}section:last-child{break-after:auto}header,footer{display:flex;align-items:center;justify-content:space-between}header b{font-size:20px}img{width:42px;vertical-align:middle;margin-right:10px}small,footer{font-size:11px;letter-spacing:1.1px;font-weight:bold;color:#37549a}h1{font-size:35px;letter-spacing:-1.3px;line-height:1.1;margin:32px 0 12px}h2{font-size:20px;margin:24px 0 8px}p{margin:7px 0 12px}aside{background:#edf2ff;padding:17px 20px;border-radius:12px;margin:17px 0}aside.coral{background:#fff0e8;border-left:4px solid coral}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:10px 9px;border-bottom:1px solid #d6dfef;text-align:left;vertical-align:top}th{background:#1b3990;color:white}td:first-child{font-weight:bold}footer{position:absolute;bottom:14mm;left:17mm;right:17mm;border-top:1px solid #dbe2f1;padding-top:12px}em{font-weight:bold;font-style:normal;color:#1946ac}.note{font-size:12px;color:#455776}
+section:last-child td,section:last-child th{padding:6px 8px}section:last-child h2{margin-top:15px}section:last-child aside{margin:12px 0;padding:12px 16px}</style>
+<section><header><b><img src="../pass/logo.svg">ChuaJai Pass</b><small>19 DECEMBER 2026　 /　 PRODUCT REVIEW</small></header>
+<h1>What the seller can take to a lender</h1>
+<p>The seller can combine statements, correct how payments are counted and save a private income summary. A lender still checks the evidence and decides the loan amount, price and term.</p>
+<aside><b>Seller experience</b><br>The new stall-and-heart mark uses cobalt, navy and coral. The seller sees three steps and no environment labels. Sample cases, training reports and lender simulations stay in Demo.</aside>
+<h2>Original proposal and implementation</h2>
+<table><tr><th style="width:26%">Proposal, page 1</th><th>What the app does</th><th style="width:28%">Remaining limitation</th></tr>
+<tr><td>Consent and intake</td><td>Accepts local, password-protected PDFs from multiple accounts. Checks Krungsri running balances and totals.</td><td>No LINE onboarding, bank feed or lender-specific consent log.</td></tr>
+<tr><td>Classify each line</td><td>Logistic regression and rules separate merchant receipts, likely payments, transfers and refunds. Confidence below 0.70 requires review.</td><td>Sender aliases may collide. Fixed amount and hour rules need vendor validation.</td></tr>
+<tr><td>Vendor review</td><td>Shows model confidence, reasons and edits. Thai reasons and a Thai grade explanation are available. A masked ledger is optional.</td><td>Corrections stay in the session. No formal dispute tracking or retraining loop.</td></tr>
+<tr><td>Evidence pack</td><td>Reports monthly confirmed and likely sales, outflows, retained share, indicative grade and missing evidence.</td><td>Cash and missing accounts are unobserved. A person checks completeness.</td></tr>
+<tr><td>Lender decision</td><td>Shows an illustrative review path and a repayment guideline after checks. Grade D goes to manual review.</td><td>No approval, decline, offer, credit bureau lookup or transmission.</td></tr></table>
+<h2>Check against the proposal’s numerical example</h2>
+<p>THB 18,400 confirmed + THB 7,780 likely = THB 26,180 sales. After THB 14,400 paid out, the seller keeps THB 11,780, or 45.00% rounded. Repeating this illustrative month three times meets the Grade A history rule. The monthly guideline is THB 5,890.</p>
+<p class="note">The proposal supplies one example month. Three identical months were used only as a test fixture. The accompanying example income pass uses a different, fictional Grade B vendor.</p>
+<footer><span>NEURALEDGE　 /　 PROPOSAL ALIGNMENT</span><span>01　 /　 02</span></footer></section>
+<section><header><b><img src="../pass/logo.svg">ChuaJai Pass</b><small>MODEL AND BUSINESS EVIDENCE</small></header>
+<h1>How to interpret the result</h1>
+<p>Money kept is confirmed plus likely sales, less outgoing payments. Verified own-account transfers and excluded duplicates are removed. The share uses total money kept divided by total counted sales across observed months.</p>
+<table><tr><th>Grade</th><th>Share kept</th><th>Illustrative lender path</th></tr>
+<tr><td>A</td><td>At least 40% with three months of history</td><td>Higher-limit review</td></tr>
+<tr><td>B</td><td>25% to below 40%</td><td>Standard loan review</td></tr>
+<tr><td>C</td><td>10% to below 25%</td><td>Small first-loan review</td></tr>
+<tr><td>D</td><td>Below 10%</td><td>Manual review only</td></tr></table>
+<aside class="coral"><b>Additional safeguard in the app</b><br>All review paths require three consecutive observed months, completed review and no unmatched lines. For A–C, the guideline is half the average monthly money kept. The proposal explicitly requires three months for A. The app applies that history check to all repayment illustrations.</aside>
+<h2>Stage 0 metrics differ from proposal Table 3</h2>
+<table><tr><th>Stress test</th><th>Macro-F1</th><th>False-sale value</th><th>Monthly error</th></tr>
+<tr><td>Proposal model</td><td>0.961</td><td>0.15%</td><td>1.1%</td></tr>
+<tr><td>Local model rerun</td><td>0.9753</td><td>0.376%</td><td>2.79%</td></tr>
+<tr><td>Proposal with review</td><td>0.930</td><td>0.09%</td><td>2.4%</td></tr>
+<tr><td>Local review hold</td><td>0.9799</td><td>0.178%</td><td>5.26%</td></tr></table>
+<p>The local hold reduces false sales but misses the 5% monthly error target. It excludes uncertain entries before a reviewer resolves them. The local stress test used 11,347 synthetic rows from 12 unseen vendors. It does not measure the full PDF workflow or repayment risk.</p>
+<h2>What to validate before a pilot</h2>
+<p>Reconcile Table 3 against the original training run. Compare labels with receipts and vendor-confirmed transfers. Measure review time, dispute outcomes and errors across seller groups. Test the proposal’s three-month pilot and three-month shadow run before using results in a live decision.</p>
+<p class="note">Source material includes Team NeuralEdge, proposal.pdf, pages 1–2. Local evidence includes ml/stress.json, pass/engine.mjs and pass/test.mjs. Regulatory and market claims were outside this implementation review.</p>
+<footer><span>NEURALEDGE　 /　 PROPOSAL ALIGNMENT</span><span>02　 /　 02</span></footer></section>

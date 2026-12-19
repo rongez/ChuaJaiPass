@@ -1,13 +1,13 @@
-.hero a{color:#ceffde}.hero button{color:#124d40}header a{font-size:14px}form input{min-width:0}#file{flex-basis:100%}#error{margin-top:12px}
+.hero a{color:#dfebff}.hero button{color:#244ec3}header a{font-size:14px}form input{min-width:0}#file{flex-basis:100%}#error{margin-top:12px}
 #months,.inputs,#criteria{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:12px}
-#months>div,#criteria>div,#terms>div{background:#f2f6f1;border-radius:14px;padding:16px;margin:5px 0;font-size:14px}
+#months>div,#criteria>div,#terms>div{background:#f1f4fc;border-radius:14px;padding:16px;margin:5px 0;font-size:14px}
 #months div div{display:flex;justify-content:space-between;padding:6px 0;gap:6px;flex-wrap:wrap}
 #months b{background:none;color:inherit;padding:0}
-#months div div:last-child{border-top:1px solid #bcd4cc;color:#007052}
+#months div div:last-child{border-top:1px solid #cbd4eb;color:#173da8}
 #criteria progress{display:block;width:100%;margin:10px 0}
-.inputs input{display:block;width:100%;font:inherit;padding:10px;border:1px solid #a8beb5;border-radius:10px}
+.inputs input{display:block;width:100%;font:inherit;padding:10px;border:1px solid #cbd4eb;border-radius:10px}
 article{grid-template-columns:1.2fr 1fr 1.2fr 1.4fr;overflow-wrap:anywhere}
-#notes p{margin:15px 0}summary{color:#08604f}
+#notes p{margin:15px 0}summary{color:#2149b2}
 @media(max-width:760px){article{grid-template-columns:1fr auto}article select,article div:last-of-type{grid-column:1/-1}header{flex-wrap:wrap}header strong{font-size:17px}header button{padding:7px}.hero .actions{align-items:start;flex-direction:column}}
 @media print{button,header a,footer,#ledger,#guides{display:none}section{break-inside:avoid;padding:8px}.hero,.hero small{background:white;color:black}main{margin:0;width:100%}}
-[hidden]{display:none!important}#breakdown>div{padding:8px 0;border-bottom:1px solid #dae5de}#bank button{margin:5px 0}#bank select{max-width:100%}
+[hidden]{display:none!important}#breakdown>div{padding:8px 0;border-bottom:1px solid #dce2f4}#bank button{margin:5px 0}#bank select{max-width:100%}

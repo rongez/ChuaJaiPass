@@ -58,7 +58,8 @@ export function classify(rows,personal=new Set()){
   r.conf=Math.max(...p);r.pred=model.classes[p.indexOf(r.conf)]
   r.frequency=n
   const decision=(label,reason,thai)=>Object.assign(r,{suggested:label,reason,thai})
-  if(r.duplicate)decision(8,'Possible repeat. Compare both entries.','อาจซ้ำ โปรดตรวจสอบทั้งสองรายการ')
+  if(r.conf<.70)decision(8,'Model confidence below 0.70. Check the source.','ความมั่นใจต่ำกว่า 0.70 โปรดตรวจสอบรายการ')
+  else if(r.duplicate)decision(8,'Possible repeat. Compare both entries.','อาจซ้ำ โปรดตรวจสอบทั้งสองรายการ')
   else if(channel==='REV'||r.initial===2)decision(3,'Refund marker','รายการคืนเงิน')
   else if(r.sender&&personal.has(r.sender))decision(7,'Vendor marked this sender as personal','ผู้ค้าระบุว่าเป็นเงินส่วนตัว')
   else if(r.own||r.initial===1)decision(2,'Own-account marker','โอนระหว่างบัญชีตนเอง')
@@ -103,4 +104,19 @@ export function evidence(rows,skipped=0){
  const sales=sum('sales'),kept=sum('kept'),ratio=sales?kept/sales:null
  const grade=skipped||pending||!sales?'Pending':ratio>=.4?(history?'A':'History needed'):ratio>=.25?'B':ratio>=.1?'C':'D'
  return {months,history,grade,pending,ratio,sales,kept,confirmed:sum('confirmed'),likely:sum('likely'),out:sum('out')}
+}
+
+export function handoff(s,skipped,verified){
+ const routes={A:'Higher-limit review',B:'Standard loan review',C:'Small first-loan review',D:'Manual review'}
+ const grade=routes[s.grade]?s.grade:null
+ const reasons=[]
+ if(skipped)reasons.push('Check '+skipped+' unmatched numeric lines against the original PDF.')
+ if(s.pending)reasons.push('Review '+s.pending+' unclassified entries.')
+ if(!s.sales)reasons.push('Confirm which deposits are customer payments.')
+ if(!s.history)reasons.push('Add statements covering at least three consecutive months.')
+ if(!verified)reasons.push('Confirm the dates, payment labels and missing obligations below.')
+ const ready=grade&&reasons.length===0
+ const budget=ready&&grade!=='D'?Math.floor(Math.max(0,s.kept)/(2*s.months.length)):null
+ return {status:!ready?'Check your statements':grade==='D'?'Manual review needed':'Ready for lender review',
+  route:ready?routes[grade]:'Waiting for review',budget,reasons}
 }
