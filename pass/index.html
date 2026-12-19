@@ -27,10 +27,11 @@
 <section><small>MONTHLY BREAKDOWN</small><h2>Sales and money kept</h2><div id="months" class="grid"></div>
 <p id="grade"></p><details><summary>Grade formula and limits</summary><p>Money kept = confirmed and likely sales less all paid amounts except own transfers and excluded duplicates. Divide total kept by sales. A requires at least 40% and three consecutive observed months. B starts at 25%, C at 10%, D is below 10%. Missing history at 40% or above holds the grade. Review flags block grading. Partial months may distort results.</p><p>Operating surplus subtracts identified costs and refund debits only. Cash and unrecorded expenses are unknown. This descriptive grade does not predict default or determine an offer.</p></details></section>
 <section id="trends"><small>CASH FLOW</small><h2>Sales and outgoing payments</h2>
+<div id="charts"></div>
 <select id="period" aria-label="Period"><option value="month">Monthly</option><option value="week">Weekly</option><option value="day">Daily</option></select>
 <p id="flags"></p><div id="series"></div></section>
 <section id="review"><small>02　 /　 PAYMENT REVIEW</small><h2>Check your payments</h2>
-<p id="quality"></p><p>Check receipts before counting a QR transfer as a sale. You can change any label. Confidence is the model’s original estimate, before corrections.</p>
+<p id="quality"></p><div id="queue" hidden></div><p>Check receipts before counting a QR transfer as a sale. You can change any label. Confidence is the model’s original estimate, before corrections.</p>
 <div class="tools"><select id="filter" aria-label="Show entries"><option value="all">All entries</option><option value="pending">Needs review</option><option value="pp">PromptPay</option><option value="edited">Corrected</option></select><label><input id="thai" type="checkbox"> Thai reasons</label><button id="previous">←</button><span id="page"></span><button id="next">→</button></div>
 <p id="personal"></p><div id="rows"></div><p class="hint"><button id="exportLabels" type="button">Download labels to train my model</button> <span id="exportStatus" role="status"></span></p>
 <div id="expert" hidden><small>BOOKKEEPING</small><h2 id="selected"></h2><p id="comparison"></p>

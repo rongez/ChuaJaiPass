@@ -1,7 +1,8 @@
 import {initialize,update,inspect} from '../v4/client.mjs'
 import {localize} from '../v4/lang.mjs'
-import {classify,label,labels,modelInfo} from '../src/domain/classifier.mjs'
-import {evidence,handoff,trainingCSV} from '../src/domain/evidence.mjs'
+import {classify,label,labels,modelInfo,useModel} from '../src/domain/classifier.mjs'
+import {evidence,handoff,trainingCSV,labelLine} from '../src/domain/evidence.mjs'
+import {drawCashflow} from './charts.mjs'
 import {assess,explain,MODULE_NAMES} from '../src/engine/index.mjs'
 import {decisionRecord} from '../src/governance/audit.mjs'
 import {readPDF} from '../lab/pdf.mjs'
@@ -138,7 +139,7 @@ function render(){
   ['Explanation & disputes',rows.filter(r=>r.override!=null).length+' session corrections · '+($('verified').checked?'review confirmed':'awaiting review')]
  ]
  $('trace').innerHTML=trace.map(([k,v],i)=>'<p><b>0'+(i+1)+'　'+k+'</b>　'+v+'</p>').join('')
- update(rows,changed);ledger()
+ update(rows,changed);drawCashflow($('charts'),rows);queue();ledger()
 }
 function ledger(){
  const filter=$('filter').value
@@ -172,7 +173,7 @@ function ledger(){
    option.disabled=j<2?r.cents<0:[4,5,6].includes(j)&&r.cents>0
    select.add(option)
   })
-  select.onchange=()=>{delete r.allocations;delete r.category;delete r.subcategory;r.override=+select.value===r.suggested?undefined:+select.value;changed()}
+  select.onchange=()=>choose(r,+select.value)
   middle.innerHTML='<strong>'+cash(r.cents)+'</strong><br>'
   middle.append(select)
   const why=document.createElement('div')
@@ -185,6 +186,78 @@ function ledger(){
  }
 }
 function changed(){$('verified').checked=false;render()}
+
+// One-click review: lines the model was not sure about. Each click sets the label, saves it on this Mac
+// (real/work/labels/app-labels.csv) and counts toward the next retrain.
+const CHOICES={in:[[1,'Sale'],[10,'Capital in'],[2,'Own transfer'],[3,'Refund'],[7,'Other']],
+ out:[[4,'Buy stock'],[2,'Own transfer'],[5,'Personal'],[6,'Debt payment'],[3,'Refund'],[7,'Other']]}
+let savedLabels=0,saveNote=''
+const el=(tag,text,attrs={})=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
+async function record(list,source){
+ const lines=list.map(r=>labelLine(r,source)).filter(Boolean)
+ if(!lines.length)return
+ try{
+  const res=await fetch('/labels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lines})})
+  if(!res.ok)throw Error(res.status===404?'demo':(await res.json().catch(()=>({}))).error||'HTTP '+res.status)
+  savedLabels+=lines.length;saveNote=''
+ }catch(e){saveNote=e.message==='demo'?'Labels are not saved in the demo view.':'Could not save labels on this Mac ('+e.message+'). Use Download labels instead.'}
+ queue()
+}
+function choose(r,id){
+ delete r.allocations;delete r.category;delete r.subcategory
+ r.override=id===r.suggested?undefined:id
+ r.checked=true
+ changed()
+ record([r],r.override==null?'checked':'corrected')
+}
+function queue(){
+ const box=$('queue')
+ if(!rows.length){box.hidden=true;return}
+ const open=rows.filter(r=>r.unsure&&r.override==null&&!r.checked&&label(r)!==9)
+ box.hidden=false;box.replaceChildren()
+ box.append(el('h3',open.length?open.length+' lines need your choice':'Nothing left to check'),
+  el('p',open.length?'The model was not sure about these. Click the right category: it is saved on this Mac and used the next time you train. The highlighted button is the current guess.':'Every line the model was unsure about has a label from you.'))
+ for(const r of open.slice(0,8)){
+  const item=el('article'),left=el('div'),choices=el('div',null,{class:'choices',role:'group','aria-label':'Category for '+r.masked})
+  left.append(el('strong',cash(r.cents)),el('br'),el('span',r.date+' '+(r.time||'')+' · '+r.masked),el('br'),el('span',($('thai').checked?r.thai:r.reason),{class:'hint'}))
+  for(const [id,name] of CHOICES[r.cents>0?'in':'out']){
+   const b=el('button',name,{type:'button'})
+   if(id===r.suggested||(id===1&&r.suggested===0))b.className='suggested'
+   b.onclick=()=>choose(r,id===1&&r.suggested===0?0:id)
+   choices.append(b)
+  }
+  item.append(left,choices);box.append(item)
+ }
+ const train=el('div',null,{id:'trainBox'})
+ if(open.length){
+  const keep=el('button','Keep the current guess for all '+open.length,{type:'button'})
+  keep.onclick=()=>{for(const r of open)r.checked=true;changed();record(open,'checked')}
+  train.append(keep)
+ }
+ const go=el('button','Train model now',{type:'button',id:'trainNow'})
+ go.disabled=training||!savedLabels
+ go.onclick=trainNow
+ train.append(go,el('span',(savedLabels?savedLabels+' labels saved this session. ':'')+'Model in use: '+modelInfo.version+'. '+saveNote+trainNote,{role:'status'}))
+ box.append(train)
+}
+let training=false,trainNote=''
+async function trainNow(){
+ training=true;trainNote=' Training… this takes about a minute.';queue()
+ try{
+  const res=await fetch('/retrain',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note:'app: '+savedLabels+' labels'})})
+  const x=await res.json()
+  if(!res.ok)throw Error(x.error||'HTTP '+res.status)
+  const next=(await import('/ml/model.mjs?v='+encodeURIComponent(x.version)+'-'+Date.now())).default
+  useModel(next)
+  classify(rows,personal) // your labels stay; only the suggestions change
+  const f=v=>v==null?'–':v.toFixed(3)
+  trainNote=' Switched to '+x.version+' (trained with '+x.realRows+' of your lines). '+
+   (x.real.test_rows?'On your held-out lines from '+x.real.test_from+': macro-F1 '+f(x.real.macro_f1)+' on '+x.real.test_rows+' lines.':'Real accuracy: '+x.real.status)+
+   ' Synthetic check: macro-F1 '+f(x.synthetic?.macro_f1)+'.'
+  savedLabels=0
+ }catch(e){trainNote=' Training failed: '+e.message+'. The previous model is still in use.'}
+ training=false;changed()
+}
 $('verified').onchange=render
 $('filter').onchange=()=>{page=0;ledger()}
 $('thai').onchange=render

@@ -3,12 +3,45 @@ import {describe,it,before,after} from 'node:test'
 import assert from 'node:assert/strict'
 process.env.NODE_ENV='test'
 process.env.LLM_PROVIDER='off'
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+const tmp=mkdtempSync(join(tmpdir(),'chuajai-'))
+process.env.CHUAJAI_LABEL_FILE=join(tmp,'labels.csv')
 const {start}=await import('../../src/server/app.mjs')
 const ports={demo:4183,seller:4184}
 let servers
 const get=(port,path,init={})=>fetch('http://127.0.0.1:'+port+path,init)
 before(async()=>{servers=start('both',ports);await Promise.all(servers.map(s=>new Promise(r=>s.listening?r():s.on('listening',r))))})
-after(()=>servers.forEach(s=>s.close()))
+after(()=>{servers.forEach(s=>s.close());rmSync(tmp,{recursive:true,force:true})})
+
+describe('seller training loop',()=>{
+ const post=(port,path,body,origin='http://127.0.0.1:'+port)=>get(port,path,{method:'POST',headers:{'content-type':'application/json',origin},body:JSON.stringify(body)})
+ const line={date:'2026-01-05',time:'09:10',description:'TRANSFER IN',amount:20000,label:'capital_in',source:'corrected',typical:600}
+ it('saves a label line on this Mac',async()=>{
+  const r=await post(ports.seller,'/labels',{lines:[line]})
+  assert.equal(r.status,200)
+  assert.deepEqual(await r.json(),{saved:1,total:1})
+  const csv=readFileSync(process.env.CHUAJAI_LABEL_FILE,'utf8').split('\n')
+  assert.match(csv[0],/^date,time,description,amount/)
+  assert.match(csv[1],/^2026-01-05,09:10,TRANSFER IN,20000.00,.*capital_in,corrected,600,/)
+ })
+ it('refuses a label that does not fit the direction',async()=>{
+  const r=await post(ports.seller,'/labels',{lines:[{...line,amount:-500,label:'sale'}]})
+  assert.equal(r.status,422);await r.arrayBuffer()
+ })
+ it('refuses labels and retrain from another origin',async()=>{
+  for(const path of ['/labels','/retrain']){
+   const r=await post(ports.seller,path,{lines:[line]},'http://evil.example');assert.equal(r.status,403,path);await r.arrayBuffer()
+  }
+ })
+ it('has no training routes in the demo',async()=>{
+  const r=await post(ports.demo,'/labels',{lines:[line]});assert.equal(r.status,404);await r.arrayBuffer()
+ })
+ it('serves the model with a cache-busting query',async()=>{
+  const r=await get(ports.seller,'/ml/model.mjs?v=x-1');assert.equal(r.status,200);await r.arrayBuffer()
+ })
+})
 
 describe('seller server',()=>{
  it('serves the seller page with security headers',async()=>{

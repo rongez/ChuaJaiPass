@@ -49,7 +49,14 @@ export function handoff(s,skipped,verified){
 
 // Labelled lines for retraining (ml/own/train.py reads real/work/labels/*.csv).
 // A line gets a label when you corrected it, or when you ticked the review box (all lines checked). Review/Duplicate stay blank.
-const trainingClass=['sale','sale','own_transfer','refund_reversal','stock_purchase','other','other','other','','','capital_in']
+export const trainingClass=['sale','sale','own_transfer','refund_reversal','stock_purchase','other','other','other','','','capital_in']
+// One line in the shape the seller server saves (src/server/training.mjs). Returns null when the label can't train.
+export function labelLine(r,source='corrected'){
+ const l=label(r),cls=trainingClass[l]
+ if(!cls)return null
+ return {date:r.date,time:r.time||'',description:String(r.masked||''),amount:r.cents/100,sender_count:r.sender?r.frequency||0:0,
+  app_label:labels[l],model_version:r.modelVersion,model_pred:r.pred,model_conf:r.conf,label:cls,source,typical:r.typical||0}
+}
 export function trainingCSV(rows,checked=false){
  const q=v=>{const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s}
  const head='date,time,description,amount,sender_count,app_label,model_version,model_pred,model_conf,label,source'

@@ -8,7 +8,12 @@ Money in is a sale and money out is buying stock, unless the line looks unusual.
 ## What is in v2 (chuajai-v002)
 Trained on synthetic statements (40 made-up vendors), 84 hand-written lines (`seed_formats.csv`) and 500 public synthetic Thai statements (Netra dataset, CC BY-SA 4.0, labelled with the rule above; fetch with `.venv/bin/python ml/public/fetch_netra.py`). **No real labelled lines yet**, so it has no measured real-world accuracy. Each retrain with your labels makes it more yours. v1 (four labels) is kept for rollback.
 
-## Label → retrain → use (about 5 minutes)
+## One click in the seller view (easiest)
+1. After **Review my payments**, the payment review shows the lines the model was not sure about, with one button per category. Click the right one. Each click is saved straight away to `real/work/labels/app-labels.csv` on this Mac (git-ignored). **Keep the current guess for all** saves the rest as they are.
+2. Click **Train model now**. The server runs `ml/own/retrain.sh` (about a minute), switches to the new version and the page re-labels your statement with it. Your own choices stay. The result line shows the real-line score once there are enough labelled lines in a later month (20 or more), otherwise it says so.
+3. If you label the same line again, the newest label wins.
+
+## Label → retrain → use by hand (about 5 minutes)
 1. In the seller view, review your PDF. Correct any wrong labels. When everything is checked, tick "I checked coverage, labels…" (then every reviewed line is exported, not only the ones you changed).
 2. Click **Download labels to train my model**. Move the file into `real/work/labels/` (git-ignored, stays on your Mac).
    Or label in Terminal: `node ml/own/label.mjs real/work/labels/<file>.csv` (also reads `statement_to_label.csv` from `real/convert.mjs`).

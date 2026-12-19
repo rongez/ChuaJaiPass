@@ -1,11 +1,13 @@
 // HTTP server for the seller view (4174) and the demo (4173).
-// Routes: GET /workspace, POST /expert, POST /help, POST /agent, GET /mode, and an allow-list of static files.
+// Routes: GET /workspace, POST /expert, POST /help, POST /agent, GET /mode, seller only: POST /labels and POST /retrain
+// (src/server/training.mjs), and an allow-list of static files.
 import {assess,stages,kb,info} from '../../v4/expert.mjs'
 import {guidance} from '../../lab/agents.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {explain,config} from './provider.mjs'
 import {SHARED,DEMO_ONLY} from './static.mjs'
+import {saveLabels,retrain} from './training.mjs'
 const root=new URL('../../',import.meta.url)
 export const PORTS=Object.freeze({demo:4173,seller:4174})
 // Starts the servers for APP_MODE (demo, production or both). Returns the http.Server objects.
@@ -49,11 +51,26 @@ export function serve(demo,port,both,ports=PORTS){
     res.setHeader('Content-Type','application/json')
     return res.end(JSON.stringify(req.url==='/agent'?await guidance(id):await explain(id,lang)))
    }
+   // Training loop, seller view only. Same-origin JSON only, so other web pages can't write labels or start a retrain.
+   if(!demo&&req.method==='POST'&&['/labels','/retrain'].includes(req.url)){
+    if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json'){res.writeHead(403);return res.end()}
+    let body=''
+    for await(const chunk of req){body+=chunk;if(body.length>2e6){res.writeHead(413);return res.end()}}
+    const payload=JSON.parse(body||'{}')
+    res.setHeader('Content-Type','application/json')
+    if(req.url==='/labels'){
+     try{return res.end(JSON.stringify({saved:payload.lines.length,total:await saveLabels(payload.lines)}))}
+     catch(e){res.writeHead(422);return res.end(JSON.stringify({error:e.message}))}
+    }
+    try{return res.end(JSON.stringify(await retrain(typeof payload.note==='string'?payload.note:'app labels')))}
+    catch(e){res.writeHead(500);return res.end(JSON.stringify({error:e.message,log:e.log||''}))}
+   }
    if(req.method==='GET'&&req.url==='/mode'){
     res.setHeader('Content-Type','application/json')
     return res.end(JSON.stringify({appMode:mode,mode:config.provider==='ollama'?'Local Ollama':config.provider==='openai'&&config.key?'External OpenAI':'Local guide'}))
    }
-   const file=req.url==='/'?'pass/index.html':req.url.slice(1)
+   const path=req.url.split('?')[0] // ?v=… only busts the browser cache (used when the model changes)
+   const file=path==='/'?'pass/index.html':path.slice(1)
    if(req.method!=='GET'||!allowed.has(file)){res.writeHead(404);return res.end()}
    if(file==='pass/index.html'){
     const template=await readFile(new URL(file,root),'utf8')

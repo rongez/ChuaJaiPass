@@ -1,6 +1,8 @@
 // Statement-line classifier: features, the browser predictor for Tum's own model, and the labelling rules.
 // Runs in the browser and in Node. No I/O.
-import model from '../../ml/model.mjs'
+import bundled from '../../ml/model.mjs'
+// The model in use. useModel() swaps in a freshly trained one without reloading the page.
+let model=bundled
 import {CAPITAL_RULE} from '../config/policy.mjs'
 
 // Tum's own classifier (ml/own/train.py). Mirrors its features exactly: keep both in step.
@@ -46,7 +48,12 @@ export function predict(text,ctx,m=model){
  const p=e.map(v=>v/sum),conf=Math.max(...p)
  return {p,pred:m.classes[p.indexOf(conf)],conf,coverage:toks.length?known/toks.length:0}
 }
-export const modelInfo={version:model.version,format:model.format,real:Object.values(model.training?.rows?.real||{}).reduce((a,b)=>a+b,0)}
+const info=m=>({version:m.version,format:m.format,real:Object.values(m.training?.rows?.real||{}).reduce((a,b)=>a+b,0)})
+export const modelInfo=info(model)
+export function useModel(m){
+ if(!m||!Array.isArray(m.weights)||!m.words||!m.classes)throw Error('Not a ChuaJai model')
+ model=m;Object.assign(modelInfo,info(m))
+}
 // Index is stored in overrides and exports: append only. 4 Business cost = buying stock for sale. 10 Capital in = owner money, family money or a loan.
 export const labels=['Confirmed sale','Likely sale','Own transfer','Refund','Business cost','Personal','Debt payment','Other','Review','Duplicate','Capital in']
 
@@ -88,7 +95,8 @@ export function classify(rows,personal=new Set()){
   const sure=m.coverage>=.5&&m.conf>=.9
   r.conf=m.conf;r.pred=m.coverage<.5?'unfamiliar wording':m.pred;r.coverage=m.coverage;r.modelVersion=model.version
   r.frequency=n;r.typical=typical
-  const decision=(label,reason,thai)=>Object.assign(r,{suggested:label,reason,thai})
+  // unsure: the line follows the default rule (or needs review) because the model was not sure. The app asks the seller about these.
+  const decision=(label,reason,thai,unsure=false)=>Object.assign(r,{suggested:label,reason,thai,unsure:unsure||label===8})
   const said=' · your model '+m.pred.replaceAll('_',' ')+' '+m.conf.toFixed(3)
   if(r.duplicate)decision(9,'Same date, time, amount and text as another line. Not counted.','ซ้ำกับรายการอื่น ไม่นับรวม')
   else if(channel==='REV'||r.initial===2||/REFUND|REVERS|คืนเงิน/.test(text))decision(3,'Refund marker','รายการคืนเงิน')
@@ -104,13 +112,13 @@ export function classify(rows,personal=new Set()){
    else if(isCapital(r.cents,typical))decision(10,'Much larger than your usual money in (typical '+Math.round(typical).toLocaleString('en-US')+' THB). Counted as capital, not a sale.','ยอดเงินเข้าสูงกว่าปกติมาก ถือเป็นเงินทุน ไม่ใช่ยอดขาย')
    else if(sure&&m.pred==='capital_in')decision(10,'Capital wording'+said,'แบบจำลองของคุณคาดว่าเป็นเงินทุน')
    else if(sure&&m.pred==='other')decision(7,'Not a customer payment'+said,'แบบจำลองของคุณคาดว่าไม่ใช่เงินจากลูกค้า')
-   else decision(1,'Money in is counted as a sale'+(m.coverage>=.5?said:''),'เงินเข้านับเป็นยอดขาย')
+   else decision(1,'Money in is counted as a sale'+(m.coverage>=.5?said:''),'เงินเข้านับเป็นยอดขาย',!(sure&&m.pred==='sale'))
   }else{
    if([3,4,5].includes(r.initial))decision(r.initial+1,'Expense wording','รายจ่ายตามคำอธิบาย')
    else if(/HOUSEHOLD|SCHOOL|ค่าใช้จ่ายส่วนตัว/.test(text))decision(5,'Household spending','ค่าใช้จ่ายส่วนตัว')
    else if(/LOAN PAYMENT|INSTALLMENT|ชำระหนี้|ผ่อน|บัตรเครดิต|CREDIT CARD/.test(text))decision(6,'Loan or card payment','ชำระหนี้')
    else if(sure&&m.pred==='other')decision(7,'Bill, fee or cash withdrawal'+said,'ค่าบริการ ค่าธรรมเนียม หรือถอนเงินสด')
-   else decision(4,'Money out is counted as buying stock'+(m.coverage>=.5?said:''),'เงินออกนับเป็นการซื้อสินค้า')
+   else decision(4,'Money out is counted as buying stock'+(m.coverage>=.5?said:''),'เงินออกนับเป็นการซื้อสินค้า',!(sure&&m.pred==='stock_purchase'))
   }
  }
 }

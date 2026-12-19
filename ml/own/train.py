@@ -221,14 +221,19 @@ def load_real(pattern):
                 date = (r.get('date') or '')[:10]
                 rows.append(dict(source='real', set=os.path.basename(path), vendor='real', month=date[:7],
                                  text=r.get('description', ''), cents=round(amount * 100), time=(r.get('time') or '')[:5],
-                                 senders=int(float(r.get('sender_count') or 0)), label=label, date=date))
-    # the same line exported twice counts once
+                                 senders=int(float(r.get('sender_count') or 0)), label=label, date=date,
+                                 given_typical=float(r.get('typical') or 0)))
+    # the same line labelled twice counts once: the latest label wins (files in name order, lines in file order)
     seen, unique = set(), []
-    for r in rows:
+    for r in reversed(rows):
         k = (r['date'], r['time'], r['cents'], r['text'])
         if k in seen: continue
         seen.add(k); unique.append(r)
-    return with_typical(unique, lambda r: r['set']), files, problems
+    unique.reverse()
+    unique = with_typical(unique, lambda r: r['set'])
+    for r in unique:  # the app saves the statement's own typical credit; a file of single lines can't compute it
+        if r['given_typical'] > 0: r['typical'] = r['given_typical']
+    return unique, files, problems
 
 # ---------- model, rules baseline and metrics ----------
 def fit(rows, weights, C):
