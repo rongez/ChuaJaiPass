@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
-import {kb} from './kb.mjs'
+import {kb} from '../../kb.mjs'
 
-const skill=readFileSync(new URL('./SKILL.md',import.meta.url),'utf8')
+const skill=readFileSync(new URL('../../SKILL.md',import.meta.url),'utf8')
 const localURL='http://127.0.0.1:11434/api/chat'
 const remoteURL='https://api.openai.com/v1/responses'
 export const config={

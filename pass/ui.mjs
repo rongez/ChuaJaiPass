@@ -1,6 +1,9 @@
 import {initialize,update,inspect,sample} from '../v4/client.mjs'
 import {localize} from '../v4/lang.mjs'
-import {classify,label,labels,evidence,handoff,trainingCSV,modelInfo} from './engine.mjs'
+import {classify,label,labels,modelInfo} from '../src/domain/classifier.mjs'
+import {evidence,handoff,trainingCSV} from '../src/domain/evidence.mjs'
+import {assess,explain} from '../src/engine/index.mjs'
+import {decisionRecord} from '../src/governance/audit.mjs'
 import {readPDF} from '../lab/pdf.mjs'
 const isDemo=document.documentElement.dataset.mode==='Demo'
 const simulator=isDemo?await import('./value.mjs'):null
@@ -79,6 +82,35 @@ function start(){
  $('verified').checked=false
  simulator?.setup();render();if(isDemo)metrics();guides()
 }
+// Decision engine (src/engine): evidence score, routing and reason codes, plus a hashed record ID.
+// The score is an unvalidated baseline, not a probability of default; the UI says so every time.
+let recordTicket=0
+function engineView(s){
+ const verified=$('verified').checked
+ const lines={total:rows.length,review:rows.filter(r=>label(r)===8).length,unfamiliar:rows.filter(r=>r.coverage!=null&&r.coverage<.5).length,corrected:rows.filter(r=>r.override!=null&&r.override!==r.suggested).length}
+ let out
+ try{out=assess(s,{lines,skipped,verified}).decision}catch{return}
+ const lang=$('thai').checked?'th':'en'
+ const box=document.createElement('div')
+ box.className='decision engine'
+ const head=document.createElement('b')
+ head.textContent='Evidence engine · '+out.display+(out.score==null||out.decision==='NOT_READY'?'':' · score '+out.score+'/100, band '+out.band)
+ const list=document.createElement('ul')
+ for(const r of explain(out.reasons,lang)){const li=document.createElement('li');li.textContent=r.code+' · '+r.text;list.append(li)}
+ for(const w of out.whatWouldChange){const li=document.createElement('li');li.textContent=w;list.append(li)}
+ const note=document.createElement('p')
+ note.className='hint'
+ note.textContent='Unvalidated baseline built from statement evidence. It is not a probability of default and not a lending decision. Engine '+out.engine+'.'
+ const id=document.createElement('p')
+ id.className='hint'
+ id.textContent='Record ID · calculating…'
+ box.append(head,list,note,id)
+ $('handoff').append(box)
+ const ticket=++recordTicket
+ decisionRecord(rows,s,handoff(s,skipped,verified),{skipped,verified,source:synthetic?'synthetic':'upload',outcome:out})
+  .then(r=>{if(ticket===recordTicket)id.textContent='Record ID · '+r.id+' · model '+r.model})
+  .catch(()=>{id.textContent='Record ID · unavailable in this browser'})
+}
 function render(){
  const s=evidence(rows,skipped)
  const accounts=new Set(rows.map(r=>r.account)).size
@@ -92,6 +124,7 @@ function render(){
  '<div class="decision"><b>Illustrative lender path · '+review.route+'</b><br>Monthly repayment guideline · '+(review.budget===null?'Withheld':cash(review.budget)+' maximum, based on half of average monthly money kept')+'</div>'+
  (review.reasons.length?'<ul>'+review.reasons.map(msg=>'<li>'+msg+'</li>').join('')+'</ul>':'<p>Save this summary and share it only with your chosen lender.</p>')+
  '<p class="hint">Cash sales are missing. Only a lender can decide approval, amount, interest and repayment terms. No application has been submitted.</p>'
+ engineView(s)
  if($('thai').checked){
   const thai=document.createElement('p')
   thai.lang='th'

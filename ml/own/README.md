@@ -26,4 +26,7 @@ Reports: `ml/own/models/chuajai-vNNN.report.json`. Every version is kept with it
 ## How the app uses it
 Hard rules go first (duplicates, refund and own-account markers, your personal-sender list, mirrored transfers, merchant-QR channel). Then the model may suggest **Likely sale**, **Own transfer** (credits only) or **Refund**, but only when it knows the wording (≥50% of word pieces seen in training) and is ≥0.90 confident. Otherwise the earlier rules decide, and anything left goes to Review. Amounts and times are bands, so an unusual amount can no longer push the model to "other · 1.000" (the old model's problem: it was trained on synthetic channel/bank codes and small amounts that these PDFs never contain).
 
-Features (same in `train.py` and `pass/engine.mjs`): description words and 3–4 character pieces, direction, amount band, time band, sender repeat band, round-hundred flag. `promote.mjs` refuses a version if the browser code disagrees with sklearn.
+Features (same in `train.py` and `src/domain/classifier.mjs`): description words and 3–4 character pieces, direction, amount band, time band, sender repeat band, round-hundred flag. `promote.mjs` refuses a version if the browser code disagrees with sklearn.
+
+## Check for drift
+`npm run monitor` (or `node src/governance/monitor.mjs`) compares your label files with what the model was tested on and reports GREEN, AMBER or RED.

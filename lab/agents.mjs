@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs'
-import {explain,config} from '../provider.mjs'
+import {explain,config} from '../src/server/provider.mjs'
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8')
 const agents=['intake','labels','cash','score','terms'].map(name=>({
  ...JSON.parse(read('agents/'+name+'/KB.json')),skill:read('agents/'+name+'/SKILL.md')

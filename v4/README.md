@@ -20,7 +20,7 @@ Use a different workspace alias and strong passphrase per owner. Without unlocki
 
 Use the existing Python 3.12 venv or install ml/requirements.txt in a fresh one. Activate it and run `sh ml/run.sh`. Candidate outputs stay under work/candidate. `node ml/review.mjs` checks base and stress thresholds. `node ml/review.mjs --promote-reviewed` requires all checks to pass and is for a human reviewer only. Recheck probability parity and commit a version after review. Never feed customer exports into this synthetic generator.
 
-Run `node test.mjs`, `node lab/test.mjs`, `node pass/test.mjs`, `node v4/tests/unit.mjs`. Run `node v4/tests/live.mjs` with Ollama to overwrite the synthetic diagnostic results. For browser tests install Playwright and Chrome, run both local ports and execute `node pass/modes.cjs`, `node pass/browser.cjs`, `node v4/tests/browser.cjs`, `node browser.cjs` and `(cd lab && node browser.cjs)`. Browser tests create isolated ephemeral contexts. The price and adoption assumptions in Demo are fictional.
+Run `node test.mjs`, `node lab/test.mjs`, `node tests/unit/pass.test.mjs` (or `npm test` for everything), `node v4/tests/unit.mjs`. Run `node v4/tests/live.mjs` with Ollama to overwrite the synthetic diagnostic results. For browser tests install Playwright and Chrome, run both local ports and execute `node pass/modes.cjs`, `node pass/browser.cjs`, `node v4/tests/browser.cjs`, `node browser.cjs` and `(cd lab && node browser.cjs)`. Browser tests create isolated ephemeral contexts. The price and adoption assumptions in Demo are fictional.
 
 ## Five-minute classroom script
 

@@ -3,7 +3,7 @@
 //        node ml/own/promote.mjs chuajai-v002   (any saved version, also to roll back)
 // The app reads the new model on the next page reload. No server restart needed.
 import {readFileSync,writeFileSync,readdirSync,existsSync} from 'node:fs'
-import {predict} from '../../pass/engine.mjs'
+import {predict} from '../../src/domain/classifier.mjs'
 const dir=new URL('./models/',import.meta.url)
 // Older own-vNNN files stay loadable. Versions share one number sequence.
 const num=v=>Number(v.match(/\d+$/)[0])

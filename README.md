@@ -1,5 +1,9 @@
 # ChuaJai Pass
 
+## For developers
+
+Layout, decision order and layer rules: [docs/architecture.md](docs/architecture.md). How to test and where code goes: [CONTRIBUTING.md](CONTRIBUTING.md). Model cards: [classifier](docs/model-cards/classifier.md), [evidence engine](docs/model-cards/decision-engine.md). Run `npm test` and `npm run start:both` with Node 24.
+
 ## Proposal workflow and business value
 
 Open the [local lender demo](http://127.0.0.1:4173/) after starting the server. See the [walkthrough, model reproduction and limitations](pass/README.md) for the seven-stage workflow, fitted logistic regression, A–D grade and lender economics. The [PDF lab](http://127.0.0.1:4173/lab/index.html) retains the earlier illustrative index. The remaining notes cover the [original CSV demo](http://127.0.0.1:4173/index.html).

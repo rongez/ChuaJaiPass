@@ -1,8 +1,8 @@
 // Drift and correction check for your own classifier: is it still seeing the kind of lines it was tested on?
 //
-// Usage:  node ml/own/monitor.mjs [labels.csv ...]        (default: every CSV in real/work/labels/)
-//         node ml/own/monitor.mjs --json [labels.csv ...]  (machine-readable)
-//         node ml/own/monitor.mjs --test-baseline ...      (always compare with the synthetic test set)
+// Usage:  node src/governance/monitor.mjs [labels.csv ...]        (default: every CSV in real/work/labels/)
+//         node src/governance/monitor.mjs --json [labels.csv ...]  (machine-readable)
+//         node src/governance/monitor.mjs --test-baseline ...      (always compare with the synthetic test set)
 //
 // Compares the lines in your exported label files with the lines the model was tested on
 // (ml/own/seed_formats.csv plus the unseen synthetic vendors V28-39, Oct-Nov, from work/stress.csv when present).
@@ -14,8 +14,8 @@
 // classifier; see THIRD_PARTY_NOTICES.md for the licence text. The correction-rate and wording checks are ChuaJai's own.
 import {readFileSync,readdirSync,existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import model from '../model.mjs'
-import {predict,context} from '../../pass/engine.mjs'
+import model from '../../ml/model.mjs'
+import {predict,context} from '../domain/classifier.mjs'
 
 // Same PSI bands as the source: below 0.10 stable, 0.10-0.25 monitor, 0.25 and above act.
 export const THRESHOLDS={

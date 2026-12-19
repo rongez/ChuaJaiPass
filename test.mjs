@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {parse} from './parser.mjs'
 import {monthly,score,labels,classify,baseline} from './core.mjs'
-import {explain} from './provider.mjs'
+import {explain} from './src/server/provider.mjs'
 import {topic,kb} from './kb.mjs'
 const rows=parse(readFileSync('sample.csv','utf8'))
 assert.deepEqual(monthly(rows).map(([,m])=>m.sales),[241000,315000,378000])

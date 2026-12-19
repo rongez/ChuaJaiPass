@@ -7,7 +7,7 @@ Training data, kept apart in every report:
   seed       ml/own/seed_formats.csv (hand-written wording for PDF/bank formats, also made up)
   real       real/work/labels/*.csv (your own labelled statement lines, git-ignored)
 
-Features are the same in Python and in the browser (pass/engine.mjs):
+Features are the same in Python and in the browser (src/domain/classifier.mjs):
   description words and 3-4 character pieces (TF-IDF, sublinear, L2),
   plus direction, amount band, time-of-day band, sender repeat band, round-hundred flag.
 Amounts and times are bands, so an unusual amount cannot push a prediction to 1.000.
@@ -34,7 +34,7 @@ ALIASES = {
     'other': 'other', 'business cost': 'other', 'personal': 'other', 'debt payment': 'other', 'x': 'other',
 }
 
-# ---------- features (mirror in pass/engine.mjs: keep both in step) ----------
+# ---------- features (mirror in src/domain/classifier.mjs: keep both in step) ----------
 def normalize(text):
     s = (text or '').upper()
     s = re.sub(r'[0-9\u0E50-\u0E59]+', '#', s)

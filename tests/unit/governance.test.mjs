@@ -1,9 +1,10 @@
 // Tests for the ideas taken from open-source credit projects (see THIRD_PARTY_NOTICES.md).
 import assert from 'node:assert/strict'
-import {demo} from './demo.mjs'
-import {classify,evidence,handoff} from './engine.mjs'
-import {reasonCodes,decisionRecord,verifyRecord,explain,REASONS} from './audit.mjs'
-import {psi,status,monitor,split,reference,THRESHOLDS} from '../ml/own/monitor.mjs'
+import {demo} from '../../pass/demo.mjs'
+import {classify} from '../../src/domain/classifier.mjs'
+import {evidence,handoff} from '../../src/domain/evidence.mjs'
+import {reasonCodes,decisionRecord,verifyRecord,explain,REASONS} from '../../src/governance/audit.mjs'
+import {psi,status,monitor,split,reference,THRESHOLDS} from '../../src/governance/monitor.mjs'
 
 // Reason codes follow handoff() one for one.
 const rows=demo();classify(rows,new Set(['P01']))

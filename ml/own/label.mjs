@@ -3,7 +3,7 @@
 // Works with files from the app's "Download labels" button and from real/convert.mjs (statement_to_label.csv).
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createInterface} from 'node:readline/promises'
-import {predict} from '../../pass/engine.mjs'
+import {predict} from '../../src/domain/classifier.mjs'
 const file=process.argv[2]
 if(!file){console.error('Usage: node ml/own/label.mjs <labels.csv>');process.exit(1)}
 function parse(text){

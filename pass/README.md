@@ -35,7 +35,7 @@ python3 -m venv work/venv
 . work/venv/bin/activate
 python -m pip install -r ml/requirements.txt
 sh ml/run.sh
-node pass/test.mjs
+node tests/unit/pass.test.mjs
 node lab/test.mjs
 node test.mjs
 ```

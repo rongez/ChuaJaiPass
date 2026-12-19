@@ -1,7 +1,7 @@
 import {profiles,taxonomy,context,directions,toLabel,hints} from './domain.mjs'
 import {unlock} from './memory.mjs'
 import {behavior} from './behavior.mjs'
-import {label,labels} from '../pass/engine.mjs'
+import {label,labels} from '../src/domain/classifier.mjs'
 const $=id=>document.getElementById(id)
 const demo=document.documentElement.dataset.mode==='Demo'
 const workspace=await fetch('/workspace').then(r=>r.json())

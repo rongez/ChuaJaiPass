@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
-import {demo,economics} from './demo.mjs'
+import {demo,economics} from '../../pass/demo.mjs'
 import {readFileSync} from 'node:fs'
-import {classify,predict,modelInfo,evidence,label} from './engine.mjs'
-import {guidance} from '../lab/agents.mjs'
-const tests=JSON.parse(readFileSync(new URL('../ml/own/models/'+modelInfo.version+'.parity.json',import.meta.url)))
+import {classify,predict,modelInfo,label} from '../../src/domain/classifier.mjs'
+import {evidence,handoff} from '../../src/domain/evidence.mjs'
+import {guidance} from '../../lab/agents.mjs'
+const tests=JSON.parse(readFileSync(new URL('../../ml/own/models/'+modelInfo.version+'.parity.json',import.meta.url)))
 const error=Math.max(...tests.flatMap(x=>predict(x.text,x).p.map((v,i)=>Math.abs(v-x.p[i]))))
 assert(error<1e-10)
 const rows=demo()
@@ -30,7 +31,6 @@ for(let id=5;id<12;id++){
  assert(g.answer&&g.title)
 }
 console.log('Passed · '+tests.length+' sklearn comparisons for '+modelInfo.version+', max error',error,'· grade boundaries, aliases, transfers, lender math, seven agent KBs')
-import {handoff} from './engine.mjs'
 const example=['01','02','03'].flatMap(m=>[[18400,0],[7780,1],[-14400,4]].map(([n,suggested])=>({date:'2026-'+m,cents:n*100,suggested})))
 const proposal=evidence(example)
 assert.equal(proposal.grade,'A')
