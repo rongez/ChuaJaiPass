@@ -1,0 +1,53 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const demo='http://127.0.0.1:4173',production='http://127.0.0.1:4174'
+;(async()=>{
+ for(const path of ['/pass/demo.mjs','/pass/value.mjs','/lab/market.pdf','/lab/protected.pdf','/sample.csv','/ml/base.json','/ml/stress.json','/lab/index.html','/index.html']){
+  assert.equal((await fetch(production+path)).status,404,path)
+  assert.equal((await fetch(demo+path)).status,200,path)
+ }
+ const html=await (await fetch(production)).text()
+ assert(!/market123|id="demo"|id="value"|id="metrics"|\{\{/.test(html))
+ const agent=await fetch(production+'/agent',{method:'POST',headers:{Origin:production,'Content-Type':'application/json'},body:'{"id":0}'})
+ assert.equal(agent.status,400)
+ console.log('Production denies demo resources and legacy guides')
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+ for(const width of [375,1280]){
+  const p=await browser.newPage({viewport:{width,height:850}})
+  const errors=[],requests=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('request',r=>{if(r.url().startsWith(production))requests.push(r.url())})
+  p.setDefaultTimeout(8000)
+  await p.goto(demo)
+  assert.equal(await p.innerText('.badge'),'Demo')
+  await p.check('#consent');await p.click('#demo')
+  await p.waitForSelector('#value')
+  p.once('dialog',d=>d.dismiss())
+  await p.click('#switchMode')
+  assert.equal(p.url(),demo+'/')
+  p.once('dialog',d=>d.accept())
+  await p.click('#switchMode');await p.waitForURL(production+'/')
+  assert.equal(await p.innerText('.badge'),'Production')
+  assert.equal(await p.locator('#value,#demo,#metrics').count(),0)
+  assert(!await p.isChecked('#consent'))
+  await p.check('#consent')
+  await p.setInputFiles('#file','lab/protected.pdf')
+  await p.fill('#password','market123');await p.click('#add')
+  await p.waitForSelector('#files:text("24 entries")')
+  await p.click('#process')
+  await p.waitForSelector('#trace p')
+  assert.equal(await p.locator('#trace p').count(),7)
+  assert.equal(await p.locator('#value,#demo,#metrics').count(),0)
+  assert(!requests.some(url=>/demo\.mjs|value\.mjs|stress\.json|base\.json/.test(url)))
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await p.click('#reset')
+  await p.waitForSelector('#file')
+  assert.equal(await p.inputValue('#password'),'')
+  assert.equal(await p.inputValue('#file'),'')
+  assert.deepEqual(errors,[])
+  console.log(width,'switch, cancel, upload, review and reset passed')
+  await p.close()
+ }
+ }finally{await browser.close()}
+})()

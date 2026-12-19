@@ -2,7 +2,21 @@
 
 Start with Node 24 from the Git root using `node server.mjs`. Open http://127.0.0.1:4173/ in Chrome. The fitted model is packaged locally. No Python or model server is needed for inference. Ollama with llama3.2:3b is the default guide provider. Set LLM_PROVIDER=off for fixed text, or explicitly select LLM_PROVIDER=openai and set OPENAI_API_KEY in the server environment. Never put keys into files. External mode has only been mock-tested.
 
-The original signed PDF lab lives at /lab/index.html and the CSV review at /index.html. The new workflow is separate so the seven-class expense test and original V1 ratings remain reviewable without being confused with the proposal model.
+## Application modes
+
+| Launch from the repository root | Interface |
+|---|---|
+| `node server.mjs` or `APP_MODE=demo node server.mjs` | Demo only at http://127.0.0.1:4173/ |
+| `APP_MODE=production node server.mjs` | Production only at http://127.0.0.1:4174/ |
+| `APP_MODE=both node server.mjs` | Both local previews with a header switch |
+
+Use one launch command at a time. Stop the process with Ctrl+C before changing modes. In both-mode previews, switching asks for confirmation when a review or file is present. The destination starts with an empty session. Use production-only startup when the demo must be unavailable on the machine. The switch is a convenience for local testing, not an authorization boundary.
+
+Production serves the PDF intake and evidence workflow with seven explanation guides. Its server excludes the synthetic case generator, lender scenarios, training reports, sample files, legacy pages and legacy help. Demo adds these teaching features. Both modes use the same fitted classifier and provider configuration. The mode badge also appears on printed packs. Test both interfaces with `node pass/modes.cjs` while running APP_MODE=both with Playwright and Chrome installed.
+
+Production names the restricted interface only. It is a local prototype with a synthetic-trained classifier. No production authentication, consent registry, operational audit trail, bank integration or validated credit model is provided. A user-supplied PDF cannot be authenticated by this tool. Do not expose either port publicly.
+
+In Demo, the original signed PDF lab lives at /lab/index.html and the CSV review at /index.html. The new workflow is separate so the seven-class expense test and original V1 ratings remain reviewable without being confused with the proposal model.
 
 ## Three-minute presentation
 

@@ -1,4 +1,4 @@
-import {economics} from './engine.mjs'
+import {economics} from './demo.mjs'
 const $=id=>document.getElementById(id)
 const baht=n=>n.toLocaleString('en-US',{style:'currency',currency:'THB',currencyDisplay:'narrowSymbol',maximumFractionDigits:2})
 const names=['Commercial bank','Nano finance','Cooperative']

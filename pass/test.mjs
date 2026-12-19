@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {classify,probabilities,demo,evidence,economics,label} from './engine.mjs'
+import {demo,economics} from './demo.mjs'
+import {classify,probabilities,evidence,label} from './engine.mjs'
 import {guidance} from '../lab/agents.mjs'
 import tests from '../ml/parity.json' with {type:'json'}
 const error=Math.max(...tests.flatMap(x=>probabilities(x.text,x.cat,x.num).map((v,i)=>Math.abs(v-x.p[i]))))

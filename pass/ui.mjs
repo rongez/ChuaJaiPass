@@ -1,11 +1,18 @@
-import {demo,classify,label,labels,evidence} from './engine.mjs'
+import {classify,label,labels,evidence} from './engine.mjs'
 import {readPDF} from '../lab/pdf.mjs'
-import {setup,compare} from './value.mjs'
+const isDemo=document.documentElement.dataset.mode==='Demo'
+const simulator=isDemo?await import('./value.mjs'):null
+const fixtures=isDemo?await import('./demo.mjs'):null
 const $=id=>document.getElementById(id)
 const cash=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'THB',currencyDisplay:'narrowSymbol'})
 const pct=n=>(100*n).toFixed(2)+'%'
 const personal=new Set(),senders=new Map(),files=new Set()
 let rows=[],skipped=0,page=0,synthetic=false,bankFiles=0
+const switcher=$('switchMode')
+if(switcher)switcher.onclick=e=>{
+ if((rows.length||$('file').files.length||$('password').value)&&!confirm('Switch modes and clear this review? Unsaved corrections will be lost.'))e.preventDefault()
+}
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
 $('reset').onclick=()=>location.reload()
 $('print').onclick=()=>window.print()
 window.addEventListener('beforeprint',()=>{
@@ -20,18 +27,18 @@ window.addEventListener('beforeprint',()=>{
 window.addEventListener('afterprint',()=>$('appendix').replaceChildren())
 $('consent').checked=false
 function controls(){
- $('demo').disabled=!$('consent').checked||!!rows.length
+ if(isDemo)$('demo').disabled=!$('consent').checked||!!rows.length
  $('add').disabled=!$('consent').checked
  $('process').disabled=!$('consent').checked||!rows.length
 }
 $('consent').onchange=controls
-$('demo').onclick=()=>{synthetic=true;rows=demo();personal.add('P01');start()}
+if(isDemo)$('demo').onclick=()=>{synthetic=true;rows=fixtures.demo();personal.add('P01');start()}
 $('process').onclick=start
 $('upload').onsubmit=async e=>{
  e.preventDefault()
  const file=$('file').files[0],password=$('password').value,account=$('account').value
  $('password').value=''
- for(const id of ['demo','consent','add','process'])$(id).disabled=true
+ for(const id of ['demo','consent','add','process'])if($(id))$(id).disabled=true
  $('error').textContent=''
  try{
   if(file.size>8388608)throw Error('PDF exceeds 8 MiB.')
@@ -65,7 +72,7 @@ function start(){
  classify(rows,personal)
  $('start').hidden=$('intro').hidden=true;$('report').hidden=false
  $('verified').checked=false
- setup();render();metrics();guides()
+ simulator?.setup();render();if(isDemo)metrics();guides()
 }
 function render(){
  const s=evidence(rows,skipped)
@@ -73,11 +80,11 @@ function render(){
  const metric=(name,v)=>'<div>'+name+'<strong>'+v+'</strong></div>'
  $('evidence').innerHTML='<small>'+(synthetic?'SYNTHETIC STALL':'LOCAL PDF')+'　 /　 '+accounts+' ACCOUNTS　 /　 '+rows.length+' ENTRIES</small><div class="grid">'+metric('Confirmed sales',cash(s.confirmed))+metric('Likely sales',cash(s.likely))+metric('Indicative grade',s.grade)+'</div>'
  $('months').innerHTML=s.months.map(m=>'<div class="card"><h3>'+m.key+'</h3>'+Object.entries({confirmed:'Confirmed',likely:'Likely',out:'Paid out',cost:'Business costs',refund:'Refunds',personal:'Personal',debt:'Debt payments',surplus:'Operating surplus',kept:'Money kept'}).map(([k,title])=>'<div class="line">'+title+'<b>'+cash(m[k])+'</b></div>').join('')+'</div>').join('')
- $('grade').textContent=cash(s.sales)+' sales − '+cash(s.out)+' paid out = '+cash(s.kept)+' kept · '+(s.ratio==null?'No verified sales':pct(s.ratio))+' · Grade '+s.grade+'. '+(s.pending||skipped?'Provisional totals. Uncertain credits excluded. All unresolved debits reduce kept cash.':'Confirm coverage before using the scenario caps.')
+ $('grade').textContent=cash(s.sales)+' sales − '+cash(s.out)+' paid out = '+cash(s.kept)+' kept · '+(s.ratio==null?'No verified sales':pct(s.ratio))+' · Grade '+s.grade+'. '+(s.pending||skipped?'Provisional totals. Uncertain credits excluded. All unresolved debits reduce kept cash.':(isDemo?'Confirm coverage before using the scenario caps.':'Check the source before printing the evidence pack.'))
  $('quality').textContent=s.pending+' need review · '+skipped+' unmatched numeric lines · '+rows.filter(r=>r.override!=null).length+' corrections · '+bankFiles+' bank files reconciled. '+(synthetic?'P01 is a fictional personal sender.':'Sender references may be masked or shared. Check identity before excluding a group. Missing sender or time blocks automatic likely sales.')
  $('personal').textContent='Personal sender exclusions · '+([...personal].join(', ')||'None')
  $('verified').disabled=!!(skipped||s.pending||!s.sales)
- compare(s,$('verified').checked&&!$('verified').disabled)
+ simulator?.compare(s,$('verified').checked&&!$('verified').disabled)
  const trace=[
   ['Intake',synthetic?'Two synthetic accounts':files.size+' local files · '+skipped+' unmatched lines'],
   ['Identity',personal.size+' personal sender aliases · '+rows.filter(r=>r.mirror).length+' mirrored entries'],

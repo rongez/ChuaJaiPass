@@ -2,3 +2,8 @@
 @media(max-width:800px){.grid,article{grid-template-columns:1fr}.hero .grid{gap:8px}.hero strong{display:inline;margin-left:8px}nav{font-size:14px}main{padding-top:18px}article select,input{font-size:16px}.card{padding:13px}}
 @media print{header,button,nav,.tools,#rows,#notes,#intro,footer,details{display:none}.hero,.hero small,.hero p{background:white;color:black}.grid{grid-template-columns:repeat(3,1fr)}main{width:100%;font-size:12px}section,.card{padding:8px;break-inside:avoid}}
 @media print{#appendix{break-before:page;font-size:10px}#appendix div{border-bottom:1px solid #ddd;padding:4px;break-inside:avoid}}
+.badge{border-radius:20px;background:#fff0c7;color:#744206;padding:5px 14px;font-size:14px;font-weight:700;margin-right:auto}
+[data-mode=Production] .badge{background:#d6f2e3;color:#10573b}
+#switchMode{border:1px solid #ccdad4;border-radius:10px;padding:9px 12px;text-decoration:none}
+.printMode{display:none}
+@media print{.printMode{display:block;font-weight:bold}}
