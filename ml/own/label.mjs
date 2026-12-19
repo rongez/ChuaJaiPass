@@ -21,9 +21,9 @@ if(col<0){head.push('label');col=head.length-1}
 const src=head.indexOf('source')
 const at=k=>head.indexOf(k)
 const save=()=>writeFileSync(file,[head,...rows].map(r=>r.map(v=>q(v??'')).join(',')).join('\n')+'\n')
-const keys={s:'sale',o:'own_transfer',r:'refund_reversal',x:'other'}
+const keys={s:'sale',c:'capital_in',o:'own_transfer',r:'refund_reversal',b:'stock_purchase',x:'other'}
 const todo=rows.filter(r=>r.length>1&&!r[col])
-console.log(todo.length+' of '+rows.length+' lines need a label.\n s = QR sale · o = own-account transfer · r = refund/reversal · x = other · k = skip · q = save and quit\n See ChuaJaiPass_Demo/LABEL_GUIDE.md. Unsure? Use x (other). Never guess sale.')
+console.log(todo.length+' of '+rows.length+' lines need a label.\n s = sale · c = capital in (owner/family money, loan) · o = own-account transfer · r = refund/reversal · b = buying stock · x = other · k = skip · q = save and quit\n See ChuaJaiPass_Demo/LABEL_GUIDE.md. Money in is usually s, money out usually b. Unusually large money in is c.')
 const rl=createInterface({input:process.stdin,output:process.stdout})
 let done=0
 for(const r of todo){

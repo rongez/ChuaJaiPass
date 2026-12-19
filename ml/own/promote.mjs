@@ -11,12 +11,12 @@ const versions=readdirSync(dir).filter(f=>/^(chuajai|own)-v\d+\.json$/.test(f)).
 const version=process.argv[2]??versions.at(-1)
 if(!versions.includes(version)){console.error('Unknown version. Saved versions: '+(versions.join(', ')||'none'));process.exit(1)}
 const model=JSON.parse(readFileSync(new URL(version+'.json',dir)))
-if(model.format!=='chuajai-own-1')throw Error('Unsupported model format '+model.format)
+if(!['chuajai-own-1','chuajai-own-2'].includes(model.format))throw Error('Unsupported model format '+model.format)
 // Check the browser code reproduces sklearn before switching.
 const parity=JSON.parse(readFileSync(new URL(version+'.parity.json',dir)))
 let gap=0
 for(const c of parity){
- const {p}=predict(c.text,{cents:c.cents,time:c.time,senders:c.senders},model)
+ const {p}=predict(c.text,{cents:c.cents,time:c.time,senders:c.senders,typical:c.typical},model)
  gap=Math.max(gap,...p.map((v,i)=>Math.abs(v-c.p[i])))
 }
 if(!(gap<1e-9))throw Error('Browser predictor differs from training by '+gap+'. Not promoted.')

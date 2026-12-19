@@ -76,3 +76,8 @@ export const DECISIONS=Object.freeze({
  MANUAL_REVIEW:'MANUAL_REVIEW',
  DECLINE:'DECLINE'
 })
+
+// Classifier rule for "unusually large" money in (Tum, 2026-12-19). Same numbers in ml/own/weak_labels.py.
+// A credit is capital (owner money, family money, loan), not a sale, when it is at least minBaht and
+// at least `rel` times the statement's median credit, or a round thousand at least `relRound` times it.
+export const CAPITAL_RULE=Object.freeze({minBaht:10000,rel:5,relRound:3})

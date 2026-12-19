@@ -1,9 +1,12 @@
 # The ChuaJai model (your own classifier)
 
-A small model you train on your own labelled statement lines. Four labels: `sale` (QR sale), `own_transfer`, `refund_reversal`, `other`. It runs in the browser on your Mac. llama3.2:3b is not used for classification; it only writes explanations.
+A small model you train on your own labelled statement lines. Six labels: `sale`, `capital_in` (owner, family or loan money), `own_transfer`, `refund_reversal`, `stock_purchase` (buying goods to sell), `other`. It runs in the browser on your Mac. llama3.2:3b is not used for classification; it only writes explanations.
 
-## What is in v1 (chuajai-v001)
-Trained on synthetic statements (40 made-up vendors) plus ~55 hand-written wording examples for PDF and Krungsri formats (`seed_formats.csv`). **No real labelled lines yet**, so it has no measured real-world accuracy. Each retrain with your labels makes it more yours.
+## The starting rule
+Money in is a sale and money out is buying stock, unless the line looks unusual. A credit of at least ฿10,000 that is 5× the statement's usual credit (or a round thousand at 3×) is **capital in**, not a customer payment. Loans, interest, salary, ATM, fees, bills and household spending are not sales or stock. The rule is in `weak_labels.py` (training) and `src/domain/classifier.mjs` (app); the numbers are in `src/config/policy.mjs`.
+
+## What is in v2 (chuajai-v002)
+Trained on synthetic statements (40 made-up vendors), 84 hand-written lines (`seed_formats.csv`) and 500 public synthetic Thai statements (Netra dataset, CC BY-SA 4.0, labelled with the rule above; fetch with `.venv/bin/python ml/public/fetch_netra.py`). **No real labelled lines yet**, so it has no measured real-world accuracy. Each retrain with your labels makes it more yours. v1 (four labels) is kept for rollback.
 
 ## Label → retrain → use (about 5 minutes)
 1. In the seller view, review your PDF. Correct any wrong labels. When everything is checked, tick "I checked coverage, labels…" (then every reviewed line is exported, not only the ones you changed).
@@ -20,13 +23,14 @@ Roll back any time: `node ml/own/promote.mjs chuajai-v001`. Older files named `o
 
 ## How it is tested (kept separate in every report)
 - **Synthetic**: unseen synthetic vendors V28–39, Oct–Nov. Says nothing about real statements.
+- **Public**: the Netra validation statements. Labels come from the rule, so this is agreement with the rule.
 - **Real**: your labels, split by time. Earlier months train, the latest ~25% of lines (or `--real-test-from YYYY-MM`) test. It also shows the model without your labels and a keyword-rules baseline on the same lines. Needs at least 20 test lines.
 Reports: `ml/own/models/chuajai-vNNN.report.json`. Every version is kept with its data hash and settings.
 
 ## How the app uses it
-Hard rules go first (duplicates, refund and own-account markers, your personal-sender list, mirrored transfers, merchant-QR channel). Then the model may suggest **Likely sale**, **Own transfer** (credits only) or **Refund**, but only when it knows the wording (≥50% of word pieces seen in training) and is ≥0.90 confident. Otherwise the earlier rules decide, and anything left goes to Review. Amounts and times are bands, so an unusual amount can no longer push the model to "other · 1.000" (the old model's problem: it was trained on synthetic channel/bank codes and small amounts that these PDFs never contain).
+Hard rules go first (duplicates, refund and own-account markers, your personal-sender list, mirrored transfers, merchant-QR channel). Then the model may change the default only when it knows the wording (≥50% of word pieces seen in training) and is ≥0.90 confident. Anything left follows the starting rule: credit → Likely sale, debit → Business cost (stock). Only mirrored transfers with no own-account clue go to Review. Amounts and times are bands, so an unusual amount can no longer push the model to "other · 1.000" (the old model's problem: it was trained on synthetic channel/bank codes and small amounts that these PDFs never contain).
 
-Features (same in `train.py` and `src/domain/classifier.mjs`): description words and 3–4 character pieces, direction, amount band, time band, sender repeat band, round-hundred flag. `promote.mjs` refuses a version if the browser code disagrees with sklearn.
+Features (same in `train.py` and `src/domain/classifier.mjs`): description words and 3–4 character pieces, direction, amount band, time band, sender repeat band, round-hundred and round-thousand flags, and size relative to the statement's median credit. `promote.mjs` refuses a version if the browser code disagrees with sklearn.
 
 ## Check for drift
 `npm run monitor` (or `node src/governance/monitor.mjs`) compares your label files with what the model was tested on and reports GREEN, AMBER or RED.

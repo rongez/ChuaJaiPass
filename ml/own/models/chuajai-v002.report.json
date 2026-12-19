@@ -1,0 +1,589 @@
+{
+  "format": "chuajai-own-2",
+  "note": "Synthetic and seed results are not evidence of real-world accuracy. Only the real section speaks to real statements.",
+  "synthetic_holdout": {
+    "base": {
+      "train_rows": 50278,
+      "model": {
+        "rows": 10731,
+        "macro_f1": 0.9865,
+        "accuracy": 0.9973,
+        "per_class": {
+          "sale": {
+            "precision": 0.999,
+            "recall": 0.9983,
+            "support": 9746
+          },
+          "capital_in": {
+            "precision": 0.9394,
+            "recall": 1.0,
+            "support": 31
+          },
+          "own_transfer": {
+            "precision": 1.0,
+            "recall": 0.9888,
+            "support": 178
+          },
+          "refund_reversal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 101
+          },
+          "stock_purchase": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 364
+          },
+          "other": {
+            "precision": 0.9465,
+            "recall": 0.9678,
+            "support": 311
+          }
+        },
+        "false_sale_value_share": 0.0019,
+        "sale_value_error": -0.0019,
+        "confusion": [
+          [
+            9729,
+            0,
+            0,
+            0,
+            0,
+            17
+          ],
+          [
+            0,
+            31,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            176,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            101,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            364,
+            0
+          ],
+          [
+            10,
+            0,
+            0,
+            0,
+            0,
+            301
+          ]
+        ],
+        "brier": 0.0054,
+        "ece": 0.0067,
+        "max_confidence": 1.0
+      },
+      "rules": {
+        "rows": 10731,
+        "macro_f1": 0.7575,
+        "accuracy": 0.9794,
+        "per_class": {
+          "sale": {
+            "precision": 0.9863,
+            "recall": 1.0,
+            "support": 9746
+          },
+          "capital_in": {
+            "precision": 0.9375,
+            "recall": 0.4839,
+            "support": 31
+          },
+          "own_transfer": {
+            "precision": 1.0,
+            "recall": 0.0393,
+            "support": 178
+          },
+          "refund_reversal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 101
+          },
+          "stock_purchase": {
+            "precision": 0.8107,
+            "recall": 1.0,
+            "support": 364
+          },
+          "other": {
+            "precision": 1.0,
+            "recall": 0.8907,
+            "support": 311
+          }
+        },
+        "false_sale_value_share": 0.1964,
+        "sale_value_error": 0.2444,
+        "confusion": [
+          [
+            9746,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            16,
+            15,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            85,
+            1,
+            7,
+            0,
+            85,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            101,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            364,
+            0
+          ],
+          [
+            34,
+            0,
+            0,
+            0,
+            0,
+            277
+          ]
+        ]
+      }
+    },
+    "stress": {
+      "train_rows": 52751,
+      "model": {
+        "rows": 11378,
+        "macro_f1": 0.9618,
+        "accuracy": 0.9795,
+        "per_class": {
+          "sale": {
+            "precision": 0.9958,
+            "recall": 0.9813,
+            "support": 10237
+          },
+          "capital_in": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 41
+          },
+          "own_transfer": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 139
+          },
+          "refund_reversal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 107
+          },
+          "stock_purchase": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 393
+          },
+          "other": {
+            "precision": 0.6869,
+            "recall": 0.9089,
+            "support": 461
+          }
+        },
+        "false_sale_value_share": 0.0078,
+        "sale_value_error": -0.0311,
+        "confusion": [
+          [
+            10046,
+            0,
+            0,
+            0,
+            0,
+            191
+          ],
+          [
+            0,
+            41,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            139,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            107,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            393,
+            0
+          ],
+          [
+            42,
+            0,
+            0,
+            0,
+            0,
+            419
+          ]
+        ],
+        "brier": 0.0325,
+        "ece": 0.0188,
+        "max_confidence": 1.0
+      },
+      "rules": {
+        "rows": 11378,
+        "macro_f1": 0.7191,
+        "accuracy": 0.9699,
+        "per_class": {
+          "sale": {
+            "precision": 0.9737,
+            "recall": 1.0,
+            "support": 10237
+          },
+          "capital_in": {
+            "precision": 1.0,
+            "recall": 0.3659,
+            "support": 41
+          },
+          "own_transfer": {
+            "precision": 1.0,
+            "recall": 0.0647,
+            "support": 139
+          },
+          "refund_reversal": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "support": 107
+          },
+          "stock_purchase": {
+            "precision": 0.8581,
+            "recall": 1.0,
+            "support": 393
+          },
+          "other": {
+            "precision": 1.0,
+            "recall": 0.5965,
+            "support": 461
+          }
+        },
+        "false_sale_value_share": 0.2198,
+        "sale_value_error": 0.2817,
+        "confusion": [
+          [
+            10237,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            26,
+            15,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            65,
+            0,
+            9,
+            0,
+            65,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            107,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            393,
+            0
+          ],
+          [
+            186,
+            0,
+            0,
+            0,
+            0,
+            275
+          ]
+        ]
+      }
+    }
+  },
+  "public_holdout": {
+    "source": "botnick/Netra-Thai-Accounting-Synth (CC BY-SA 4.0), validation statements",
+    "labels": "weak: Tum rule",
+    "train_rows": 7682,
+    "model": {
+      "rows": 379,
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "per_class": {
+        "sale": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 151
+        },
+        "capital_in": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 4
+        },
+        "own_transfer": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 0
+        },
+        "refund_reversal": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 0
+        },
+        "stock_purchase": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 114
+        },
+        "other": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 110
+        }
+      },
+      "false_sale_value_share": 0.0,
+      "sale_value_error": 0.0,
+      "confusion": [
+        [
+          151,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          114,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          110
+        ]
+      ],
+      "brier": 0.0016,
+      "ece": 0.0082,
+      "max_confidence": 1.0
+    },
+    "rules": {
+      "rows": 379,
+      "macro_f1": 1.0,
+      "accuracy": 1.0,
+      "per_class": {
+        "sale": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 151
+        },
+        "capital_in": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 4
+        },
+        "own_transfer": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 0
+        },
+        "refund_reversal": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 0
+        },
+        "stock_purchase": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 114
+        },
+        "other": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 110
+        }
+      },
+      "false_sale_value_share": 0.0,
+      "sale_value_error": 0.0,
+      "confusion": [
+        [
+          151,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          114,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          110
+        ]
+      ]
+    }
+  },
+  "real": {
+    "status": "No labelled real rows yet. Put labelled CSV files in real/work/labels/."
+  },
+  "version": "chuajai-v002",
+  "training_rows": {
+    "synthetic": {
+      "sale": 200459,
+      "refund_reversal": 2037,
+      "other": 7805,
+      "stock_purchase": 7653,
+      "own_transfer": 2988,
+      "capital_in": 671
+    },
+    "seed": {
+      "sale": 21,
+      "own_transfer": 16,
+      "refund_reversal": 7,
+      "stock_purchase": 10,
+      "other": 20,
+      "capital_in": 10
+    },
+    "public": {
+      "sale": 3174,
+      "stock_purchase": 2544,
+      "other": 2262,
+      "capital_in": 81
+    },
+    "real": {}
+  }
+}

@@ -1,6 +1,7 @@
 // Statement-line classifier: features, the browser predictor for Tum's own model, and the labelling rules.
 // Runs in the browser and in Node. No I/O.
 import model from '../../ml/model.mjs'
+import {CAPITAL_RULE} from '../config/policy.mjs'
 
 // Tum's own classifier (ml/own/train.py). Mirrors its features exactly: keep both in step.
 const band=(v,edges,names)=>{for(let i=0;i<edges.length;i++)if(v<edges[i])return names[i];return names.at(-1)}
@@ -17,11 +18,15 @@ export function tokens(text){
  }
  return out
 }
-export function context({cents,time,senders}){
+// typical: the statement's median credit in baht (0 when unknown). Tokens a model does not know are ignored,
+// so older chuajai-own-1 models keep working.
+export function context({cents,time,senders,typical=0}){
  const baht=Math.abs(cents)/100
  return ['dir:'+(cents>0?'CR':'DR'),
   'amt:'+band(baht,[50,100,200,500,1000,2000,5000,10000],['a0','a1','a2','a3','a4','a5','a6','a7','a8']),
   'round:'+(cents!==0&&Math.abs(cents)%10000===0?'y':'n'),
+  'k:'+(cents!==0&&Math.abs(cents)%100000===0?'y':'n'),
+  'rel:'+(cents>0&&typical>0?band(baht/typical,[2,5,10],['x1','x2','x5','x10']):'none'),
   'hr:'+(time?band(Number(time.slice(0,2)),[5,11,14,18],['night','morning','midday','afternoon','evening']):'none'),
   'rep:'+(senders?band(senders,[2,4,10],['r1','r2','r3','r4']):'none')]
 }
@@ -42,9 +47,24 @@ export function predict(text,ctx,m=model){
  return {p,pred:m.classes[p.indexOf(conf)],conf,coverage:toks.length?known/toks.length:0}
 }
 export const modelInfo={version:model.version,format:model.format,real:Object.values(model.training?.rows?.real||{}).reduce((a,b)=>a+b,0)}
-export const labels=['Confirmed sale','Likely sale','Own transfer','Refund','Business cost','Personal','Debt payment','Other','Review','Duplicate']
+// Index is stored in overrides and exports: append only. 4 Business cost = buying stock for sale. 10 Capital in = owner money, family money or a loan.
+export const labels=['Confirmed sale','Likely sale','Own transfer','Refund','Business cost','Personal','Debt payment','Other','Review','Duplicate','Capital in']
+
+const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),n=s.length;return (s[n>>1]+s[(n-1)>>1])/2}
+// Tum's rule for "unusually large": same numbers as ml/own/weak_labels.py.
+export function isCapital(cents,typical){
+ const baht=cents/100
+ if(cents<=0||baht<CAPITAL_RULE.minBaht||!(typical>0))return false
+ const rel=baht/typical
+ return rel>=CAPITAL_RULE.rel||(baht%1000===0&&rel>=CAPITAL_RULE.relRound)
+}
+const OWN_WORDS=/\bSELF\b|\bOWN\b|โอนเอง|บัญชีตนเอง|ระหว่างบัญชี/
+const NOT_CUSTOMER=/เงินเดือน|PAYROLL|SALARY|ดอกเบี้ย|INTEREST|ปันผล|DIVIDEND/
+const LOAN_IN=/LOAN DISBURSE|LOAN PROCEEDS|เงินกู้|สินเชื่อเข้า/
 export function classify(rows,personal=new Set()){
  const contacts=new Map(),pairs=new Map()
+ // The statement's typical credit: the reference for "unusually large" money in.
+ const typical=median(rows.filter(r=>r.cents>0&&!r.duplicate).map(r=>r.cents/100))
  for(const r of rows){
   r.mirror=false
   if(r.sender){
@@ -52,43 +72,46 @@ export function classify(rows,personal=new Set()){
    contacts.get(r.sender).push(Math.abs(r.cents)/100)
   }
   if(!r.time)continue
-  const t=Date.parse(r.date+'T'+r.time+'Z')
+  const t=Date.parse(r.date+'T'+r.time.slice(0,5)+'Z')
   for(const s of pairs.get(-r.cents)||[]){
    if(s.account!==r.account&&Math.abs(s.t-t)<=300000)r.mirror=s.row.mirror=true
   }
   if(!pairs.has(r.cents))pairs.set(r.cents,[])
   pairs.get(r.cents).push({account:r.account,t,row:r})
  }
- for(const a of contacts.values())a.sort((x,y)=>x-y)
  for(const r of rows){
-  const a=contacts.get(r.sender)||[],n=a.length,amt=Math.abs(r.cents)/100
-  const median=n?(a[n>>1]+a[(n-1)>>1])/2:0
-  const hour=r.time?Number(r.time.slice(0,2)):null
-  const credit=r.cents>0,channel=r.channel||'UNKNOWN'
-  const m=predict(r.masked,{cents:r.cents,time:r.time,senders:r.sender?n:0})
-  // The model speaks only when it knows the wording and is confident. Otherwise the rules decide.
+  const n=(contacts.get(r.sender)||[]).length
+  const credit=r.cents>0,channel=r.channel||'UNKNOWN',text=String(r.masked||'').toUpperCase()
+  const m=predict(r.masked,{cents:r.cents,time:r.time,senders:r.sender?n:0,typical})
+  // The model speaks only when it knows the wording and is confident. Otherwise Tum's rule decides:
+  // money in is a sale unless it is unusually large; money out is buying stock.
   const sure=m.coverage>=.5&&m.conf>=.9
   r.conf=m.conf;r.pred=m.coverage<.5?'unfamiliar wording':m.pred;r.coverage=m.coverage;r.modelVersion=model.version
-  r.frequency=n
+  r.frequency=n;r.typical=typical
   const decision=(label,reason,thai)=>Object.assign(r,{suggested:label,reason,thai})
   const said=' · your model '+m.pred.replaceAll('_',' ')+' '+m.conf.toFixed(3)
-  if(r.duplicate)decision(8,'Possible repeat. Compare both entries.','อาจซ้ำ โปรดตรวจสอบทั้งสองรายการ')
-  else if(channel==='REV'||r.initial===2)decision(3,'Refund marker','รายการคืนเงิน')
+  if(r.duplicate)decision(9,'Same date, time, amount and text as another line. Not counted.','ซ้ำกับรายการอื่น ไม่นับรวม')
+  else if(channel==='REV'||r.initial===2||/REFUND|REVERS|คืนเงิน/.test(text))decision(3,'Refund marker','รายการคืนเงิน')
   else if(r.sender&&personal.has(r.sender))decision(7,'Vendor marked this sender as personal','ผู้ค้าระบุว่าเป็นเงินส่วนตัว')
-  else if(r.own||r.initial===1)decision(2,'Own-account marker','โอนระหว่างบัญชีตนเอง')
+  else if(r.own||r.initial===1||OWN_WORDS.test(text))decision(2,'Own-account marker','โอนระหว่างบัญชีตนเอง')
   else if(r.mirror)decision(8,'Opposite flow on another account within five minutes. Verify ownership.','พบยอดตรงกันต่างบัญชีภายในห้านาที โปรดยืนยัน')
   else if(sure&&m.pred==='refund_reversal')decision(3,'Refund wording'+said,'แบบจำลองของคุณคาดว่าเป็นการคืนเงิน')
-  else if(sure&&credit&&m.pred==='own_transfer')decision(2,'Own-transfer wording'+said+' · check it is your account','แบบจำลองของคุณคาดว่าเป็นการโอนระหว่างบัญชีตนเอง')
-  else if(!credit&&[3,4,5].includes(r.initial))decision(r.initial+1,'Expense wording · check purpose','ตรวจสอบวัตถุประสงค์ของรายจ่าย')
-  else if(!credit&&/SUPPLIER STOCK|STALL RENT/.test(r.masked))decision(4,'Supplier or stall expense','ค่าสินค้าหรือค่าเช่า')
-  else if(!credit&&/HOUSEHOLD|LOAN PAYMENT/.test(r.masked))decision(r.masked==='HOUSEHOLD'?5:6,'Household or loan marker','ค่าใช้จ่ายส่วนตัวหรือชำระหนี้')
-  else if(!credit)decision(8,'Debit counted in outflows. Check purpose.','นับเป็นเงินออก กรุณาตรวจสอบประเภท')
-  else if(channel==='QRM')decision(0,'Merchant QR channel','รับเงินผ่านคิวอาร์ร้านค้า')
-  else if(sure&&m.pred==='sale')decision(1,'Sale wording'+said+' · check receipt','แบบจำลองของคุณคาดว่าเป็นยอดขาย โปรดตรวจสอบหลักฐาน')
-  else if(channel==='PP'&&(m.coverage<.5||(m.pred==='sale'&&m.conf>=.7))&&hour!==null&&hour>=5&&hour<=13&&amt<500&&r.sender)
-   decision(1,'Small daytime PromptPay'+(m.coverage<.5?' · rule only':said),'เงินเข้าช่วงค้าขาย ยอดเล็ก')
-  else if(['INT','LN'].includes(channel))decision(7,'Interest or loan proceeds','ดอกเบี้ยหรือเงินกู้')
-  else decision(8,'Insufficient evidence'+(m.coverage>=.5?said:'')+'. Check receipt.','ข้อมูลไม่พอ โปรดตรวจสอบหลักฐาน')
+  else if(sure&&m.pred==='own_transfer')decision(2,'Own-transfer wording'+said+' · check it is your account','แบบจำลองของคุณคาดว่าเป็นการโอนระหว่างบัญชีตนเอง')
+  else if(credit){
+   if(channel==='QRM')decision(0,'Merchant QR channel','รับเงินผ่านคิวอาร์ร้านค้า')
+   else if(['INT'].includes(channel)||NOT_CUSTOMER.test(text))decision(7,'Interest or salary, not a customer payment','ดอกเบี้ยหรือเงินเดือน ไม่ใช่เงินจากลูกค้า')
+   else if(channel==='LN'||LOAN_IN.test(text))decision(10,'Loan money in, not a sale','เงินกู้เข้า ไม่ใช่ยอดขาย')
+   else if(isCapital(r.cents,typical))decision(10,'Much larger than your usual money in (typical '+Math.round(typical).toLocaleString('en-US')+' THB). Counted as capital, not a sale.','ยอดเงินเข้าสูงกว่าปกติมาก ถือเป็นเงินทุน ไม่ใช่ยอดขาย')
+   else if(sure&&m.pred==='capital_in')decision(10,'Capital wording'+said,'แบบจำลองของคุณคาดว่าเป็นเงินทุน')
+   else if(sure&&m.pred==='other')decision(7,'Not a customer payment'+said,'แบบจำลองของคุณคาดว่าไม่ใช่เงินจากลูกค้า')
+   else decision(1,'Money in is counted as a sale'+(m.coverage>=.5?said:''),'เงินเข้านับเป็นยอดขาย')
+  }else{
+   if([3,4,5].includes(r.initial))decision(r.initial+1,'Expense wording','รายจ่ายตามคำอธิบาย')
+   else if(/HOUSEHOLD|SCHOOL|ค่าใช้จ่ายส่วนตัว/.test(text))decision(5,'Household spending','ค่าใช้จ่ายส่วนตัว')
+   else if(/LOAN PAYMENT|INSTALLMENT|ชำระหนี้|ผ่อน|บัตรเครดิต|CREDIT CARD/.test(text))decision(6,'Loan or card payment','ชำระหนี้')
+   else if(sure&&m.pred==='other')decision(7,'Bill, fee or cash withdrawal'+said,'ค่าบริการ ค่าธรรมเนียม หรือถอนเงินสด')
+   else decision(4,'Money out is counted as buying stock'+(m.coverage>=.5?said:''),'เงินออกนับเป็นการซื้อสินค้า')
+  }
  }
 }
 export function label(r){return r.override??r.suggested}

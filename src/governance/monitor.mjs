@@ -54,7 +54,7 @@ const decile=v=>'b'+Math.min(9,Math.floor(v*10))
 
 export {parseCSV}
 
-const ALIASES={sale:'sale',qr_sale:'sale',own_transfer:'own_transfer',own:'own_transfer',refund_reversal:'refund_reversal',refund:'refund_reversal',reversal:'refund_reversal',other:'other'}
+const ALIASES={capital_in:'capital_in',capital:'capital_in',stock_purchase:'stock_purchase',stock:'stock_purchase',sale:'sale',qr_sale:'sale',own_transfer:'own_transfer',own:'own_transfer',refund_reversal:'refund_reversal',refund:'refund_reversal',reversal:'refund_reversal',other:'other'}
 function profile(lines){
  const scored=lines.map(l=>{
   const m=predict(l.text,{cents:l.cents,time:l.time,senders:l.senders})

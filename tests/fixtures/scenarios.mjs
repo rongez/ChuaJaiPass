@@ -6,7 +6,7 @@ export function scenario(rows,i){
  if(texts[i])for(const r of rows)if(r.masked==='SUPPLIER STOCK'){
   r.masked=texts[i];r.sender='M02';r.account=i===2&&r.date.startsWith('2026-02')?'B':'A'
  }
- if(i===5)for(const r of rows)if(r.own)r.own=false
+ if(i===5)for(const r of rows)if(r.own){r.own=false;r.masked=r.cents<0?'TRANSFER OUT':'TRANSFER IN'}
  if(i===7)for(const r of rows)if(r.sender==='P01')r.cents=8800
  return rows
 }

@@ -1,15 +1,21 @@
 """ChuaJai Pass · Tum's own statement-line classifier.
 
-Four labels: sale, own_transfer, refund_reversal, other.
+Six labels: sale, capital_in, own_transfer, refund_reversal, stock_purchase, other.
+Tum's domain rule (2026-12-19): money in is a sale unless it is an unusually large or round credit, which is
+owner capital or a loan (capital_in); money out is buying stock for sale (stock_purchase) unless it is clearly
+something else (bills, cash withdrawal, fees, household -> other).
 
 Training data, kept apart in every report:
   synthetic  work/base.csv and work/stress.csv (ml/generate_synthetic.py, made-up vendors)
   seed       ml/own/seed_formats.csv (hand-written wording for PDF/bank formats, also made up)
+  public     work/public/netra_statements.csv (ml/public/fetch_netra.py; synthetic Thai statements, CC BY-SA 4.0,
+             no labels: weak labels from ml/own/weak_labels.py, so public scores measure agreement with those rules)
   real       real/work/labels/*.csv (your own labelled statement lines, git-ignored)
 
 Features are the same in Python and in the browser (src/domain/classifier.mjs):
   description words and 3-4 character pieces (TF-IDF, sublinear, L2),
-  plus direction, amount band, time-of-day band, sender repeat band, round-hundred flag.
+  plus direction, amount band, time-of-day band, sender repeat band, round-hundred and round-thousand flags,
+  and the credit's size relative to the statement's typical credit (median), so "unusually large" is learnable.
 Amounts and times are bands, so an unusual amount cannot push a prediction to 1.000.
 
 Usage: .venv/bin/python ml/own/train.py [--real-test-from YYYY-MM] [--note "text"]
@@ -18,6 +24,8 @@ Writes ml/own/models/chuajai-vNNN.json (+ .report.json, .parity.json). Promote w
 import argparse, csv, glob, hashlib, json, math, os, re, sys, datetime as dt
 from collections import Counter
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from weak_labels import weak_label
 from scipy import sparse
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_fscore_support, f1_score, confusion_matrix
@@ -25,13 +33,15 @@ from sklearn.metrics import precision_recall_fscore_support, f1_score, confusion
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OWN = os.path.join(ROOT, 'ml', 'own')
 MODELS = os.path.join(OWN, 'models')
-CLASSES = ['sale', 'own_transfer', 'refund_reversal', 'other']
-FORMAT = 'chuajai-own-1'
+CLASSES = ['sale', 'capital_in', 'own_transfer', 'refund_reversal', 'stock_purchase', 'other']
+FORMAT = 'chuajai-own-2'
 ALIASES = {
     'sale': 'sale', 'qr sale': 'sale', 'confirmed sale': 'sale', 'likely sale': 'sale', 's': 'sale',
     'own': 'own_transfer', 'own_transfer': 'own_transfer', 'own transfer': 'own_transfer', 'o': 'own_transfer',
     'refund': 'refund_reversal', 'refund_reversal': 'refund_reversal', 'reversal': 'refund_reversal', 'r': 'refund_reversal',
-    'other': 'other', 'business cost': 'other', 'personal': 'other', 'debt payment': 'other', 'x': 'other',
+    'capital_in': 'capital_in', 'capital in': 'capital_in', 'capital': 'capital_in', 'owner capital': 'capital_in', 'loan proceeds': 'capital_in', 'c': 'capital_in',
+    'stock_purchase': 'stock_purchase', 'stock purchase': 'stock_purchase', 'stock': 'stock_purchase', 'business cost': 'stock_purchase', 'purchase': 'stock_purchase', 'b': 'stock_purchase',
+    'other': 'other', 'personal': 'other', 'debt payment': 'other', 'x': 'other',
 }
 
 # ---------- features (mirror in src/domain/classifier.mjs: keep both in step) ----------
@@ -57,11 +67,14 @@ def band(v, edges, names):
         if v < e: return n
     return names[-1]
 
-def context_tokens(cents, time, senders):
+def context_tokens(cents, time, senders, typical=0):
     baht = abs(cents) / 100
     out = ['dir:' + ('CR' if cents > 0 else 'DR'),
            'amt:' + band(baht, [50, 100, 200, 500, 1000, 2000, 5000, 10000], ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8']),
-           'round:' + ('y' if cents != 0 and abs(cents) % 10000 == 0 else 'n')]
+           'round:' + ('y' if cents != 0 and abs(cents) % 10000 == 0 else 'n'),
+           'k:' + ('y' if cents != 0 and abs(cents) % 100000 == 0 else 'n'),
+           # credit size against the statement's median credit (typical, baht). Debits and unknown: none.
+           'rel:' + (band(baht / typical, [2, 5, 10], ['x1', 'x2', 'x5', 'x10']) if cents > 0 and typical > 0 else 'none')]
     if time:
         h = int(time[:2])
         out.append('hr:' + band(h, [5, 11, 14, 18], ['night', 'morning', 'midday', 'afternoon', 'evening']))
@@ -78,26 +91,27 @@ class Featurizer:
         self.words = {k: i for i, k in enumerate(vocab)}
         n = len(texts)
         self.idf = [math.log((1 + n) / (1 + df[k])) + 1 for k in vocab]
-        ctx = sorted({'dir:CR', 'dir:DR', 'round:y', 'round:n', 'hr:none', 'rep:none'} |
+        ctx = sorted({'dir:CR', 'dir:DR', 'round:y', 'round:n', 'k:y', 'k:n', 'hr:none', 'rep:none'} |
+                     {'rel:' + x for x in ['none', 'x1', 'x2', 'x5', 'x10']} |
                      {'amt:a%d' % i for i in range(9)} | {'hr:' + x for x in ['night', 'morning', 'midday', 'afternoon', 'evening']} |
                      {'rep:r%d' % i for i in range(1, 5)})
         self.context = {k: i for i, k in enumerate(ctx)}
         return self
 
-    def row(self, text, cents, time, senders):
+    def row(self, text, cents, time, senders, typical=0):
         tf = Counter(j for j in (self.words.get(t) for t in text_tokens(text)) if j is not None)
         vals = {j: (1 + math.log(c)) * self.idf[j] for j, c in tf.items()}
         norm = math.sqrt(sum(v * v for v in vals.values())) or 1.0
         cols = list(vals); data = [v / norm for v in vals.values()]
         off = len(self.idf)
-        for t in context_tokens(cents, time, senders):
+        for t in context_tokens(cents, time, senders, typical):
             if t in self.context: cols.append(off + self.context[t]); data.append(1.0)
         return cols, data
 
     def matrix(self, rows):
         indptr, idx, dat = [0], [], []
         for r in rows:
-            c, d = self.row(r['text'], r['cents'], r['time'], r['senders'])
+            c, d = self.row(r['text'], r['cents'], r['time'], r['senders'], r.get('typical', 0))
             idx += c; dat += d; indptr.append(len(idx))
         return sparse.csr_matrix((dat, idx, indptr), shape=(len(rows), len(self.idf) + len(self.context)))
 
@@ -123,7 +137,62 @@ def load_synthetic(path, tag, rng):
         time = ts.strftime('%H:%M') if rng.random() > 0.4 else ''
         if rng.random() < 0.4: senders = 0
         rows.append(dict(source='synthetic', set=tag, vendor=r['vendor_id'], month=ts.strftime('%Y-%m'), text=text,
-                         cents=cents, time=time, senders=senders, label=r['label']))
+                         cents=cents, time=time, senders=senders, label=relabel(r), channel=r['channel']))
+    rows += capital_rows(rows, tag, rng)
+    return with_typical(rows, lambda r: r['vendor'])
+
+STOCK_DR = re.compile(r'MAKRO|SUPPLIER|VENDOR SUPPLY|STOCK')
+def relabel(r):
+    """The generator's 'other' mixes several things; split it with Tum's rule (truth is known by construction)."""
+    if r['label'] != 'other': return r['label']
+    if r['direction'] == 'CR' and r['channel'] in ('LN', 'TRF'): return 'capital_in'  # loan, family/investor transfer 1,000-20,000
+    if r['direction'] == 'DR' and STOCK_DR.search(r['description']): return 'stock_purchase'
+    return 'other'  # friend repayments that look like sales, interest, ATM, utility bills
+
+CAPITAL_TEXT = ['CASH DEPOSIT', 'CDM DEPOSIT', 'DEPOSIT', 'TRANSFER FROM', 'TRF FR', 'ฝากเงินสด', 'ฝากเงินสดผ่านเครื่อง', 'โอนเงินเข้า', 'รับโอนเงิน', 'OWNER CAPITAL']
+OWN_TEXT = ['SELF TRANSFER', 'TRANSFER FROM OWN ACCOUNT', 'TRANSFER TO OWN ACCOUNT', 'OWN ACCOUNT TRF', 'TRF OWN ACC', 'SAVINGS TO CURRENT',
+            'โอนเงินระหว่างบัญชี', 'โอนเงินเข้าบัญชีตนเอง', 'โอนไปบัญชีตนเอง', 'โอนเอง']
+def capital_rows(rows, tag, rng):
+    """Owner capital / family money injections (round, large) and a few large customer bulk orders as hard negatives."""
+    out, vendors = [], sorted({r['vendor'] for r in rows})
+    for v in vendors:
+        months = sorted({r['month'] for r in rows if r['vendor'] == v})
+        for m in months:
+            if rng.random() < 0.5:
+                out.append(dict(source='synthetic', set=tag, vendor=v, month=m, text=str(rng.choice(CAPITAL_TEXT)),
+                                cents=int(rng.choice([10, 15, 20, 30, 50, 80, 100])) * 100000, time='' if rng.random() < 0.5 else '%02d:%02d' % (rng.integers(8, 20), rng.integers(0, 60)),
+                                senders=0, label='capital_in', channel='TRF'))
+            if rng.random() < 0.4:  # moving money between the seller's own accounts: any size, either direction
+                amt = int(rng.choice([int(rng.integers(20, 900)), int(rng.integers(1, 30)) * 1000]))
+                out.append(dict(source='synthetic', set=tag, vendor=v, month=m, text=str(rng.choice(OWN_TEXT)),
+                                cents=amt * 100 * (1 if rng.random() < 0.5 else -1), time='%02d:%02d' % (rng.integers(7, 22), rng.integers(0, 60)),
+                                senders=0, label='own_transfer', channel='TRF'))
+            if rng.random() < 0.3:
+                out.append(dict(source='synthetic', set=tag, vendor=v, month=m, text='K SHOP QR PAYMENT REF',
+                                cents=int(rng.integers(1500, 6000)) * 100 + int(rng.integers(1, 99)), time='%02d:%02d' % (rng.integers(6, 12), rng.integers(0, 60)),
+                                senders=0, label='sale', channel='QRM'))
+    return out
+
+def with_typical(rows, group):
+    """Median credit (baht) of each statement group, the reference for 'unusually large'."""
+    credits = {}
+    for r in rows:
+        if r['cents'] > 0: credits.setdefault(group(r), []).append(r['cents'] / 100)
+    med = {k: float(np.median(v)) for k, v in credits.items()}
+    for r in rows: r['typical'] = med.get(group(r), 0.0)
+    return rows
+
+def load_public(path):
+    """Synthetic Thai statements from the public Netra dataset, weak-labelled with Tum's rule."""
+    if not os.path.exists(path): return []
+    rows = []
+    with open(path, newline='', encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            text = re.sub(r'\s(จาก|ไป|FROM|TO)\s.*$', ' ', r['description']).strip() or r['description']  # drop counterparty names
+            rows.append(dict(source='public', set=r['split'], vendor=r['statement_id'], month=r['date'][:7], text=text,
+                             cents=round(float(r['amount']) * 100), time=(r['time'] or '')[:5], senders=0, label=None))
+    rows = with_typical(rows, lambda r: r['vendor'])
+    for r in rows: r['label'] = weak_label(r['text'], r['cents'], r['typical'])
     return rows
 
 def load_seed(path):
@@ -132,7 +201,7 @@ def load_seed(path):
         for r in csv.DictReader(f):
             rows.append(dict(source='seed', set='seed', vendor='seed', month='', text=r['description'],
                              cents=round(float(r['amount']) * 100), time=r['time'][:5], senders=int(r['sender_count'] or 0),
-                             label=r['label']))
+                             label=r['label'], typical=float(r.get('typical') or 0)))
     return rows
 
 def load_real(pattern):
@@ -159,7 +228,7 @@ def load_real(pattern):
         k = (r['date'], r['time'], r['cents'], r['text'])
         if k in seen: continue
         seen.add(k); unique.append(r)
-    return unique, files, problems
+    return with_typical(unique, lambda r: r['set']), files, problems
 
 # ---------- model, rules baseline and metrics ----------
 def fit(rows, weights, C):
@@ -174,11 +243,8 @@ def proba(fz, clf, rows):
     return P[:, order]
 
 def rules(r):
-    t = normalize(r['text'])
-    if re.search(r'REFUND|REVERS|RETURN|คืนเงิน', t): return 'refund_reversal'
-    if re.search(r'\bSELF\b|\bOWN\b|โอนเอง|ตนเอง', t): return 'own_transfer'
-    if r['cents'] > 0 and re.search(r'\bQR\b|MERCHANT|K SHOP|MAE MANEE|THUNG NGERN', t): return 'sale'
-    return 'other'
+    """Baseline: Tum's rule alone (ml/own/weak_labels.py), no model."""
+    return weak_label(r['text'], r['cents'], r.get('typical', 0))
 
 def scores(rows, pred, P=None):
     y = [r['label'] for r in rows]
@@ -187,7 +253,7 @@ def scores(rows, pred, P=None):
     pred_value = sum(r['cents'] for s, r in zip(sale_pred, rows) if s)
     false_value = sum(r['cents'] for s, r, t in zip(sale_pred, rows, y) if s and t != 'sale')
     true_value = sum(r['cents'] for r, t in zip(rows, y) if t == 'sale' and r['cents'] > 0)
-    out = {'rows': len(rows), 'macro_f1': round(float(f1_score(y, pred, labels=CLASSES, average='macro', zero_division=0)), 4),
+    out = {'rows': len(rows), 'macro_f1': round(float(f1_score(y, pred, labels=sorted(set(y)), average='macro', zero_division=0)), 4),
            'accuracy': round(float(np.mean([a == b for a, b in zip(y, pred)])), 4),
            'per_class': {c: {'precision': round(float(pr[i]), 4), 'recall': round(float(rc[i]), 4), 'support': int(n[i])} for i, c in enumerate(CLASSES)},
            'false_sale_value_share': round(false_value / pred_value, 4) if pred_value else None,
@@ -220,6 +286,7 @@ def main():
     ap.add_argument('--real-test-from', help='YYYY-MM: real rows from this month on are held out for testing (default: last 25%% of real rows by date)')
     ap.add_argument('--real-weight', type=float, default=5.0)
     ap.add_argument('--seed-weight', type=float, default=3.0)
+    ap.add_argument('--public-weight', type=float, default=2.0)
     ap.add_argument('--C', type=float, default=2.0)
     ap.add_argument('--note', default='')
     a = ap.parse_args()
@@ -231,8 +298,11 @@ def main():
     real, real_files, problems = load_real(a.real)
     for p in problems: print('Skipped', p)
 
+    public = load_public(os.path.join(ROOT, 'work', 'public', 'netra_statements.csv'))
+    pub_train = [r for r in public if r['set'] == 'train']; pub_test = [r for r in public if r['set'] != 'train']
+
     def weights(rows):
-        return [a.real_weight if r['source'] == 'real' else a.seed_weight if r['source'] == 'seed' else 1.0 for r in rows]
+        return [a.real_weight if r['source'] == 'real' else a.seed_weight if r['source'] == 'seed' else a.public_weight if r['source'] == 'public' else 1.0 for r in rows]
     vnum = lambda r: int(r['vendor'][1:])
     report = {'format': FORMAT, 'note': 'Synthetic and seed results are not evidence of real-world accuracy. Only the real section speaks to real statements.'}
 
@@ -241,9 +311,19 @@ def main():
     for k, rows in S.items():
         tr = [r for r in rows if vnum(r) <= 27 and r['month'] <= '2026-09']
         te = [r for r in rows if vnum(r) >= 28 and r['month'] >= '2026-10']
-        fz, clf = fit(tr + seed, weights(tr + seed), a.C)
+        fz, clf = fit(tr + seed + pub_train, weights(tr + seed + pub_train), a.C)
         syn_eval[k] = {'train_rows': len(tr), **evaluate(fz, clf, te)}
     report['synthetic_holdout'] = syn_eval
+
+    # 1b) Public check: the dataset's own validation statements, never trained on here. Labels are Tum's rule,
+    # so this is agreement with the rule (the rules baseline scores 1.0 by construction), not real accuracy.
+    if pub_test:
+        syn_tr = [r for k in S for r in S[k] if vnum(r) <= 27]
+        fz, clf = fit(syn_tr + seed + pub_train, weights(syn_tr + seed + pub_train), a.C)
+        report['public_holdout'] = {'source': 'botnick/Netra-Thai-Accounting-Synth (CC BY-SA 4.0), validation statements',
+                                    'labels': 'weak: Tum rule', 'train_rows': len(pub_train), **evaluate(fz, clf, pub_test)}
+    else:
+        report['public_holdout'] = {'status': 'No public data. Run ml/public/fetch_netra.py.'}
 
     # 2) Real check: earlier months train, later months test. Never mixed with synthetic numbers.
     all_syn = S['base'] + S['stress']
@@ -257,8 +337,8 @@ def main():
         test = [r for r in real if cut and r['month'] >= cut]
         train = [r for r in real if not (cut and r['month'] >= cut)]
         if len(test) >= 20 and train:
-            fz0, clf0 = fit(all_syn + seed, weights(all_syn + seed), a.C)
-            fz1, clf1 = fit(all_syn + seed + train, weights(all_syn + seed + train), a.C)
+            fz0, clf0 = fit(all_syn + seed + public, weights(all_syn + seed + public), a.C)
+            fz1, clf1 = fit(all_syn + seed + public + train, weights(all_syn + seed + public + train), a.C)
             real_eval = {'test_from': cut, 'train_rows': len(train), 'test_rows': len(test),
                          'without_your_labels': evaluate(fz0, clf0, test)['model'],
                          'with_your_labels': evaluate(fz1, clf1, test)}
@@ -273,26 +353,28 @@ def main():
     report['real'] = real_eval or {'status': 'No labelled real rows yet. Put labelled CSV files in real/work/labels/.'}
 
     # 3) Final model: everything.
-    final = all_syn + seed + real
+    final = all_syn + seed + public + real
     fz, clf = fit(final, weights(final), a.C)
     os.makedirs(MODELS, exist_ok=True)
     existing = [int(m.group(1)) for f in os.listdir(MODELS) for m in [re.match(r'(?:chuajai|own)-v(\d+)\.json$', f)] if m]
     version = 'chuajai-v%03d' % (max(existing, default=0) + 1)
     order = [list(clf.classes_).index(c) for c in CLASSES]
-    counts = {s: dict(Counter(r['label'] for r in final if r['source'] == s)) for s in ['synthetic', 'seed', 'real']}
+    counts = {s: dict(Counter(r['label'] for r in final if r['source'] == s)) for s in ['synthetic', 'seed', 'public', 'real']}
     model = {'format': FORMAT, 'version': version, 'created': dt.datetime.now().isoformat(timespec='seconds'), 'note': a.note,
              'classes': CLASSES, 'words': fz.words, 'idf': [round(x, 6) for x in fz.idf], 'context': fz.context,
              'weights': [[round(float(w), 6) for w in clf.coef_[i]] for i in order],
              'bias': [round(float(clf.intercept_[i]), 6) for i in order],
              'training': {'rows': counts, 'real_files': [os.path.basename(p) for p in real_files],
-                          'data_hash': digest(list(synth.values()) + [os.path.join(OWN, 'seed_formats.csv')] + real_files),
-                          'real_weight': a.real_weight, 'seed_weight': a.seed_weight, 'C': a.C,
+                          'data_hash': digest(list(synth.values()) + [os.path.join(OWN, 'seed_formats.csv')] + real_files
+                                              + ([os.path.join(ROOT, 'work', 'public', 'netra_statements.csv')] if public else [])),
+                          'public': 'botnick/Netra-Thai-Accounting-Synth, CC BY-SA 4.0, weak labels' if public else None,
+                          'real_weight': a.real_weight, 'seed_weight': a.seed_weight, 'public_weight': a.public_weight, 'C': a.C,
                           'sklearn': __import__('sklearn').__version__}}
     # Parity cases let the browser check it computes the same probabilities as sklearn.
-    probe = seed + S['stress'][:120] + real[:40]
+    probe = seed + S['stress'][:120] + [r for r in all_syn if r['label'] == 'capital_in'][:20] + public[:60] + real[:40]
     P = proba(fz, clf, probe)
     rounded_model = json.loads(json.dumps(model))
-    parity = [dict(text=r['text'], cents=r['cents'], time=r['time'], senders=r['senders'], p=predict_saved(rounded_model, r)[1]) for r in probe]
+    parity = [dict(text=r['text'], cents=r['cents'], time=r['time'], senders=r['senders'], typical=r.get('typical', 0), p=predict_saved(rounded_model, r)[1]) for r in probe]
     sk_gap = max(abs(a_ - b_) for row, p in zip(parity, P) for a_, b_ in zip(row['p'], p))
     model['training']['rounding_gap_vs_sklearn'] = round(float(sk_gap), 6)
     report['version'] = version
@@ -311,7 +393,7 @@ def predict_saved(m, r):
     norm = math.sqrt(sum(v * v for v in vals.values())) or 1.0
     x = {j: v / norm for j, v in vals.items()}
     off = len(m['idf'])
-    for t in context_tokens(r['cents'], r['time'], r['senders']):
+    for t in context_tokens(r['cents'], r['time'], r['senders'], r.get('typical', 0)):
         if t in m['context']: x[off + m['context'][t]] = 1.0
     z = [b + sum(w[j] * v for j, v in x.items()) for w, b in zip(m['weights'], m['bias'])]
     mx = max(z); e = [math.exp(v - mx) for v in z]; s = sum(e)
@@ -327,6 +409,10 @@ def print_report(rep):
     print('\nSYNTHETIC (made-up vendors; unseen vendors V28-V39, Oct-Nov) — not real-world evidence')
     for k, v in rep['synthetic_holdout'].items():
         line(k + ' · your model', v['model']); line(k + ' · keyword rules', v['rules'])
+    pub = rep.get('public_holdout', {})
+    print('\nPUBLIC (synthetic Thai statements, Netra dataset; labels = your rule, so this is agreement with the rule)')
+    if 'status' in pub: print('  ' + pub['status'])
+    else: line('your model', pub['model'])
     print('\nREAL (your labelled statement lines)')
     r = rep['real']
     if 'status' in r: print('  ' + r['status']); return

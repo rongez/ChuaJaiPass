@@ -1,56 +1,85 @@
-description,amount,time,sender_count,label,note
-QR SALE,85,,,sale,generic PDF wording
-QR SALE,1200,,,sale,generic PDF wording monthly total style
-QR MARKET,60,,,sale,generic PDF wording
-QR MARKET,14000,,,sale,generic PDF monthly total style
-PROMPTPAY MERCHANT,120,,,sale,merchant PromptPay
-MERCHANT QR PAYMENT,45,,,sale,merchant QR
-SHOP QR,90,,,sale,merchant QR
-QR PROMPTPAY IN,75,08:12:00,1,sale,Krungsri export masked text
-QR PROMPTPAY IN,140,10:40:00,1,sale,Krungsri export masked text
-QR PROMPTPAY IN,320,,,sale,Krungsri export masked text
-รับเงิน QR,80,,,sale,Thai wording
-รับเงินผ่าน QR,150,,,sale,Thai wording
-รับเงิน PROMPTPAY ร้านค้า,60,,,sale,Thai wording
-SELF TRANSFER,5000,,,own_transfer,generic PDF wording
-SELF TRANSFER,-5000,,,own_transfer,generic PDF wording
-OWN ACCOUNT TRANSFER,2000,,,own_transfer,generic wording
-TRANSFER TO OWN,-1500,,,own_transfer,generic wording
-TRF FR OWN,1500,,,own_transfer,generic wording
-TRANSFER OWN ACCOUNT,-3000,,,own_transfer,generic wording
-โอนเอง,1000,,,own_transfer,Thai wording
-โอนเงินระหว่างบัญชีตนเอง,-2500,,,own_transfer,Thai wording
-QR REFUND,-450,,,refund_reversal,generic PDF wording
-QR REFUND,-120,,,refund_reversal,generic PDF wording
-REFUND,-80,,,refund_reversal,generic wording
-REVERSAL,300,,,refund_reversal,failed transfer returned
-PAYMENT REVERSAL,150,,,refund_reversal,failed payment returned
-คืนเงิน,-200,,,refund_reversal,Thai wording
-คืนเงินลูกค้า,-90,,,refund_reversal,Thai wording
-SUPPLIER STOCK,-9200,,,other,supplier payment
-STALL RENT,-2800,,,other,rent
-HOUSEHOLD,-4700,,,other,household spending
-LOAN PAYMENT,-1300,,,other,debt payment
-LOAN PAYMENT,-900,,,other,debt payment
-STOCK PURCHASE,-3500,,,other,supplier payment
-PACKAGING,-600,,,other,supplier payment
-SCHOOL FEES,-4000,,,other,household spending
-FAMILY,3000,,,other,family money in
-FAMILY,-2000,,,other,family money out
-BANK INTEREST,12,,,other,interest
-INTEREST,8,,,other,interest
-CASH DEPOSIT,5000,,,other,cash deposit is not a QR sale
-ATM,-2000,,,other,withdrawal
-ATM FEE,-20,,,other,fee
-FEE,-15,,,other,fee
-TRANSFER IN,5000,20:30:00,1,other,Krungsri transfer from a person without sales evidence
-TRANSFER IN,1000,,,other,Krungsri transfer from a person without sales evidence
-TRANSFER OUT,-3000,,,other,Krungsri transfer out
-BILL PAYMENT OUT,-1200,,,other,Krungsri bill payment
-QR PROMPTPAY OUT,-250,,,other,Krungsri QR payment made by the account holder
-UNKNOWN IN,500,,,other,unreadable line
-UNKNOWN OUT,-500,,,other,unreadable line
-Masked entry,800,,,other,description fully masked
-ค่าใช้จ่ายส่วนตัว,-1500,,,other,Thai wording personal
-ชำระหนี้,-1000,,,other,Thai wording debt
-ซื้อสินค้า,-2500,,,other,Thai wording supplier
+description,amount,time,sender_count,label,typical,note
+QR SALE,85,,,sale,,generic PDF wording
+QR SALE,1200,,,sale,,generic PDF wording monthly total style
+QR MARKET,60,,,sale,,generic PDF wording
+QR MARKET,14000,,,sale,,generic PDF monthly total style
+PROMPTPAY MERCHANT,120,,,sale,,merchant PromptPay
+MERCHANT QR PAYMENT,45,,,sale,,merchant QR
+SHOP QR,90,,,sale,,merchant QR
+QR PROMPTPAY IN,75,08:12:00,1,sale,,Krungsri export masked text
+QR PROMPTPAY IN,140,10:40:00,1,sale,,Krungsri export masked text
+QR PROMPTPAY IN,320,,,sale,,Krungsri export masked text
+รับเงิน QR,80,,,sale,,Thai wording
+รับเงินผ่าน QR,150,,,sale,,Thai wording
+รับเงิน PROMPTPAY ร้านค้า,60,,,sale,,Thai wording
+SELF TRANSFER,5000,,,own_transfer,,generic PDF wording
+SELF TRANSFER,-5000,,,own_transfer,,generic PDF wording
+OWN ACCOUNT TRANSFER,2000,,,own_transfer,,generic wording
+TRANSFER TO OWN,-1500,,,own_transfer,,generic wording
+TRF FR OWN,1500,,,own_transfer,,generic wording
+TRANSFER OWN ACCOUNT,-3000,,,own_transfer,,generic wording
+โอนเอง,1000,,,own_transfer,,Thai wording
+โอนเงินระหว่างบัญชีตนเอง,-2500,,,own_transfer,,Thai wording
+QR REFUND,-450,,,refund_reversal,,generic PDF wording
+QR REFUND,-120,,,refund_reversal,,generic PDF wording
+REFUND,-80,,,refund_reversal,,generic wording
+REVERSAL,300,,,refund_reversal,,failed transfer returned
+PAYMENT REVERSAL,150,,,refund_reversal,,failed payment returned
+คืนเงิน,-200,,,refund_reversal,,Thai wording
+คืนเงินลูกค้า,-90,,,refund_reversal,,Thai wording
+SUPPLIER STOCK,-9200,,,stock_purchase,,supplier payment · Tum rule 2026-12-19
+STALL RENT,-2800,,,other,,rent
+HOUSEHOLD,-4700,,,other,,household spending
+LOAN PAYMENT,-1300,,,other,,debt payment
+LOAN PAYMENT,-900,,,other,,debt payment
+STOCK PURCHASE,-3500,,,stock_purchase,,supplier payment · Tum rule 2026-12-19
+PACKAGING,-600,,,stock_purchase,,supplier payment · Tum rule 2026-12-19
+SCHOOL FEES,-4000,,,other,,household spending
+FAMILY,3000,,,capital_in,,"family money in is capital, not a sale"
+FAMILY,-2000,,,other,,family money out
+BANK INTEREST,12,,,other,,interest
+INTEREST,8,,,other,,interest
+ATM,-2000,,,other,,withdrawal
+ATM FEE,-20,,,other,,fee
+FEE,-15,,,other,,fee
+TRANSFER IN,5000,20:30:00,1,sale,,Krungsri transfer from a person without sales evidence · Tum rule 2026-12-19
+TRANSFER IN,1000,,,sale,,Krungsri transfer from a person without sales evidence · Tum rule 2026-12-19
+TRANSFER OUT,-3000,,,stock_purchase,,Krungsri transfer out · Tum rule 2026-12-19
+BILL PAYMENT OUT,-1200,,,other,,Krungsri bill payment
+QR PROMPTPAY OUT,-250,,,stock_purchase,,Krungsri QR payment made by the account holder · Tum rule 2026-12-19
+UNKNOWN IN,500,,,sale,,unreadable line · Tum rule 2026-12-19
+UNKNOWN OUT,-500,,,other,,unreadable line
+Masked entry,800,,,sale,,description fully masked · Tum rule 2026-12-19
+ค่าใช้จ่ายส่วนตัว,-1500,,,other,,Thai wording personal
+ชำระหนี้,-1000,,,other,,Thai wording debt
+ซื้อสินค้า,-2500,,,stock_purchase,,Thai wording supplier · Tum rule 2026-12-19
+SELF TRANSFER,120,,,own_transfer,,small self transfer (v001 called it a sale)
+SELF TRANSFER,-120,,,own_transfer,,
+SELF TRANSFER,300,,,own_transfer,,
+SELF TRANSFER,50,,,own_transfer,,
+TRANSFER FROM OWN ACCOUNT,200,,,own_transfer,,
+TRANSFER FROM OWN ACCOUNT,4000,,,own_transfer,,
+โอนเงินระหว่างบัญชี,150,,,own_transfer,,Thai wording
+โอนเงินระหว่างบัญชีตนเอง,90,,,own_transfer,,Thai wording
+CASH DEPOSIT,20000,,,capital_in,300,large round credit vs typical 300
+CASH DEPOSIT,1500,,,sale,300,cash takings deposited
+TRANSFER IN,20000,,,capital_in,250,"Tum example: 20,000 in is capital"
+TRANSFER IN,50000,,,capital_in,400,
+OWNER CAPITAL,30000,,,capital_in,,
+LOAN DISBURSEMENT,10000,,,capital_in,,
+เงินกู้,30000,,,capital_in,,Thai wording loan in
+ฝากเงินสด,20000,,,capital_in,400,"Thai cash deposit, large"
+ฝากเงินสด,800,,,sale,400,"Thai cash deposit, typical"
+รับโอนเงิน,15000,,,capital_in,300,"Thai transfer in, large"
+รับโอนเงิน,350,,,sale,300,"Thai transfer in, typical"
+รับโอนพร้อมเพย์,120,,,sale,200,Thai PromptPay in
+โอนเงินเข้า,40000,,,capital_in,500,
+ชำระค่าสินค้า,-3200,,,stock_purchase,,Thai goods payment
+โอนเงินออก,-2500,,,stock_purchase,,Thai transfer out to supplier
+จ่ายด้วยบัตรเดบิต,-900,,,stock_purchase,,debit card purchase
+PAYMENT MAKRO,-4100,,,stock_purchase,,wholesale
+ถอนเงินสด ATM,-2000,,,other,,cash withdrawal
+ชำระบิล,-800,,,other,,utility bill
+ค่าธรรมเนียม,-20,,,other,,fee
+ดอกเบี้ยเงินฝาก,15,,,other,,interest
+รับเงินเดือน,15000,,,other,,salary is not a sale

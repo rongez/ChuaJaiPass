@@ -12,8 +12,10 @@ describe('classifier features',()=>{
   assert(t.includes('w:QR'));assert(t.includes('c: QR'))
  })
  it('bands amount, time and sender repeats',()=>{
-  assert.deepEqual(context({cents:-12000,time:'07:30',senders:3}),['dir:DR','amt:a2','round:n','hr:morning','rep:r2'])
-  assert.equal(context({cents:10000,time:'',senders:0})[3],'hr:none')
+  assert.deepEqual(context({cents:-12000,time:'07:30',senders:3}),['dir:DR','amt:a2','round:n','k:n','rel:none','hr:morning','rep:r2'])
+  assert.equal(context({cents:10000,time:'',senders:0})[5],'hr:none')
+  // credit of 20,000 when the statement's typical credit is 500 → round thousand, more than 10x typical
+  assert.deepEqual(context({cents:2000000,time:'',senders:0,typical:500}).slice(3,5),['k:y','rel:x10'])
  })
  it('returns a probability vector that sums to 1',()=>{
   const p=predict('QR SALE',{cents:12000,time:'',senders:0})
@@ -36,6 +38,18 @@ describe('labelling rules',()=>{
  it('a manual override wins',()=>{
   const r=[row({channel:'QRM'})];classify(r);r[0].override=7;assert.equal(labels[label(r[0])],'Other')
  })
+})
+
+// Tum's rule: money in is a sale and money out is buying stock, unless the line is unusual.
+describe('default rule: in = sale, out = stock, large round credit = capital',()=>{
+ const day=(i,o)=>({date:'2026-01-'+String(i%28+1).padStart(2,'0'),time:'',masked:'TRANSFER IN',channel:'UNKNOWN',...o})
+ const statement=extra=>{const rows=[...Array(20)].map((_,i)=>day(i,{cents:(400+i*20)*100})),r=day(25,extra);rows.push(r);classify(rows);return labels[label(r)]}
+ it('an ordinary credit counts as a sale',()=>assert.match(statement({cents:55000}),/sale/))
+ it('a round 20,000 credit on a ~600 baht statement is capital in',()=>assert.equal(statement({cents:2000000}),'Capital in'))
+ it('an ordinary debit counts as buying stock',()=>assert.equal(statement({cents:-80000,masked:'TRANSFER OUT'}),'Business cost'))
+ it('an ATM withdrawal is not stock',()=>assert.notEqual(statement({cents:-200000,masked:'ATM WITHDRAWAL'}),'Business cost'))
+ it('a small self transfer is an own transfer, not a sale',()=>assert.equal(statement({cents:12000,masked:'SELF TRANSFER'}),'Own transfer'))
+ it('a loan disbursement is capital in, not a sale',()=>assert.equal(statement({cents:3000000,masked:'LOAN DISBURSEMENT',channel:'LN'}),'Capital in'))
 })
 
 describe('evidence and checklist',()=>{

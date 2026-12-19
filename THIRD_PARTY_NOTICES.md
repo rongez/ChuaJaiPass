@@ -40,3 +40,17 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Netra Thai Accounting Synth (training data)
+
+Source: https://huggingface.co/datasets/botnick/Netra-Thai-Accounting-Synth (fetched 2026-12-19, config `photos_all_types`, rows with `doc_type` = `bank_statement`, text fields only).
+Licence: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/.
+
+Used in ChuaJai Pass:
+
+- `ml/public/fetch_netra.py` downloads the statement lines into `work/public/netra_statements.csv`. That file is git-ignored and is not redistributed with this repository.
+- Every name, account and amount in the dataset is synthetic. Counterparty names after จาก/ไป/FROM/TO are removed before training.
+- Labels were not in the dataset. ChuaJai adds them with its own rule (`ml/own/weak_labels.py`). Changes made: description trimmed, labels added.
+- `ml/own/models/chuajai-v002.json` and the generated `ml/model.mjs` were trained partly on this data.
+
+Share-alike note: whether trained model weights are "adapted material" under CC BY-SA 4.0 is not settled. To be safe, treat `chuajai-v002` (and later versions trained with the public file present) as licensed under CC BY-SA 4.0 with attribution to the dataset above if you share them outside the team. To train a model with no share-alike data, delete or move `work/public/netra_statements.csv` and retrain; `train.py` then skips the public source. The application code is not affected.
