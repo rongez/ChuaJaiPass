@@ -113,11 +113,18 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
 drop.ondragleave=()=>drop.classList.remove('over')
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add([...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name)))}
 $('consent').onchange=listFiles
-$('analyse').onclick=()=>{
+function showResults(){
  rows.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))
  classify(rows)
  $('welcome').hidden=true;$('results').hidden=false;$('restart').hidden=false
  render();window.scrollTo({top:0})
+}
+$('analyse').onclick=showResults
+// For tests and other front ends (for example a LINE LIFF page) that already hold contract rows.
+export function load(contractRows,{skippedLines=0,language}={}){
+ rows=[...contractRows];skipped=skippedLines
+ if(language)lang=language==='th'?'th':'en'
+ localize();showResults()
 }
 $('addMore').onclick=()=>{$('results').hidden=true;$('welcome').hidden=false;window.scrollTo({top:0})}
 $('verified').onchange=render
