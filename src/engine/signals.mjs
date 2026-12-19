@@ -86,8 +86,23 @@ export function aggregate(signals,weights=SIGNAL_WEIGHTS){
  const w=Object.fromEntries(used.map(s=>[s.module,round((weights[s.module]??0)/total)]))
  const risk=used.reduce((a,s)=>a+(weights[s.module]??0)*s.risk,0)/total
  const band=riskBand(risk)
- return {available:true,risk:round(risk),band:band.band,bandLabel:band.label,
+ return {available:true,risk:round(risk),band:band.band,bandLabel:band.label,contributions:contributions(used,weights,total),
   // 0..100, higher is stronger evidence. Not a credit score and not a probability.
   score:Math.round(100*(1-risk)),weights:w,signals,
   flags:[...new Set(signals.flatMap(s=>s.flags))],missing:signals.filter(s=>!s.available).map(s=>s.module),status:SCORE_STATUS}
+}
+
+// How much each module adds to the composite risk, as points of risk and as a share of it, largest first.
+// Adapted from explain_signal_contributions() in 04_decision_engine/explainability.py of
+// AI-Credit-Intelligence-System (MIT). See THIRD_PARTY_NOTICES.md.
+export const MODULE_NAMES=Object.freeze({
+ retention:{en:'Money kept from sales',th:'เงินที่เหลือจากยอดขาย'},
+ stability:{en:'Steadiness of monthly sales',th:'ความสม่ำเสมอของยอดขายรายเดือน'},
+ evidence:{en:'Quality of the statement evidence',th:'คุณภาพของหลักฐานรายการเดินบัญชี'},
+ affordability:{en:'Requested payment against kept cash',th:'ค่างวดที่ขอเทียบกับเงินคงเหลือ'}
+})
+export function contributions(used,weights=SIGNAL_WEIGHTS,total=used.reduce((a,s)=>a+(weights[s.module]??0),0)){
+ const parts=used.map(s=>({module:s.module,weight:round((weights[s.module]??0)/total),risk:s.risk,points:((weights[s.module]??0)/total)*s.risk}))
+ const sum=parts.reduce((a,p)=>a+p.points,0)
+ return parts.map(p=>({...p,points:round(p.points),share:sum>0?round(p.points/sum):0})).sort((a,b)=>b.points-a.points)
 }

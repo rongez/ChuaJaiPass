@@ -6,11 +6,12 @@ export const SHARED=Object.freeze([
  'src/domain/classifier.mjs','src/domain/evidence.mjs',
  'src/config/policy.mjs','src/engine/index.mjs','src/engine/signals.mjs','src/engine/decision.mjs','src/engine/reasons.mjs',
  'src/governance/audit.mjs',
+ 'src/ingest/index.mjs','src/ingest/contract.mjs','src/ingest/csv.mjs','src/ingest/adapters/pdf.mjs','src/ingest/adapters/csv.mjs','src/ingest/adapters/yourdata.mjs',
  'ml/model.mjs',
  'lab/pdf.mjs','lab/analysis.mjs','lab/model.mjs','lab/weights.mjs','lab/vendor/pdf.min.mjs','lab/vendor/pdf.worker.min.mjs'
 ])
 export const DEMO_ONLY=Object.freeze([
- 'v4/benchmark.json','v4/scenarios.mjs','pass/demo.mjs','pass/value.mjs','ml/base.json','ml/stress.json',
- 'lab/index.html','lab/ui.mjs','lab/lab.css','lab/market.pdf','lab/protected.pdf',
- 'index.html','style.css','app.mjs','core.mjs','parser.mjs','kb.mjs','sample.csv'
+ 'v4/benchmark.json','pass/value.mjs','src/domain/economics.mjs','ml/base.json','ml/stress.json',
+ 'lab/index.html','lab/ui.mjs','lab/lab.css',
+ 'index.html','style.css','app.mjs','core.mjs','parser.mjs','kb.mjs'
 ])

@@ -1,18 +1,18 @@
-import {initialize,update,inspect,sample} from '../v4/client.mjs'
+import {initialize,update,inspect} from '../v4/client.mjs'
 import {localize} from '../v4/lang.mjs'
 import {classify,label,labels,modelInfo} from '../src/domain/classifier.mjs'
 import {evidence,handoff,trainingCSV} from '../src/domain/evidence.mjs'
-import {assess,explain} from '../src/engine/index.mjs'
+import {assess,explain,MODULE_NAMES} from '../src/engine/index.mjs'
 import {decisionRecord} from '../src/governance/audit.mjs'
 import {readPDF} from '../lab/pdf.mjs'
+import {ingest} from '../src/ingest/index.mjs'
 const isDemo=document.documentElement.dataset.mode==='Demo'
 const simulator=isDemo?await import('./value.mjs'):null
-const fixtures=isDemo?await import('./demo.mjs'):null
 const $=id=>document.getElementById(id)
 const cash=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'THB',currencyDisplay:'narrowSymbol'})
 const pct=n=>(100*n).toFixed(2)+'%'
 const personal=new Set(),senders=new Map(),files=new Set()
-let rows=[],skipped=0,page=0,synthetic=false,bankFiles=0
+let rows=[],skipped=0,page=0,bankFiles=0
 const switcher=$('switchMode')
 if(switcher)switcher.onclick=e=>{
  if((rows.length||$('file').files.length||$('password').value)&&!confirm('Switch modes and clear this review? Unsaved corrections will be lost.'))e.preventDefault()
@@ -33,18 +33,16 @@ window.addEventListener('beforeprint',()=>{
 window.addEventListener('afterprint',()=>$('appendix').replaceChildren())
 $('consent').checked=false
 function controls(){
- if(isDemo)$('demo').disabled=!$('consent').checked||!!rows.length
  $('add').disabled=!$('consent').checked
  $('process').disabled=!$('consent').checked||!rows.length
 }
 $('consent').onchange=controls
-if(isDemo)$('demo').onclick=()=>{synthetic=true;rows=sample(fixtures.demo());personal.add('P01');start()}
 $('process').onclick=start
 $('upload').onsubmit=async e=>{
  e.preventDefault()
  const file=$('file').files[0],password=$('password').value,account=$('account').value
  $('password').value=''
- for(const id of ['demo','consent','add','process'])if($(id))$(id).disabled=true
+ for(const id of ['consent','add','process'])if($(id))$(id).disabled=true
  $('error').textContent=''
  try{
   if(file.size>8388608)throw Error('PDF exceeds 8 MiB.')
@@ -52,20 +50,9 @@ $('upload').onsubmit=async e=>{
   if(files.has(hash))throw Error('This PDF has already been added.')
   $('files').textContent='Reading PDF…'
   const parsed=await readPDF(file,password)
-  if(rows.length+parsed.rows.length>5000)throw Error('Combined review exceeds 5,000 rows.')
-  const key=r=>[r.account,r.date,r.time,r.cents,r.masked].join('|')
-  const prior=new Set(rows.map(key))
-  for(const r of parsed.rows){
-   r.account=account
-   if(prior.has(key(r)))r.duplicate=true
-   if(r.senderRef){
-    if(!senders.has(r.senderRef))senders.set(r.senderRef,'P'+String(senders.size+1).padStart(2,'0'))
-    r.sender=senders.get(r.senderRef)
-    delete r.senderRef
-   }
-   if(!r.bank)r.channel=r.initial===0?'QR':r.initial===2?'REV':'UNKNOWN'
-  }
-  files.add(hash);rows.push(...parsed.rows);skipped+=parsed.skipped||0
+  // Every source goes through the same contract (src/ingest); rows that fail it count as unmatched lines.
+  const {rows:accepted,rejected}=ingest('pdf',parsed.rows,{account,existing:rows,senders})
+  files.add(hash);rows.push(...accepted);skipped+=(parsed.skipped||0)+rejected.length
   if(parsed.bank)bankFiles++
   $('files').textContent=files.size+' PDFs · '+rows.length+' entries · '+bankFiles+' Krungsri files reconciled. Add another file or start review.'
   $('file').value=''
@@ -98,16 +85,20 @@ function engineView(s){
  const list=document.createElement('ul')
  for(const r of explain(out.reasons,lang)){const li=document.createElement('li');li.textContent=r.code+' · '+r.text;list.append(li)}
  for(const w of out.whatWouldChange){const li=document.createElement('li');li.textContent=w;list.append(li)}
+ const drivers=document.createElement('p')
+ if(out.decision!=='NOT_READY'&&out.contributions.length){
+  drivers.textContent=(lang==='th'?'สิ่งที่มีผลต่อคะแนน · ':'What lowered the score · ')+out.contributions.map(c=>MODULE_NAMES[c.module][lang]+' '+Math.round(100*c.share)+'%').join(' · ')
+ }
  const note=document.createElement('p')
  note.className='hint'
  note.textContent='Unvalidated baseline built from statement evidence. It is not a probability of default and not a lending decision. Engine '+out.engine+'.'
  const id=document.createElement('p')
  id.className='hint'
  id.textContent='Record ID · calculating…'
- box.append(head,list,note,id)
+ box.append(head,list,drivers,note,id)
  $('handoff').append(box)
  const ticket=++recordTicket
- decisionRecord(rows,s,handoff(s,skipped,verified),{skipped,verified,source:synthetic?'synthetic':'upload',outcome:out})
+ decisionRecord(rows,s,handoff(s,skipped,verified),{skipped,verified,source:'upload',outcome:out})
   .then(r=>{if(ticket===recordTicket)id.textContent='Record ID · '+r.id+' · model '+r.model})
   .catch(()=>{id.textContent='Record ID · unavailable in this browser'})
 }
@@ -115,7 +106,7 @@ function render(){
  const s=evidence(rows,skipped)
  const accounts=new Set(rows.map(r=>r.account)).size
  const metric=(name,v)=>'<div>'+name+'<strong>'+v+'</strong></div>'
- $('evidence').innerHTML='<small>'+(synthetic?'SYNTHETIC STALL':'LOCAL PDF')+'　 /　 '+accounts+' ACCOUNTS　 /　 '+rows.length+' ENTRIES</small><div class="grid">'+metric('Confirmed sales',cash(s.confirmed))+metric('Likely sales',cash(s.likely))+metric('Indicative grade',s.grade)+'</div>'
+ $('evidence').innerHTML='<small>LOCAL PDF　 /　 '+accounts+' ACCOUNTS　 /　 '+rows.length+' ENTRIES</small><div class="grid">'+metric('Confirmed sales',cash(s.confirmed))+metric('Likely sales',cash(s.likely))+metric('Indicative grade',s.grade)+'</div>'
  const review=handoff(s,skipped,$('verified').checked)
  const range=s.months.length?s.months[0].key+' – '+s.months.at(-1).key:'No included months'
  const gradeReason=s.grade==='A'?'At least 40% kept with three months of history.':s.grade==='B'?'You kept at least 25% and less than 40% of sales.':s.grade==='C'?'You kept at least 10% and less than 25% of sales.':s.grade==='D'?'You kept less than 10% of sales.':'Your grade will appear when the required evidence is available.'
@@ -133,12 +124,12 @@ function render(){
  }
  $('months').innerHTML=s.months.map(m=>'<div class="card"><h3>'+m.key+'</h3>'+Object.entries({confirmed:'Confirmed',likely:'Likely',sales:'Total sales',out:'Paid out',cost:'Business costs',refund:'Refunds',personal:'Personal',debt:'Debt payments',surplus:'Operating surplus',kept:'Money kept'}).map(([k,title])=>'<div class="line">'+title+'<b>'+cash(m[k])+'</b></div>').join('')+'</div>').join('')
  $('grade').textContent=cash(s.sales)+' sales − '+cash(s.out)+' paid out = '+cash(s.kept)+' kept · '+(s.ratio==null?'No verified sales':pct(s.ratio))+' · Grade '+s.grade+'. '+(s.pending||skipped?'Provisional totals. Uncertain credits excluded. All unresolved debits reduce kept cash.':(isDemo?'Confirm coverage before using the scenario caps.':'Check the source before printing the evidence pack.'))
- $('quality').textContent=s.pending+' need review · '+skipped+' unmatched numeric lines · '+rows.filter(r=>r.override!=null).length+' corrections · '+bankFiles+' bank files reconciled. '+(synthetic?'P01 is a fictional personal sender.':'Sender references may be masked or shared. Check identity before excluding a group. Missing sender or time blocks automatic likely sales.')
+ $('quality').textContent=s.pending+' need review · '+skipped+' unmatched numeric lines · '+rows.filter(r=>r.override!=null).length+' corrections · '+bankFiles+' bank files reconciled. '+'Sender references may be masked or shared. Check identity before excluding a group. Missing sender or time blocks automatic likely sales.'
  $('personal').textContent='Personal sender exclusions · '+([...personal].join(', ')||'None')
  $('verified').disabled=!!(skipped||s.pending||!s.sales)
  simulator?.compare(s,$('verified').checked&&!$('verified').disabled)
  const trace=[
-  ['Intake',synthetic?'Two synthetic accounts':files.size+' local files · '+skipped+' unmatched lines'],
+  ['Intake',files.size+' local files · '+skipped+' unmatched lines'],
   ['Identity',personal.size+' personal sender aliases · '+rows.filter(r=>r.mirror).length+' mirrored entries'],
   ['Sales',cash(s.confirmed)+' confirmed · '+cash(s.likely)+' likely'],
   ['Expenses',cash(s.months.reduce((sum,m)=>sum+m.cost,0))+' identified business costs'],

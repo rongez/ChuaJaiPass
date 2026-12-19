@@ -4,11 +4,8 @@
 <main><small>FRESH MARKET　 /　 LENDER WORKSPACE</small>
 <h1>Vendor cash flow</h1><p>Review trading activity and compare repayment scenarios. The lender makes the decision.</p>
 <section id="entry">
-<div class="hero"><small>01　 /　 STATEMENT INTAKE</small><h2>Three months at a market stall</h2>24 fictional transactions · January–March 2026
-<div class="actions"><button id="demo" disabled>Use sample PDF →</button><a href="/lab/protected.pdf" download>Download locked PDF</a></div>
-Sample password　<code>market123</code>　 ·　 <a href="/lab/market.pdf" download>Plain PDF</a></div>
 <h2>Review a local statement</h2>
-<p>Use synthetic data for this demo. Files and passwords stay in this tab. Reset clears the session. Only preset guide IDs go to the local server. No bank connection or credit decision.</p>
+<p>Files and passwords stay in this tab. Reset clears the session. Only preset guide IDs go to the local server. No bank connection or credit decision.</p>
 <label><input type="checkbox" id="consent"> I consent to local analysis.</label>
 <form id="upload"><input required id="file" aria-label="Statement PDF" type="file" accept=".pdf"><input id="password" type="password" autocomplete="off" placeholder="PDF password if needed" aria-label="PDF password"><button class="primary" disabled id="run">Analyze PDF</button></form>
 <details><summary>Supported statement format</summary>Text PDF, 8 MiB, 100 pages. Krungsri English savings statements with separate withdrawal, deposit, balance and final totals support up to 5,000 rows. Generic format supports 1,500 rows. Each line needs YYYY-MM-DD or DD/MM/YYYY, a description and one amount with two decimals. Debits must use a minus sign. No balance column, scans or separate debit/credit columns. Check extracted values manually.</details>

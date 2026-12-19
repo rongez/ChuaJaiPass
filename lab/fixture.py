@@ -2,8 +2,10 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.pdfencrypt import StandardEncryption
 from reportlab.lib.colors import HexColor
 import pypdfium2 as pdf
+from pathlib import Path
+OUT=Path(__file__).resolve().parent.parent/'tests'/'fixtures'  # test fixtures only; the app ships no sample files
 for locked in (False,True):
- name='protected.pdf' if locked else 'market.pdf'
+ name=str(OUT/('protected.pdf' if locked else 'market.pdf'))
  c=Canvas(name,pagesize=(595,842),encrypt=StandardEncryption('market123',strength=128) if locked else None)
  c.setFillColor(HexColor('#103d35'));c.rect(0,719,595,123,fill=1,stroke=0)
  c.setFillColorRGB(1,1,1);c.setFont('Helvetica-Bold',22);c.drawString(44,786,'Market stall   /   Account activity')

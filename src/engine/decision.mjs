@@ -33,7 +33,7 @@ export function makeDecision(composite,gates,{now=()=>new Date().toISOString()}=
  const codes=gateCodes(gates)
  const aff=composite.signals?.find(s=>s.module==='affordability')
  const base={engine:ENGINE_VERSION,scoreStatus:SCORE_STATUS,score:composite.score,risk:composite.risk,band:composite.band,
-  weights:composite.weights,missing:composite.missing||[],timestamp:now()}
+  weights:composite.weights,missing:composite.missing||[],contributions:composite.contributions||[],timestamp:now()}
  const done=(decision,extra={})=>{
   const reasons=[...new Set(codes)]
   return {...base,decision,display:DISPLAY[decision],reasons,explained:explain(reasons),blocking:reasons.filter(c=>REASONS[c]?.blocks),

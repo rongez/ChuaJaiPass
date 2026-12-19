@@ -16,6 +16,7 @@ import {readFileSync,readdirSync,existsSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import model from '../../ml/model.mjs'
 import {predict,context} from '../domain/classifier.mjs'
+import {parseCSV} from '../ingest/csv.mjs'
 
 // Same PSI bands as the source: below 0.10 stable, 0.10-0.25 monitor, 0.25 and above act.
 export const THRESHOLDS={
@@ -51,22 +52,7 @@ export function psi(expected,actual){
 const count=xs=>xs.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{})
 const decile=v=>'b'+Math.min(9,Math.floor(v*10))
 
-// Minimal CSV reader for the app's own exports (quoted fields allowed).
-export function parseCSV(text){
- const rows=[];let row=[],cell='',q=false
- text=text.replace(/^\uFEFF/,'')
- for(let i=0;i<text.length;i++){
-  const c=text[i]
-  if(q){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
-  else if(c==='"')q=true
-  else if(c===','){row.push(cell);cell=''}
-  else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}
-  else cell+=c
- }
- if(cell||row.length){row.push(cell);rows.push(row)}
- const head=rows.shift()||[]
- return rows.filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(head.map((h,i)=>[h.trim(),r[i]??''])))
-}
+export {parseCSV}
 
 const ALIASES={sale:'sale',qr_sale:'sale',own_transfer:'own_transfer',own:'own_transfer',refund_reversal:'refund_reversal',refund:'refund_reversal',reversal:'refund_reversal',other:'other'}
 function profile(lines){

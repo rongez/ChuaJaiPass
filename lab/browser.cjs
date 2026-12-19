@@ -11,14 +11,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   await page.goto('http://127.0.0.1:4173/lab/index.html')
   await page.check('#consent')
   if(width===375){
-   await page.setInputFiles('#file','protected.pdf')
+   await page.setInputFiles('#file','../tests/fixtures/protected.pdf')
    await page.fill('#password','wrong')
    await page.click('#run')
    await page.waitForFunction(()=>document.querySelector('#error').textContent.includes('incorrect'))
    await page.fill('#password','market123')
    await page.click('#run')
   }else{
-   await page.setInputFiles('#file','market.pdf')
+   await page.setInputFiles('#file','../tests/fixtures/market.pdf')
    await page.click('#run')
   }
   await page.waitForFunction(()=>!document.querySelector('#report').hidden||document.querySelector('#error').textContent.length>20)

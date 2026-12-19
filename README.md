@@ -2,7 +2,7 @@
 
 ## For developers
 
-Layout, decision order and layer rules: [docs/architecture.md](docs/architecture.md). How to test and where code goes: [CONTRIBUTING.md](CONTRIBUTING.md). Model cards: [classifier](docs/model-cards/classifier.md), [evidence engine](docs/model-cards/decision-engine.md). Run `npm test` and `npm run start:both` with Node 24.
+Layout, decision order and layer rules: [docs/architecture.md](docs/architecture.md). How to test and where code goes: [CONTRIBUTING.md](CONTRIBUTING.md). Model cards: [classifier](docs/model-cards/classifier.md), [evidence engine](docs/model-cards/decision-engine.md). Run `npm test` and `npm run start:both` with Node 24. The app ships no sample data; fictional test data is in `tests/fixtures/`.
 
 ## Proposal workflow and business value
 

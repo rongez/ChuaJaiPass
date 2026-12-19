@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  await page.click('#reset');await page.check('#agree')
  const requests=[]
  page.on('request',r=>requests.push(r.url()))
- await page.setInputFiles('#file','sample.csv')
+ await page.setInputFiles('#file','tests/fixtures/sample.csv')
  await page.click('article button')
  assert.match(await page.innerText('#answer'),/Counted/)
  assert.deepEqual(requests,[])

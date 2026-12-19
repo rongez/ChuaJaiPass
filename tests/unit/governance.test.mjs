@@ -1,6 +1,6 @@
 // Tests for the ideas taken from open-source credit projects (see THIRD_PARTY_NOTICES.md).
 import assert from 'node:assert/strict'
-import {demo} from '../../pass/demo.mjs'
+import {demo} from '../fixtures/statement.mjs'
 import {classify} from '../../src/domain/classifier.mjs'
 import {evidence,handoff} from '../../src/domain/evidence.mjs'
 import {reasonCodes,decisionRecord,verifyRecord,explain,REASONS} from '../../src/governance/audit.mjs'

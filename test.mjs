@@ -4,7 +4,7 @@ import {parse} from './parser.mjs'
 import {monthly,score,labels,classify,baseline} from './core.mjs'
 import {explain} from './src/server/provider.mjs'
 import {topic,kb} from './kb.mjs'
-const rows=parse(readFileSync('sample.csv','utf8'))
+const rows=parse(readFileSync(new URL('./tests/fixtures/sample.csv',import.meta.url),'utf8'))
 assert.deepEqual(monthly(rows).map(([,m])=>m.sales),[241000,315000,378000])
 rows[0].label=3
 assert.equal(monthly(rows)[2][1].sales,253000)

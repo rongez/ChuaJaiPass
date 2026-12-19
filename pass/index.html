@@ -5,31 +5,21 @@
 <div id="intro"><small>MY INCOME PASS</small>
 <!--production--><h1>Show what your stall earns</h1><p>Add your bank statements, check which payments came from customers, then save a summary to take to a lender.</p><ol class="steps"><li>Add statements</li><li>Check payments</li><li>Save your pass</li></ol><!--end--><!--demo--><h1>One vendor, three lenders</h1>
 <p>Verify market income once. See how each lender’s workflow changes the value of the same technology.</p><!--end--></div>
-<details id="profiles" class="vbox"><summary>Business profiles</summary>
-<label>Active business<select id="profile"></select></label>
-<div class="grid">
-<label>Business name<input id="bizName" maxlength="48"></label><label>Industry<select id="industry"><option>market</option><option>cafe</option><option>restaurant</option><option>jewelry</option><option>personal</option><option>unknown</option></select></label>
-<label>Branches<input type="number" id="branches" min="1" max="100"></label>
-<label>Products and services<input id="products"></label><label>Trading hours<input id="hours"></label>
-<label>Account aliases<input id="accounts"></label><label>Supplier / staff aliases<input id="relationships"></label><label>Payment channels<input id="channels"></label><label>Typical payment sizes<input id="typical"></label><label>Recurring expenses<input id="recurring"></label></div>
-<p>Use aliases only. Profile notes stay in this tab. Only the industry and a selected relationship can inform a local expert check.</p>
-<button id="saveProfile">Update profile</button> <button id="create">Create separate profile</button><p id="profileStatus"></p></details>
 <details id="memory" class="vbox"><summary>Verified memory & privacy</summary>
 <p>By default, corrections last for this session. To keep verified examples in this browser, unlock a private workspace. Use an alias and a unique password of at least 10 characters. There is no password recovery.</p>
 <div id="vaultFields"><div class="tools"><input id="workspaceId" placeholder="Workspace alias" autocomplete="off"><input id="secret" placeholder="Workspace password" type="password" autocomplete="off"><button id="openVault">Unlock / create</button><button id="lock">Lock & clear session examples</button></div>
 <button id="export">Export de-identified examples</button> <button id="revoke">Revoke and erase workspace</button></div>
 <p id="vaultStatus"></p><div id="history"></div></details>
 <section id="start">
-<!--demo--><div class="hero"><small>SYNTHETIC CASE　 /　 01</small><h2>Choose a vendor scenario</h2><p><select id="case" aria-label="Scenario"></select>　 January–March 2026 · Fictional accounts</p><button id="demo" disabled>Open vendor case →</button></div><!--end-->
-<h3>Your statements stay on this device</h3><p><!--demo-->Use fictional data.<!--end--> Files and passwords stay in this tab. Start over to clear them. General help uses preset topics. Optional expert checks use limited signals on this device. Nothing is sent to a lender.</p>
+<h3>Your statements stay on this device</h3><p>Files and passwords stay in this tab. Start over to clear them. General help uses preset topics. Optional expert checks use limited signals on this device. Nothing is sent to a lender.</p>
 <label><input id="consent" type="checkbox" disabled> I agree to have my statements analyzed on this device.</label>
 <details {{open}}><summary>Add a bank statement</summary><p>Add one PDF at a time. Use the same account letter for each month. Include at least three consecutive months for the lender summary.</p>
 <form id="upload"><label>Statement PDF<input id="file" type="file" required accept=".pdf" aria-label="PDF"></label><label>Password, if required<input id="password" type="password" autocomplete="off" placeholder="Optional PDF password" aria-label="PDF password"></label><label>Account<select id="account" aria-label="Account"><option>A</option><option>B</option><option>C</option><option>D</option></select></label><button id="add" disabled>Add PDF</button></form><p class="hint">Krungsri English savings or signed-amount text PDFs. Up to 100 pages and 8 MiB per file, 5,000 entries total. Scanned pages are unsupported.</p>
-<p id="files" role="status"></p><button id="process" disabled>Review my payments →</button> <!--demo--><a href="/lab/protected.pdf" download>Locked example</a> · market123<!--end--></details>
+<p id="files" role="status"></p><button id="process" disabled>Review my payments →</button></details>
 <p role="alert" id="error"></p></section>
 <div id="report" hidden>
 <!--demo--><details class="vbox" id="menu"><summary>V4 · Expert workspace</summary><nav>
-<a href="#evidence">Overview</a><a href="#quality">Statement processing</a><a href="#review">Transaction intelligence</a><a href="#profiles">Business profiles</a><a href="#pipeline">Agent orchestration</a><a href="#pipeline">SKILL manager</a><a href="#catalog">Knowledge base</a><a href="#memory">Verified memory</a><a href="#benchmark">Model evaluation</a><a href="#trends">Cash flow</a><a href="#handoff">Income Pass</a><a href="#lenders">Lender configuration</a><a href="#value">Business value</a><a href="#providerStatus">AI provider settings</a><a href="#trace">Privacy & audit</a></nav></details><!--end-->
+<a href="#evidence">Overview</a><a href="#quality">Statement processing</a><a href="#review">Transaction intelligence</a><a href="#pipeline">Agent orchestration</a><a href="#pipeline">SKILL manager</a><a href="#catalog">Knowledge base</a><a href="#memory">Verified memory</a><a href="#benchmark">Model evaluation</a><a href="#trends">Cash flow</a><a href="#handoff">Income Pass</a><a href="#lenders">Lender configuration</a><a href="#value">Business value</a><a href="#providerStatus">AI provider settings</a><a href="#trace">Privacy & audit</a></nav></details><!--end-->
 <nav class="tabs"><a href="#evidence">01 My income</a><a href="#review">02 Payments</a><!--demo--><a href="#value">03 Lender value</a><!--end--><a href="#audit">{{step}} Help</a><button id="print">Save / print PDF</button></nav>
 <div id="printbrand" class="printMode"><img src="/pass/logo.svg" alt=""> ChuaJai Pass · Income summary</div>
 <div class="hero" id="evidence"></div>
@@ -38,7 +28,7 @@
 <p id="grade"></p><details><summary>Grade formula and limits</summary><p>Money kept = confirmed and likely sales less all paid amounts except own transfers and excluded duplicates. Divide total kept by sales. A requires at least 40% and three consecutive observed months. B starts at 25%, C at 10%, D is below 10%. Missing history at 40% or above holds the grade. Review flags block grading. Partial months may distort results.</p><p>Operating surplus subtracts identified costs and refund debits only. Cash and unrecorded expenses are unknown. This descriptive grade does not predict default or determine an offer.</p></details></section>
 <section id="trends"><small>CASH FLOW</small><h2>Sales and outgoing payments</h2>
 <select id="period" aria-label="Period"><option value="month">Monthly</option><option value="week">Weekly</option><option value="day">Daily</option></select>
-<p id="allocation"></p><p id="flags"></p><div id="series"></div></section>
+<p id="flags"></p><div id="series"></div></section>
 <section id="review"><small>02　 /　 PAYMENT REVIEW</small><h2>Check your payments</h2>
 <p id="quality"></p><p>Check receipts before counting a QR transfer as a sale. You can change any label. Confidence is the model’s original estimate, before corrections.</p>
 <div class="tools"><select id="filter" aria-label="Show entries"><option value="all">All entries</option><option value="pending">Needs review</option><option value="pp">PromptPay</option><option value="edited">Corrected</option></select><label><input id="thai" type="checkbox"> Thai reasons</label><button id="previous">←</button><span id="page"></span><button id="next">→</button></div>
@@ -50,9 +40,9 @@
 <p id="prior"></p>
 <label><input id="localConsent" type="checkbox"> I allow this device to send local Ollama the payment direction, broad amount and time bands, frequency, industry, relationship, recognized topic tags, model label and matching prior category. No names, raw descriptions, exact amounts or files are sent.</label>
 <button id="askExpert" disabled>Ask local expert</button><div id="advice" role="status"></div>
-<h3>Verify your own classification</h3><div class="grid"><label>Category<select id="book"></select></label><label>Subcategory<select id="sub"></select></label><label>Active business share (%)<input type="number" min="1" max="100" id="split" value="100" required></label><label>Remaining share goes to<select id="second"></select></label></div>
+<h3>Verify your own classification</h3><div class="grid"><label>Category<select id="book"></select></label><label>Subcategory<select id="sub"></select></label></div>
 <label><input type="checkbox" id="receipt"> I have confirmed a customer receipt for this sale.</label>
-<label><input type="checkbox" id="confirmBook"> I verified this category and business allocation.</label>
+<label><input type="checkbox" id="confirmBook"> I verified this category.</label>
 <label><input type="checkbox" id="remember" disabled> Save this alias and correction in my encrypted workspace.</label>
 <button id="verifyBook">Apply verified label</button> <a href="#memory">Manage memory</a><p role="status" id="memoryStatus"></p></div>
 <label><input id="includeRows" type="checkbox"> Include all masked transactions when printing</label><br><label><input id="verified" type="checkbox"> I checked coverage, labels and missing obligations against the source.</label></section>

@@ -33,7 +33,7 @@ const demo='http://127.0.0.1:4173',production='http://127.0.0.1:4174'
   assert.equal(await p.locator('#value,#demo,#metrics').count(),0)
   assert(!await p.isChecked('#consent'))
   await p.check('#consent')
-  await p.setInputFiles('#file','lab/protected.pdf')
+  await p.setInputFiles('#file','tests/fixtures/protected.pdf')
   await p.fill('#password','market123');await p.click('#add')
   await p.waitForSelector('#files:text("24 entries")')
   await p.click('#process')

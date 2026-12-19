@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import {demo,economics} from '../../pass/demo.mjs'
+import {demo} from '../fixtures/statement.mjs'
+import {economics} from '../../src/domain/economics.mjs'
 import {readFileSync} from 'node:fs'
 import {classify,predict,modelInfo,label} from '../../src/domain/classifier.mjs'
 import {evidence,handoff} from '../../src/domain/evidence.mjs'

@@ -1,4 +1,3 @@
-export const profiles={KHIT:['Khit Bar & Restaurant','restaurant',1],KANOM:['KanomnomCha','cafe',2],DIAMOND:['Tum Diamond Shop','jewelry',1],FRESH_MARKET_VENDOR:['Fresh market stall','market',1],PERSONAL:['Personal','personal',1],UNKNOWN:['Unknown','unknown',1]}
 export const taxonomy={
  sales:[],business_cost:'ingredients beverages_alcohol packaging staff_salary staff_benefit rent utilities equipment repair_maintenance marketing_ads delivery_platform_fee bank_fee software_subscription transport_logistics cleaning_supplies other_cost'.split(' '),
  personal:'family_support household pets car_personal food_dining shopping health education travel entertainment other_personal'.split(' '),

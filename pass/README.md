@@ -1,5 +1,7 @@
 # ChuaJai Pass · proposal and Siebel demonstration
 
+> **2026-12-19:** the app no longer ships synthetic vendor cases, sample PDFs or business profiles. Both views start from an uploaded statement. Steps below that open the fictional vendor or the sample PDFs describe the earlier demo; the fictional data now lives in `tests/fixtures/` for tests only.
+
 Start with Node 24 from the Git root using `node server.mjs`. Open http://127.0.0.1:4173/ in Chrome. The fitted model is packaged locally. No Python or model server is needed for inference. Ollama with llama3.2:3b is the default guide provider. Set LLM_PROVIDER=off for fixed text, or explicitly select LLM_PROVIDER=openai and set OPENAI_API_KEY in the server environment. Never put keys into files. External mode has only been mock-tested.
 
 ## Application modes

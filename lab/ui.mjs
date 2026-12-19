@@ -7,18 +7,17 @@ let rows=[],skipped=0,summary,bank=false
 $('reset').onclick=()=>location.reload()
 $('print').onclick=()=>window.print()
 $('consent').checked=false
-$('consent').onchange=()=>{$('demo').disabled=$('run').disabled=!$('consent').checked}
-$('demo').onclick=()=>load(true)
-$('upload').onsubmit=e=>{e.preventDefault();load(false)}
-async function load(sample){
+$('consent').onchange=()=>{$('run').disabled=!$('consent').checked}
+$('upload').onsubmit=e=>{e.preventDefault();load()}
+async function load(){
  if(!$('consent').checked)return
- $('run').disabled=$('demo').disabled=$('consent').disabled=true
+ $('run').disabled=$('consent').disabled=true
  $('error').textContent='Reading locally…'
  const password=$('password').value
  $('password').value=''
  try{
-  const file=sample?await (await fetch('/lab/market.pdf')).blob():$('file').files[0]
-  const parsed=await readPDF(file,sample?'':password)
+  const file=$('file').files[0]
+  const parsed=await readPDF(file,password)
   bank=parsed.bank;rows=parsed.rows;skipped=parsed.skipped
   $('entry').hidden=true;$('report').hidden=false
   $('file').value=''
@@ -69,11 +68,11 @@ async function load(sample){
    $('confirmQR').onclick=()=>batch(false)
    $('undoQR').onclick=()=>batch(true)
   }
-  $('report').dataset.source=sample?'Synthetic PDF':'Uploaded PDF'
+  $('report').dataset.source='Uploaded PDF'
   render()
   $('guides').click()
  }catch(e){$('error').textContent=e.message}
- finally{$('run').disabled=$('demo').disabled=$('consent').disabled=false}
+ finally{$('run').disabled=$('consent').disabled=false}
 }
 function render(){
  summary=analyse(rows.filter(r=>r.label!==7))

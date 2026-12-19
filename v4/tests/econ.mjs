@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import {economics,demo} from '../../pass/demo.mjs'
+import {demo} from '../../tests/fixtures/statement.mjs'
+import {economics} from '../../src/domain/economics.mjs'
 import {classify} from '../../src/domain/classifier.mjs'
 import {evidence} from '../../src/domain/evidence.mjs'
-import {scenario} from '../scenarios.mjs'
+import {scenario} from '../../tests/fixtures/scenarios.mjs'
 import {behavior} from '../behavior.mjs'
 const profile={minutes:18,remaining:4,wage:240,approval:60,fee:80,volume:2400,setup:45000,funding:8,loss:2,principal:10000,interest:420,months:4}
 const result=economics(profile)

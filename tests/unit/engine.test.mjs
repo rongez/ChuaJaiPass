@@ -107,3 +107,13 @@ describe('assess',()=>{
   assert.equal(consecutiveMonths([{key:'2026-01'},{key:'2026-03'}]),1)
  })
 })
+
+describe('contributions',()=>{
+ it('splits the composite risk by module, largest first, summing to 1',async()=>{
+  const {contributions}=await import('../../src/engine/signals.mjs')
+  const c=aggregate([retentionSignal([month('2026-01',100,10),month('2026-02',100,10)]),stabilitySignal([month('2026-01',100,10),month('2026-02',100,10)]),evidenceSignal({total:10,review:1})])
+  assert.equal(c.contributions[0].module,'retention')
+  assert(Math.abs(c.contributions.reduce((a,x)=>a+x.share,0)-1)<1e-3)
+  assert.deepEqual(contributions([{module:'retention',risk:0}]).map(x=>x.share),[0])
+ })
+})
