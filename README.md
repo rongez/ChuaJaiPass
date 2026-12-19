@@ -4,15 +4,27 @@
 
 Layout, decision order and layer rules: [docs/architecture.md](docs/architecture.md). How to test and where code goes: [CONTRIBUTING.md](CONTRIBUTING.md). Model cards: [classifier](docs/model-cards/classifier.md), [evidence engine](docs/model-cards/decision-engine.md). Run `npm test` and `npm run start:both` with Node 24. The app ships no sample data; fictional test data is in `tests/fixtures/`.
 
+## Pages and API
+
+Start with `npm start` (Node 24), then open:
+
+- **Client page** http://127.0.0.1:4174/ for sellers: add PDF statements, see sales, money kept, the income score, an indicative loan amount, rate and repayment plans, and cash flow charts. Tap a category on any payment the model was unsure about and everything updates. Shows no model internals. English and Thai.
+- **Training workspace** http://127.0.0.1:4174/train (the former seller view and lender demo, merged; the old http://127.0.0.1:4173/ redirects here): line-by-line review, one-click labels saved on this Mac, "Train model now", and the lender value demo.
+- **API** http://127.0.0.1:4174/api/v1 for a bank app or LINE OA backend. Off until `CHUAJAI_API_KEYS` is set. See [docs/api.md](docs/api.md).
+
+`APP_MODE=production npm start` serves only the client page and the API (no training workspace, no label writing, no retraining).
+
+Loan estimates are indicative, from an unvalidated baseline: not a credit decision. Rules and Thai rate caps are in `src/config/policy.mjs` (LOAN) and [docs/model-cards/loan-offer.md](docs/model-cards/loan-offer.md).
+
 ## Proposal workflow and business value
 
-Open the [local lender demo](http://127.0.0.1:4173/) after starting the server. See the [walkthrough, model reproduction and limitations](pass/README.md) for the seven-stage workflow, fitted logistic regression, A–D grade and lender economics. The [PDF lab](http://127.0.0.1:4173/lab/index.html) retains the earlier illustrative index. The remaining notes cover the [original CSV demo](http://127.0.0.1:4173/index.html).
+The lender demo is part of the [training workspace](http://127.0.0.1:4174/train). See the [walkthrough, model reproduction and limitations](pass/README.md) for the seven-stage workflow, fitted logistic regression, A–D grade and lender economics. The [PDF lab](http://127.0.0.1:4174/lab/index.html) retains the earlier illustrative index. The remaining notes cover the [original CSV demo](http://127.0.0.1:4174/index.html).
 
 Private classroom prototype for reviewing a market stall's gross QR receipts. No LINE OA, OCR, bank, bureau, partner, loan workflow or public deployment.
 
 ## Run
 
-Use Node.js 24.12+ (tested on 24.22.3). From this repository run `node server.mjs` and open http://127.0.0.1:4173 on the same machine. No packages or API key required. Stop with Ctrl+C. Run `node test.mjs` to reproduce evaluation.txt. Optional end-to-end test with the server running and Chrome installed uses `npm install --no-save --package-lock=false playwright` then `node browser.cjs`.
+Use Node.js 24.12+ (tested on 24.22.3). From this repository run `node server.mjs` and open http://127.0.0.1:4174 on the same machine. No packages or API key required. Stop with Ctrl+C. Run `node test.mjs` to reproduce evaluation.txt. Optional end-to-end test with the server running and Chrome installed uses `npm install --no-save --package-lock=false playwright` then `node browser.cjs`.
 
 Consent, open the synthetic sample, inspect March, change entry 1 to Other and watch March drop from ฿3,780 to ฿2,530. Click Why? or ask “ทำไม” for the selected entry. Explore V1 and reset. For a second pass choose sample.csv locally. Do not use real records.
 

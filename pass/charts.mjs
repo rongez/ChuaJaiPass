@@ -2,6 +2,19 @@
 // Plain SVG built with DOM calls (no innerHTML). Colours are CSS variables in pass/style.css, one per group,
 // so a group keeps its colour in every chart.
 import {breakdown,weekly,byCategory} from '../src/domain/cashflow.mjs'
+import {thaiLabels} from '../src/domain/classifier.mjs'
+// Text in both languages. drawCashflow(target, rows, {lang:'th'}) switches.
+const TEXT={
+ en:{in:'Where money came from',out:'Where money went',inList:'Money in by category',outList:'Money out by category',weekly:'Weekly Buy vs Sell',
+  sell:'Sell (money in counted as sales)',buy:'Buy (money out for stock)',week:'Week starting (day/month) · THB',table:'Show as table',
+  weekCol:'Week starting',sellCol:'Sell',buyCol:'Buy',diffCol:'Sell − Buy',none:'No entries',weekOf:'Week of '},
+ th:{in:'เงินเข้ามาจากไหน',out:'เงินออกไปที่ไหน',inList:'เงินเข้าแยกตามหมวด',outList:'เงินออกแยกตามหมวด',weekly:'ซื้อ-ขาย รายสัปดาห์',
+  sell:'ขาย (เงินเข้าที่นับเป็นยอดขาย)',buy:'ซื้อ (เงินออกเพื่อซื้อสินค้า)',week:'สัปดาห์ที่เริ่ม (วัน/เดือน) · บาท',table:'ดูเป็นตาราง',
+  weekCol:'สัปดาห์ที่เริ่ม',sellCol:'ขาย',buyCol:'ซื้อ',diffCol:'ขาย − ซื้อ',none:'ไม่มีรายการ',weekOf:'สัปดาห์ '}
+}
+const GROUP_TH={sale:'ยอดขาย',capital:'เงินทุนและเงินกู้',salary:'เงินเดือน',income:'รายได้อื่น',own:'โอนระหว่างบัญชี',other:'อื่น ๆ',review:'รอตรวจสอบ',
+ stock:'ซื้อสินค้า',running:'ค่าใช้จ่ายร้าน',cash:'ถอนเงินสด',debt:'ชำระหนี้',personal:'ส่วนตัว'}
+let T=TEXT.en,lang='en'
 const NS='http://www.w3.org/2000/svg'
 const svg=(tag,attrs={},...kids)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);e.append(...kids);return e}
 const html=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs))k==='text'?e.textContent=v:e.setAttribute(k,v);e.append(...kids);return e}
@@ -10,6 +23,7 @@ const short=c=>{const b=c/100;return b>=1e6?(b/1e6).toFixed(1)+'M':b>=1e3?(b/1e3
 const pct=v=>(100*v).toFixed(v<.1?1:0)+'%'
 
 function donut(title,groups,total){
+ if(lang==='th')groups=groups.map(g=>({...g,name:GROUP_TH[g.key]||g.name}))
  const box=html('figure',{class:'chart donut'})
  const r=70,w=22,c=90,picture=svg('svg',{viewBox:'0 0 180 180',role:'img','aria-label':title+' '+baht(total)})
  let a=-Math.PI/2
@@ -27,7 +41,7 @@ function donut(title,groups,total){
  picture.append(svg('text',{x:c,y:c-4,'text-anchor':'middle',class:'big'},total?short(total):'0'),svg('text',{x:c,y:c+14,'text-anchor':'middle',class:'small'},'THB'))
  const legend=html('ul',{class:'legend'})
  for(const g of groups)legend.append(html('li',{},html('i',{class:'g-'+g.key}),html('span',{text:g.name}),html('b',{text:baht(g.cents)}),html('small',{text:pct(g.share)})))
- if(!groups.length)legend.append(html('li',{text:'No entries'}))
+ if(!groups.length)legend.append(html('li',{text:T.none}))
  box.append(html('figcaption',{text:title}),html('div',{class:'donutBody'},picture,legend))
  return box
 }
@@ -52,17 +66,17 @@ function bars(weeks){
  }
  weeks.forEach((w,i)=>{
   const x=left+i*step+(step-2*bw-2)/2,label=w.week.slice(8,10)+'/'+w.week.slice(5,7)
-  bar(x,w.sell,'g-sale','Week of '+w.week+' · Sell '+baht(w.sell))
-  bar(x+bw+2,w.buy,'g-stock','Week of '+w.week+' · Buy '+baht(w.buy))
+  bar(x,w.sell,'g-sale',T.weekOf+w.week+' · '+T.sellCol+' '+baht(w.sell))
+  bar(x+bw+2,w.buy,'g-stock',T.weekOf+w.week+' · '+T.buyCol+' '+baht(w.buy))
   if(i%every===0)picture.append(svg('text',{x:left+i*step+step/2,y:H-bottom+16,'text-anchor':'middle',class:'small'},label))
  })
- picture.append(svg('text',{x:left,y:H-4,class:'small'},'Week starting (day/month) · THB'))
+ picture.append(svg('text',{x:left,y:H-4,class:'small'},T.week))
  const legend=html('ul',{class:'legend inline'},
-  html('li',{},html('i',{class:'g-sale'}),html('span',{text:'Sell (money in counted as sales)'})),
-  html('li',{},html('i',{class:'g-stock'}),html('span',{text:'Buy (money out for stock)'})))
- const table=html('table',{},html('tr',{},html('th',{text:'Week starting'}),html('th',{text:'Sell'}),html('th',{text:'Buy'}),html('th',{text:'Sell − Buy'})))
+  html('li',{},html('i',{class:'g-sale'}),html('span',{text:T.sell})),
+  html('li',{},html('i',{class:'g-stock'}),html('span',{text:T.buy})))
+ const table=html('table',{},html('tr',{},html('th',{text:T.weekCol}),html('th',{text:T.sellCol}),html('th',{text:T.buyCol}),html('th',{text:T.diffCol})))
  for(const w of weeks)table.append(html('tr',{},html('td',{text:w.week}),html('td',{text:baht(w.sell)}),html('td',{text:baht(w.buy)}),html('td',{text:baht(w.sell-w.buy)})))
- box.append(html('figcaption',{text:'Weekly Buy vs Sell'}),legend,html('div',{class:'scroll'},picture),html('details',{},html('summary',{text:'Show as table'}),table))
+ box.append(html('figcaption',{text:T.weekly}),legend,html('div',{class:'scroll'},picture),html('details',{},html('summary',{text:'Show as table'}),table))
  return box
 }
 
@@ -75,18 +89,19 @@ function categoryList(title,items,cls){
   const fill=html('span',{class:'fill '+cls})
   fill.style.width=Math.max(1,100*x.cents/max).toFixed(1)+'%' // CSSOM, not a style attribute: the page's CSP blocks those
   const bar=html('span',{class:'meter'},fill)
-  list.append(html('li',{},html('span',{text:x.name}),bar,html('b',{text:baht(x.cents)}),html('small',{text:pct(x.share)})))
+  list.append(html('li',{},html('span',{text:lang==='th'?thaiLabels[x.id]:x.name}),bar,html('b',{text:baht(x.cents)}),html('small',{text:pct(x.share)})))
  }
- if(!items.length)list.append(html('li',{text:'No entries'}))
+ if(!items.length)list.append(html('li',{text:T.none}))
  box.append(html('figcaption',{text:title}),list)
  return box
 }
 
 // Draws the cash flow charts into `target`.
-export function drawCashflow(target,rows){
+export function drawCashflow(target,rows,options={}){
+ lang=options.lang==='th'?'th':'en';T=TEXT[lang]
  const b=breakdown(rows),c=byCategory(rows)
  target.replaceChildren(
-  html('div',{class:'donuts'},donut('Where money came from',b.in,b.totalIn),donut('Where money went',b.out,b.totalOut)),
-  html('div',{class:'donuts'},categoryList('Money in by category',c.in,'g-sale'),categoryList('Money out by category',c.out,'g-stock')),
+  html('div',{class:'donuts'},donut(T.in,b.in,b.totalIn),donut(T.out,b.out,b.totalOut)),
+  html('div',{class:'donuts'},categoryList(T.inList,c.in,'g-sale'),categoryList(T.outList,c.out,'g-stock')),
   bars(weekly(rows)))
 }

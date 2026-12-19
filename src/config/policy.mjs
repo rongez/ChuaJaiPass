@@ -81,3 +81,46 @@ export const DECISIONS=Object.freeze({
 // A credit is capital (owner money, family money, loan), not a sale, when it is at least minBaht and
 // at least `rel` times the statement's median credit, or a round thousand at least `relRound` times it.
 export const CAPITAL_RULE=Object.freeze({minBaht:10000,rel:5,relRound:3})
+
+// Indicative loan offer (src/engine/loan.mjs). Tum, 2026-12-19: show the seller an amount, a rate and repayment
+// options with a recommendation. INDICATIVE ESTIMATE from the unvalidated baseline above, NOT a credit decision:
+// only a lender decides. Rates are effective (reducing-balance) yearly rates, as in the proposal economics.
+// Legal ceilings, checked 2026-12-19 (verify against the latest BOT notification before any real use):
+//  - BOT personal loan under supervision: total charges ≤ 25% a year, effective rate (FPG notification 2563/184,
+//    https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2563/EngPDF/25630184.pdf). BOT's 2027 plan proposes
+//    cutting this to 20% (https://www.nationthailand.com/business/banking-finance/40074086): set legalCapApr to 0.20 if issued.
+//  - BOT nano finance: ≤ 33% a year and ≤ ฿100,000 per borrower
+//    (https://www.bangkokpost.com/business/general/2713091/ministry-sees-key-role-for-smaller-lenders).
+// ChuaJai never prices above the lower personal-loan cap, even though nano finance allows 33%.
+export const LOAN=Object.freeze({
+ legalCapApr:0.25,            // never exceed (personal loan under supervision)
+ nanoCapApr:0.33,             // nano finance ceiling, shown for reference only
+ maxAmountBaht:100000,        // nano finance limit per borrower
+ minAmountBaht:3000,          // below this, no offer
+ roundToBaht:1000,
+ // Rate by evidence band (1 strongest … 5 weakest). Band 5 gets no offer.
+ aprByBand:{1:0.16,2:0.19,3:0.22,4:0.25},
+ // Amount: the installment may use at most this share of a typical month's money kept (the income pass guideline)…
+ paymentShareOfKept:0.50,
+ // …and at most this share of a typical month's sales, so a seller with thin margins keeps cash for stock.
+ paymentShareOfSales:0.20,
+ // …and the loan is at most this many months of sales.
+ maxMonthsOfSales:1.5,
+ // Fewer than GATES.minConsecutiveMonths of history: amount is scaled down.
+ shortHistoryFactor:0.5,
+ // The term used to size the amount, in months.
+ sizingTermMonths:6,
+ // Repayment options offered for that amount. Fresh-market sellers earn daily, so daily and weekly plans are included.
+ options:[
+  {id:'daily-120',frequency:'daily',periods:120,perYear:365},
+  {id:'weekly-26',frequency:'weekly',periods:26,perYear:52},
+  {id:'weekly-52',frequency:'weekly',periods:52,perYear:52},
+  {id:'monthly-6',frequency:'monthly',periods:6,perYear:12},
+  {id:'monthly-12',frequency:'monthly',periods:12,perYear:12}
+ ],
+ // Recommendation: a plan whose installment stays under this share of money kept in a weak period (25th percentile)…
+ comfortShare:0.50,
+ // …choosing daily only when the seller sells on at least this many days a week and weekly sales are steady (CV below).
+ dailyMinSaleDays:6,
+ dailyMaxWeeklyCv:0.35
+})

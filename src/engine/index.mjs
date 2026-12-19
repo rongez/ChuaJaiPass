@@ -20,3 +20,4 @@ export function assess(summary,{lines,skipped=0,verified=false,request=null,now}
  const gates={skipped,pending:summary.pending,sales:summary.sales,consecutiveMonths:consecutiveMonths(months),verified}
  return {composite,decision:makeDecision(composite,gates,now?{now}:{})}
 }
+export * from './loan.mjs'

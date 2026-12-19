@@ -9,8 +9,8 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "start:seller": "APP_MODE=production node server.mjs",
-    "start:both": "APP_MODE=both node server.mjs",
+    "start:production": "APP_MODE=production node server.mjs",
+    "start:both": "APP_MODE=local node server.mjs",
     "test": "npm run test:unit && npm run test:integration && npm run test:legacy",
     "test:unit": "node --test \"tests/unit/**/*.test.mjs\"",
     "test:integration": "node --test \"tests/integration/**/*.test.mjs\"",

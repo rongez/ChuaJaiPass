@@ -1,0 +1,197 @@
+// ChuaJai Pass client page: upload PDF statements, see income, score, loan estimate and charts,
+// and fix the payments the model was not sure about with one tap (everything updates live).
+// Shows no model internals (versions, confidence, reason codes). Everything runs in this browser.
+import {readPDF} from '../../lab/pdf.mjs'
+import {ingest} from '../../src/ingest/index.mjs'
+import {classify,label,labels,thaiLabels} from '../../src/domain/classifier.mjs'
+import {report} from '../../src/service/report.mjs'
+import {drawCashflow} from '../../pass/charts.mjs'
+
+const $=id=>document.getElementById(id)
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+let lang='en',rows=[],skipped=0,shown=6
+const files=new Map(),senders=new Map(),hashes=new Set()
+
+const TEXT={
+ en:{eyebrow:'For fresh-market sellers',title:'Your bank statement, turned into a loan you can afford',
+  lead:'Add your PDF bank statements. In a minute you see what your stall earns, how much you could borrow, at what rate, and the repayment plan that fits your sales.',
+  p1:'Stays on this device: nothing is sent to a lender',p2:'Free and takes about two minutes',p3:'You stay in control of every category',
+  addTitle:'Add your statements',drop:'Choose PDF files or drop them here',dropHint:'One file per month works best. Three months or more for a loan estimate.',
+  pwTitle:'My PDF has a password',pwPlaceholder:'PDF password',consent:'I agree to have my statements analysed on this device.',analyse:'See my results',restart:'Start over',
+  sMonthly:'Typical monthly sales',sKept:'Money kept per month',sCosts:'Stock and running costs',sOther:'Other money in (not sales)',
+  offerEyebrow:'Your loan estimate',rate:'Interest rate',disclaimer:'This is an estimate from your statement, not a loan approval. Only a lender decides the amount, the rate and the plan. Rates shown use the effective (reducing-balance) method and stay within the Bank of Thailand\'s 25% a year ceiling for personal loans.',
+  reviewEyebrow:'Help us get it right',reviewText:'We weren\'t sure about these payments. Tap the right category: your results update straight away.',keepAll:'They\'re all correct',more:'Show more',
+  chartsEyebrow:'Cash flow',chartsTitle:'Where your money comes from and goes',nextTitle:'To show this to a lender',
+  verify:'I checked my statements: the dates and categories are right and nothing is missing.',print:'Save my income pass (PDF)',addMore:'Add another statement',
+  foot:'ChuaJai Pass reads your statements on this device. Nothing is shared unless you save and send your income pass yourself. Estimates only; a lender makes every lending decision.',
+  reading:'Reading…',lines:n=>n+' payments',failed:'Could not read this file',dup:'Already added',tooBig:'File is over 8 MB',password:'Needs the right password',
+  review:n=>n?n+(n===1?' payment to check':' payments to check'):'All payments checked',allDone:'Everything is categorised. Thank you!',
+  upTo:'Up to ',perYear:'a year',ceiling:'Legal ceiling 25% a year',noOffer:'No loan estimate yet',
+  months:n=>n+(n===1?' month':' months')+' of statements',
+  plan:{daily:'Daily',weekly:'Weekly',monthly:'Monthly'},per:{daily:'a day',weekly:'a week',monthly:'a month'},
+  forN:(n,f)=>'for '+n+' '+({daily:'days',weekly:'weeks',monthly:'months'})[f],interest:'Total interest ',best:'Best for you',
+  limited:{affordability:'Sized so repayments stay within half of the money you keep.',sales:'Limited to one and a half months of sales.',legal:'Capped at ฿100,000, the nano-finance limit per borrower.'},
+  short:'Fewer than three months of statements, so the estimate is halved. Add more months for a fuller estimate.',
+  status:{NOT_READY:'Almost there',READY:'Ready to show a lender',RESIZE:'Ready, with a smaller amount',MANUAL_REVIEW:'A lender will look at this with you',DECLINE:'Not ready yet'},
+  statusText:{NOT_READY:'Finish the steps below and your income pass is ready to share.',READY:'Your statements show steady income. Save your income pass and take it to a lender.',
+   RESIZE:'Your income supports a loan, but a smaller one than the payment you asked about.',MANUAL_REVIEW:'Something in your statements needs a person to look at, such as a sudden drop in sales.',
+   DECLINE:'Your statements don\'t yet show enough steady income. Keep selling through your account and try again next month.'},
+  band:{1:'Very strong',2:'Strong',3:'Fair',4:'Building',5:'Early'},scoreOf:'Income score',
+  steps:{review:n=>'Choose a category for '+n+' payment'+(n===1?'':'s')+' above.',history:'Add statements for at least three months in a row.',verify:'Tick the box below once you have checked everything.',
+   skipped:n=>n+' lines in your PDF could not be read. Check them against your statement.',none:'Everything is ready. Save your income pass below.'},
+  sale:'Sale'},
+ th:{eyebrow:'สำหรับพ่อค้าแม่ค้าตลาดสด',title:'เปลี่ยนรายการเดินบัญชี เป็นวงเงินกู้ที่ผ่อนไหว',
+  lead:'ใส่ไฟล์ PDF รายการเดินบัญชีของคุณ ภายในหนึ่งนาทีคุณจะเห็นรายได้ของร้าน วงเงินที่อาจกู้ได้ อัตราดอกเบี้ย และแผนผ่อนที่เหมาะกับยอดขาย',
+  p1:'ข้อมูลอยู่ในเครื่องนี้เท่านั้น ไม่ส่งให้ผู้ให้กู้',p2:'ฟรี ใช้เวลาประมาณสองนาที',p3:'คุณกำหนดหมวดของทุกรายการได้เอง',
+  addTitle:'เพิ่มรายการเดินบัญชี',drop:'เลือกไฟล์ PDF หรือลากมาวางที่นี่',dropHint:'เดือนละหนึ่งไฟล์จะดีที่สุด ต้องมีอย่างน้อยสามเดือนเพื่อประเมินวงเงินกู้',
+  pwTitle:'ไฟล์ PDF มีรหัสผ่าน',pwPlaceholder:'รหัสผ่าน PDF',consent:'ฉันยินยอมให้วิเคราะห์รายการเดินบัญชีบนเครื่องนี้',analyse:'ดูผลลัพธ์',restart:'เริ่มใหม่',
+  sMonthly:'ยอดขายต่อเดือนโดยทั่วไป',sKept:'เงินที่เหลือต่อเดือน',sCosts:'ค่าสินค้าและค่าใช้จ่ายร้าน',sOther:'เงินเข้าอื่น (ไม่ใช่ยอดขาย)',
+  offerEyebrow:'ประมาณการวงเงินกู้ของคุณ',rate:'อัตราดอกเบี้ย',disclaimer:'นี่เป็นการประมาณการจากรายการเดินบัญชี ไม่ใช่การอนุมัติสินเชื่อ ผู้ให้กู้เป็นผู้ตัดสินวงเงิน อัตราดอกเบี้ย และแผนผ่อนเท่านั้น อัตราที่แสดงคิดแบบลดต้นลดดอก (effective rate) และไม่เกินเพดาน 25% ต่อปีของสินเชื่อส่วนบุคคลตามที่ธนาคารแห่งประเทศไทยกำหนด',
+  reviewEyebrow:'ช่วยเราให้แม่นยำขึ้น',reviewText:'เราไม่แน่ใจรายการเหล่านี้ แตะหมวดที่ถูกต้อง ผลลัพธ์จะอัปเดตทันที',keepAll:'ถูกต้องทั้งหมด',more:'ดูเพิ่มเติม',
+  chartsEyebrow:'กระแสเงินสด',chartsTitle:'เงินของคุณมาจากไหนและไปที่ไหน',nextTitle:'ก่อนนำไปให้ผู้ให้กู้ดู',
+  verify:'ฉันตรวจสอบแล้ว วันที่และหมวดถูกต้อง และไม่มีรายการขาดหาย',print:'บันทึกใบรับรองรายได้ (PDF)',addMore:'เพิ่มรายการเดินบัญชี',
+  foot:'ChuaJai Pass อ่านรายการเดินบัญชีบนเครื่องนี้ ไม่มีการแชร์ข้อมูลเว้นแต่คุณบันทึกและส่งใบรับรองรายได้เอง ตัวเลขทั้งหมดเป็นการประมาณการ ผู้ให้กู้เป็นผู้ตัดสินใจเรื่องสินเชื่อ',
+  reading:'กำลังอ่าน…',lines:n=>n+' รายการ',failed:'อ่านไฟล์นี้ไม่ได้',dup:'เพิ่มไฟล์นี้แล้ว',tooBig:'ไฟล์ใหญ่เกิน 8 MB',password:'ต้องใช้รหัสผ่านที่ถูกต้อง',
+  review:n=>n?'ตรวจสอบ '+n+' รายการ':'ตรวจสอบครบทุกรายการแล้ว',allDone:'จัดหมวดครบแล้ว ขอบคุณ!',
+  upTo:'สูงสุด ',perYear:'ต่อปี',ceiling:'เพดานตามกฎหมาย 25% ต่อปี',noOffer:'ยังประเมินวงเงินกู้ไม่ได้',
+  months:n=>'รายการเดินบัญชี '+n+' เดือน',
+  plan:{daily:'รายวัน',weekly:'รายสัปดาห์',monthly:'รายเดือน'},per:{daily:'ต่อวัน',weekly:'ต่อสัปดาห์',monthly:'ต่อเดือน'},
+  forN:(n,f)=>n+' '+({daily:'วัน',weekly:'สัปดาห์',monthly:'เดือน'})[f],interest:'ดอกเบี้ยรวม ',best:'เหมาะกับคุณที่สุด',
+  limited:{affordability:'คำนวณให้ค่างวดไม่เกินครึ่งหนึ่งของเงินที่เหลือ',sales:'จำกัดไม่เกินยอดขายหนึ่งเดือนครึ่ง',legal:'สูงสุด 100,000 บาท ตามเพดานสินเชื่อนาโนไฟแนนซ์ต่อราย'},
+  short:'มีรายการเดินบัญชีไม่ถึงสามเดือน วงเงินจึงลดลงครึ่งหนึ่ง เพิ่มเดือนเพื่อประเมินเต็มวงเงิน',
+  status:{NOT_READY:'ใกล้เสร็จแล้ว',READY:'พร้อมนำไปให้ผู้ให้กู้ดู',RESIZE:'พร้อม แต่ควรลดวงเงิน',MANUAL_REVIEW:'ผู้ให้กู้จะพิจารณาร่วมกับคุณ',DECLINE:'ยังไม่พร้อม'},
+  statusText:{NOT_READY:'ทำขั้นตอนด้านล่างให้ครบ ใบรับรองรายได้ก็พร้อมใช้',READY:'รายการเดินบัญชีแสดงรายได้สม่ำเสมอ บันทึกใบรับรองรายได้แล้วนำไปให้ผู้ให้กู้',
+   RESIZE:'รายได้รองรับการกู้ได้ แต่ในวงเงินที่น้อยลง',MANUAL_REVIEW:'มีบางอย่างที่ควรให้เจ้าหน้าที่ดู เช่น ยอดขายลดลงกะทันหัน',
+   DECLINE:'รายการเดินบัญชียังไม่แสดงรายได้ที่สม่ำเสมอพอ ขายผ่านบัญชีต่อไปแล้วลองใหม่เดือนหน้า'},
+  band:{1:'แข็งแรงมาก',2:'แข็งแรง',3:'พอใช้',4:'กำลังสร้าง',5:'เริ่มต้น'},scoreOf:'คะแนนรายได้',
+  steps:{review:n=>'เลือกหมวดให้ '+n+' รายการด้านบน',history:'เพิ่มรายการเดินบัญชีอย่างน้อยสามเดือนติดต่อกัน',verify:'ติ๊กช่องด้านล่างเมื่อตรวจสอบครบแล้ว',
+   skipped:n=>'มี '+n+' บรรทัดใน PDF ที่อ่านไม่ได้ โปรดเทียบกับรายการเดินบัญชี',none:'ทุกอย่างพร้อมแล้ว บันทึกใบรับรองรายได้ด้านล่าง'},
+  sale:'ยอดขาย'}
+}
+const T=()=>TEXT[lang]
+const baht=c=>'฿'+Math.round(c/100).toLocaleString('en-US')
+const bahtExact=c=>'฿'+(c/100).toLocaleString('en-US',{maximumFractionDigits:0})
+// Category buttons, in the order a seller thinks of them.
+const CHOICES={in:[1,10,11,12,13,14,15,2,3,7],out:[4,16,17,18,19,20,21,22,23,24,6,5,2,3,7]}
+const catName=id=>lang==='th'?(id===1?T().sale:thaiLabels[id]):(id===1?T().sale:labels[id])
+
+function localize(){
+ document.documentElement.lang=lang
+ $('lang').textContent=lang==='en'?'ไทย':'English'
+ for(const e of document.querySelectorAll('[data-t]')){const v=T()[e.dataset.t];if(typeof v==='string')e.textContent=v}
+ for(const e of document.querySelectorAll('[data-tp]'))e.placeholder=T()[e.dataset.tp]
+ listFiles();if(!$('results').hidden)render()
+}
+$('lang').onclick=()=>{lang=lang==='en'?'th':'en';localize()}
+$('restart').onclick=()=>location.reload()
+
+// ---------- upload ----------
+function listFiles(){
+ $('fileList').replaceChildren(...[...files.values()].map(f=>{const li=el('li',null,f.bad?'bad':'');li.append(el('span',f.name),el('span',f.bad?T()[f.bad]:f.count==null?T().reading:T().lines(f.count)));return li}))
+ $('analyse').disabled=!$('consent').checked||!rows.length
+}
+async function add(list){
+ $('error').textContent=''
+ for(const file of list){
+  const id=crypto.randomUUID()
+  files.set(id,{name:file.name});listFiles()
+  try{
+   if(file.size>8388608)throw Object.assign(Error(),{key:'tooBig'})
+   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).join('-')
+   if(hashes.has(hash))throw Object.assign(Error(),{key:'dup'})
+   const parsed=await readPDF(file,$('password').value)
+   const {rows:accepted,rejected}=ingest('pdf',parsed.rows,{account:'A',existing:rows,senders})
+   hashes.add(hash);rows.push(...accepted);skipped+=(parsed.skipped||0)+rejected.length
+   files.set(id,{name:file.name,count:accepted.length})
+  }catch(e){files.set(id,{name:file.name,bad:e.key||(/password/i.test(e.message||e.name||'')?'password':'failed')})}
+  listFiles()
+ }
+}
+$('file').onchange=()=>{add([...$('file').files]);$('file').value=''}
+const drop=$('drop')
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
+drop.ondragleave=()=>drop.classList.remove('over')
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add([...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name)))}
+$('consent').onchange=listFiles
+$('analyse').onclick=()=>{
+ rows.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))
+ classify(rows)
+ $('welcome').hidden=true;$('results').hidden=false;$('restart').hidden=false
+ render();window.scrollTo({top:0})
+}
+$('addMore').onclick=()=>{$('results').hidden=true;$('welcome').hidden=false;window.scrollTo({top:0})}
+$('verified').onchange=render
+$('print').onclick=()=>window.print()
+
+// ---------- results ----------
+function render(){
+ const r=report(rows,{skipped,verified:$('verified').checked})
+ const {summary,composite,decision,offer}=r,t=T()
+ const months=summary.months
+ $('period').textContent=months.length?months[0].key+' – '+months.at(-1).key+' · '+t.months(months.length):''
+ $('status').textContent=t.status[decision.decision]||''
+ $('statusText').textContent=t.statusText[decision.decision]||''
+ const score=composite.available?composite.score:null
+ $('score').textContent=score??'–'
+ $('scoreLabel').textContent=t.scoreOf+(composite.band?' · '+t.band[composite.band]:'')
+ const ring=$('ringValue'),c=2*Math.PI*50
+ ring.setAttribute('stroke-dasharray',c.toFixed(1));ring.setAttribute('stroke-dashoffset',(c*(1-(score??0)/100)).toFixed(1))
+ ring.classList.toggle('low',score!=null&&score<55)
+ const avg=k=>months.length?months.reduce((s,m)=>s+m[k],0)/months.length:0
+ $('sSales').textContent=baht(offer.typicalMonth?.sales??avg('sales'))
+ $('sKept').textContent=baht(offer.typicalMonth?.kept??avg('kept'))
+ $('sCosts').textContent=baht(avg('cost'))
+ $('sOther').textContent=baht(avg('income'))
+ renderOffer(offer)
+ renderQueue(r.review)
+ drawCashflow($('charts'),rows,{lang})
+ const steps=[]
+ if(r.review.length)steps.push(t.steps.review(r.review.length))
+ if(!summary.history)steps.push(t.steps.history)
+ if(skipped)steps.push(t.steps.skipped(skipped))
+ if(!$('verified').checked)steps.push(t.steps.verify)
+ if(!steps.length)steps.push(t.steps.none)
+ $('nextSteps').replaceChildren(...steps.map(s=>el('li',s)))
+}
+function renderOffer(o){
+ const t=T()
+ $('plans').replaceChildren();$('why').replaceChildren()
+ if(!o.available){
+  $('offerAmount').textContent=t.noOffer;$('offerSub').textContent=lang==='th'?'':(o.why||[]).join(' ')
+  $('offerRate').textContent='–';$('rateNote').textContent='';return
+ }
+ $('offerAmount').textContent=t.upTo+bahtExact(o.amount)
+ $('offerSub').textContent=[t.limited[o.limitedBy],o.shortHistory?t.short:''].filter(Boolean).join(' ')
+ $('offerRate').textContent=(o.apr*100).toFixed(0)+'% '+t.perYear
+ $('rateNote').textContent=t.ceiling
+ const order=[...o.plans].sort((a,b)=>(b.recommended-a.recommended))
+ for(const p of order){
+  const card=el('div',null,'plan'+(p.recommended?' recommended':'')+(p.comfortable?'':' tight'))
+  if(p.recommended)card.append(el('span',t.best,'badge'))
+  card.append(el('small',t.plan[p.frequency]+' · '+t.forN(p.periods,p.frequency)),el('b',baht(p.installment)+' '+t.per[p.frequency]),el('small',t.interest+baht(p.interest)))
+  $('plans').append(card)
+ }
+ for(const line of (lang==='th'?o.whyTh:o.why))$('why').append(el('p',line))
+}
+function renderQueue(list){
+ const t=T()
+ $('reviewTitle').textContent=t.review(list.length)
+ $('keepAll').hidden=!list.length
+ $('queue').replaceChildren()
+ if(!list.length){$('queue').append(el('div',t.allDone,'empty'));$('more').hidden=true;return}
+ for(const r of list.slice(0,shown)){
+  const item=el('article',null,'item'),head=el('header')
+  head.append(el('span',r.date+(r.time?' '+r.time:'')+' · '+r.masked),el('b',(r.cents>0?'+':'−')+bahtExact(Math.abs(r.cents)),r.cents>0?'in':'out'))
+  const chips=el('div',null,'chips')
+  for(const id of CHOICES[r.cents>0?'in':'out']){
+   const b=el('button',catName(id),'chip'+((id===label(r)||(id===1&&label(r)===0))?' guess':''));b.type='button'
+   b.onclick=()=>{r.override=id===r.suggested?undefined:(id===1&&r.suggested===0?undefined:id);r.checked=true;item.classList.add('done');setTimeout(()=>{render();for(const x of document.querySelectorAll('.offer,.statusBar,.stats .stat'))x.classList.add('flash');setTimeout(()=>document.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash')),900)},220)}
+   chips.append(b)
+  }
+  item.append(head,chips);$('queue').append(item)
+ }
+ $('more').hidden=list.length<=shown
+}
+$('more').onclick=()=>{shown+=6;render()}
+$('keepAll').onclick=()=>{for(const r of report(rows,{skipped}).review)r.checked=true;render()}
+localize()

@@ -22,25 +22,6 @@
 @page{size:A4;margin:13mm}
 @media print{#review,#value,#audit,.tabs,#start{display:none!important}#printbrand{font-size:19px;letter-spacing:-.4px}#printbrand img{width:34px}.hero,section{margin:9px 0;padding:10px;border-radius:9px}#handoff h2,section h2{font-size:18px}.grid{margin:6px 0;gap:8px}.hero strong,#handoff strong{display:block;margin:0;font-size:16px}.card .line{padding:1px;font-size:11px}.card h3{margin:0}.decision,#handoff .grid>div{padding:6px;margin:3px 0}.hint,p{font-size:11px;margin:4px 0}.card,#handoff{break-inside:avoid}#months{break-inside:auto}#months .card{border:1px solid #d7dfef}.printMode{font-size:12px}*{print-color-adjust:exact}}
 @media print{body{background:white}#appendix:empty{display:none}#grade{display:none}}
-/* Cash flow charts (pass/charts.mjs). One colour per group, same in every chart. */
-#charts{--g-sale:#257de0;--g-capital:#f47230;--g-salary:#6a4ce2;--g-income:#f2a600;--g-own:#00b894;--g-other:#ee7fac;--g-review:#9aa3b5;--g-stock:#008a17;--g-running:#ec4647;--g-cash:#f2a600;--g-debt:#6a4ce2;--g-personal:#f47230}
-#charts .donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-#charts figure{margin:12px 0;border:1px solid #e4e8f5;border-radius:14px;padding:14px}
-#charts figcaption{font-weight:700;margin-bottom:8px}
-#charts .donutBody{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-#charts .donut svg{width:170px;height:170px;flex:none}
-#charts .slice,#charts .bar{stroke:white;stroke-width:0;cursor:default}
-#charts .slice:hover,#charts .slice:focus,#charts .bar:hover,#charts .bar:focus{opacity:.8;outline:none}
-#charts text.big{font:700 20px system-ui;fill:#17264c}#charts text.small{font:12px system-ui;fill:#53617e}
-#charts line.grid{stroke:#e8ecf6}#charts line.axis{stroke:#9aa3b5}
-#charts .legend{list-style:none;margin:0;padding:0;font-size:14px;flex:1;min-width:180px}
-#charts .legend li{display:grid;grid-template-columns:14px 1fr auto 44px;gap:8px;align-items:center;padding:3px 0}
-#charts .legend.inline{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:6px}#charts .legend.inline li{display:flex}
-#charts .legend i{display:inline-block;width:12px;height:12px;padding:0;border-radius:3px}
-#charts .legend small{font-weight:400;letter-spacing:0;color:#53617e;text-align:right}
-#charts .scroll{overflow-x:auto}#charts table{border-collapse:collapse;font-size:14px}#charts td,#charts th{padding:4px 12px;text-align:right;border-bottom:1px solid #eef1f8}
-#charts .g-sale{fill:var(--g-sale);background:var(--g-sale)}#charts .g-capital{fill:var(--g-capital);background:var(--g-capital)}#charts .g-own{fill:var(--g-own);background:var(--g-own)}#charts .g-refund{fill:var(--g-refund);background:var(--g-refund)}#charts .g-other{fill:var(--g-other);background:var(--g-other)}#charts .g-stock{fill:var(--g-stock);background:var(--g-stock)}#charts .g-personal{fill:var(--g-personal);background:var(--g-personal)}#charts .g-debt{fill:var(--g-debt);background:var(--g-debt)}#charts .g-review{fill:var(--g-review);background:var(--g-review)}
-@media(max-width:700px){#charts .donuts{grid-template-columns:1fr}}
 /* One-click review queue */
 #queue{border:1px solid #f3d3c4;background:#fff8f4;border-radius:14px;padding:14px;margin:14px 0}
 #queue article{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr);gap:10px;align-items:center;padding:10px 0;border-top:1px solid #f3e1d8}
@@ -48,9 +29,3 @@
 #queue .choices button.suggested{border-color:#2149b2;background:#e9efff}
 #trainBox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 @media(max-width:700px){#queue article{grid-template-columns:1fr}}
-#charts .bars svg{width:100%;height:auto;display:block}
-#charts .g-salary{fill:var(--g-salary);background:var(--g-salary)}#charts .g-income{fill:var(--g-income);background:var(--g-income)}#charts .g-running{fill:var(--g-running);background:var(--g-running)}#charts .g-cash{fill:var(--g-cash);background:var(--g-cash)}
-#charts .meters{list-style:none;margin:0;padding:0;font-size:14px}
-#charts .meters li{display:grid;grid-template-columns:minmax(110px,1.2fr) 2fr auto 44px;gap:10px;align-items:center;padding:4px 0}
-#charts .meter{display:block;height:10px;background:#eef1f8;border-radius:5px;overflow:hidden}#charts .meter .fill{display:block;height:100%;border-radius:0 4px 4px 0}
-#charts .meters small{font-weight:400;letter-spacing:0;color:#53617e;text-align:right}

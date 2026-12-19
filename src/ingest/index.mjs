@@ -4,9 +4,10 @@ import {validate,LIMITS} from './contract.mjs'
 import {fromPdfRows} from './adapters/pdf.mjs'
 import {fromCSV} from './adapters/csv.mjs'
 import {fromYourData} from './adapters/yourdata.mjs'
+import {fromApi} from './adapters/api.mjs'
 export {validate,mask,CHANNELS,SOURCES,LIMITS} from './contract.mjs'
 export {parseCSV} from './csv.mjs'
-export const ADAPTERS=Object.freeze({pdf:fromPdfRows,csv:fromCSV,yourdata:fromYourData})
+export const ADAPTERS=Object.freeze({pdf:fromPdfRows,csv:fromCSV,yourdata:fromYourData,api:fromApi})
 
 const key=r=>[r.account,r.date,r.time,r.cents,r.masked].join('|')
 

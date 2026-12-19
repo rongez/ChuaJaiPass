@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChuaJai Pass · Your stall's income, ready for a loan</title>
+<link rel="icon" href="/pass/logo.svg"><link rel="stylesheet" href="/web/client/client.css"><link rel="stylesheet" href="/pass/charts.css">
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/pass/logo.svg" alt="">ChuaJai Pass</a>
+<nav><button id="lang" type="button" class="ghost">ไทย</button><button id="restart" type="button" class="ghost" hidden data-t="restart">Start over</button></nav></div></header>
+<main>
+<section id="welcome" class="hero"><div class="wrap heroGrid">
+ <div><p class="eyebrow" data-t="eyebrow">For fresh-market sellers</p>
+ <h1 data-t="title">Your bank statement, turned into a loan you can afford</h1>
+ <p class="lead" data-t="lead">Add your PDF bank statements. In a minute you see what your stall earns, how much you could borrow, at what rate, and the repayment plan that fits your sales.</p>
+ <ul class="points"><li data-t="p1">Stays on this device: nothing is sent to a lender</li><li data-t="p2">Free and takes about two minutes</li><li data-t="p3">You stay in control of every category</li></ul></div>
+ <form id="upload" class="card upload">
+  <h2 data-t="addTitle">Add your statements</h2>
+  <label id="drop" class="drop"><input id="file" type="file" accept=".pdf" multiple><span class="dropIcon" aria-hidden="true">⬆</span><b data-t="drop">Choose PDF files or drop them here</b><small data-t="dropHint">One file per month works best. Three months or more for a loan estimate.</small></label>
+  <details><summary data-t="pwTitle">My PDF has a password</summary><input id="password" type="password" autocomplete="off" data-tp="pwPlaceholder" placeholder="PDF password"></details>
+  <ul id="fileList" class="files"></ul>
+  <label class="consent"><input id="consent" type="checkbox"> <span data-t="consent">I agree to have my statements analysed on this device.</span></label>
+  <button id="analyse" class="primary" type="button" disabled data-t="analyse">See my results</button>
+  <p id="error" class="error" role="alert"></p>
+ </form>
+</div></section>
+
+<div id="results" hidden>
+<section class="wrap"><div class="statusBar card"><div><p class="eyebrow" id="period"></p><h2 id="status"></h2><p id="statusText" class="muted"></p></div>
+ <div class="scoreBox"><svg viewBox="0 0 120 120" class="ring" aria-hidden="true"><circle cx="60" cy="60" r="50" class="track"/><circle cx="60" cy="60" r="50" class="value" id="ringValue"/></svg>
+ <div class="scoreText"><b id="score">–</b><small id="scoreLabel"></small></div></div></div>
+ <div class="stats">
+  <div class="stat card"><small data-t="sMonthly">Typical monthly sales</small><b id="sSales">–</b></div>
+  <div class="stat card"><small data-t="sKept">Money kept per month</small><b id="sKept">–</b></div>
+  <div class="stat card"><small data-t="sCosts">Stock and running costs</small><b id="sCosts">–</b></div>
+  <div class="stat card"><small data-t="sOther">Other money in (not sales)</small><b id="sOther">–</b></div>
+ </div>
+</section>
+
+<section class="wrap" id="offerSection"><div class="card offer">
+ <div class="offerHead"><div><p class="eyebrow" data-t="offerEyebrow">Your loan estimate</p><h2 id="offerAmount">–</h2><p id="offerSub" class="muted"></p></div>
+ <div class="rate"><small data-t="rate">Interest rate</small><b id="offerRate">–</b><small id="rateNote" class="muted"></small></div></div>
+ <div id="plans" class="plans"></div>
+ <div id="why" class="why"></div>
+ <p class="fine" data-t="disclaimer">This is an estimate from your statement, not a loan approval. Only a lender decides the amount, the rate and the plan. Rates shown use the effective (reducing-balance) method and stay within the Bank of Thailand's 25% a year ceiling for personal loans.</p>
+</div></section>
+
+<section class="wrap" id="reviewSection"><div class="card">
+ <div class="rowHead"><div><p class="eyebrow" data-t="reviewEyebrow">Help us get it right</p><h2 id="reviewTitle"></h2><p class="muted" data-t="reviewText">We weren't sure about these payments. Tap the right category: your results update straight away.</p></div>
+ <button id="keepAll" type="button" class="ghost" data-t="keepAll">They're all correct</button></div>
+ <div id="queue" class="queue"></div><button id="more" type="button" class="ghost" hidden data-t="more">Show more</button>
+</div></section>
+
+<section class="wrap"><div class="card"><p class="eyebrow" data-t="chartsEyebrow">Cash flow</p><h2 data-t="chartsTitle">Where your money comes from and goes</h2><div id="charts"></div></div></section>
+
+<section class="wrap"><div class="card next"><h2 data-t="nextTitle">To show this to a lender</h2><ul id="nextSteps"></ul>
+ <label class="consent"><input id="verified" type="checkbox"> <span data-t="verify">I checked my statements: the dates and categories are right and nothing is missing.</span></label>
+ <div class="actions"><button id="print" type="button" class="primary" data-t="print">Save my income pass (PDF)</button><button id="addMore" type="button" class="ghost" data-t="addMore">Add another statement</button></div>
+</div></section>
+</div>
+</main>
+<footer class="wrap foot"><p data-t="foot">ChuaJai Pass reads your statements on this device. Nothing is shared unless you save and send your income pass yourself. Estimates only; a lender makes every lending decision.</p></footer>
+<script type="module" src="/web/client/client.mjs"></script></html>

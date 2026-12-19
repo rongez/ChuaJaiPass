@@ -1,0 +1,54 @@
+import {describe,it} from 'node:test'
+import assert from 'node:assert/strict'
+import {installment,principalFor,loanOffer} from '../../src/engine/loan.mjs'
+import {LOAN} from '../../src/config/policy.mjs'
+import {classify} from '../../src/domain/classifier.mjs'
+import {report} from '../../src/service/report.mjs'
+
+describe('loan maths (effective, reducing balance)',()=>{
+ it('matches the proposal example: ฿10,000 over 120 days at 25% costs about ฿420',()=>{
+  const pay=installment(1000000,.25/365,120)
+  assert(Math.abs(pay*120-1000000-41600)<1000,String(pay*120-1000000))
+ })
+ it('principalFor inverts installment',()=>{
+  const p=principalFor(installment(5000000,.2/12,6),.2/12,6);assert(Math.abs(p-5000000)<1e-6)
+ })
+})
+
+const seller=({days=120,saleEvery=1,margin=1}={})=>{
+ const rows=[]
+ for(let d=0;d<days;d++){
+  const day=new Date(Date.UTC(2026,7,3)+d*864e5).toISOString().slice(0,10)
+  if(d%7===6||d%saleEvery)continue
+  for(let k=0;k<6;k++)rows.push({date:day,time:'08:00',cents:(250+((d*37+k*91)%400))*100,masked:'QR PROMPTPAY IN',channel:'QRM'})
+  if(d%2===0)rows.push({date:day,time:'05:00',cents:-Math.round((2500+(d*53)%1500)*100*margin),masked:'TRANSFER OUT',channel:'UNKNOWN'})
+ }
+ classify(rows);for(const r of rows)r.checked=true
+ return rows
+}
+describe('indicative offer',()=>{
+ const x=report(seller(),{verified:true}),o=x.offer
+ it('gives an amount within the legal and policy caps',()=>{
+  assert.equal(o.available,true);assert(o.amount>=LOAN.minAmountBaht*100&&o.amount<=LOAN.maxAmountBaht*100)
+  assert.equal(o.amount%(LOAN.roundToBaht*100),0)
+  assert(o.apr<=LOAN.legalCapApr)
+ })
+ it('keeps the monthly-equivalent payment within half of a typical month kept',()=>{
+  const m=o.plans.find(p=>p.id==='monthly-6');assert(m.installment<=o.typicalMonth.kept*LOAN.paymentShareOfKept+100)
+ })
+ it('recommends exactly one plan, in the seller\'s rhythm or a comfortable one',()=>{
+  const rec=o.plans.filter(p=>p.recommended);assert.equal(rec.length,1);assert(rec[0].comfortable)
+  assert.equal(o.why.length,2);assert.equal(o.whyTh.length,2)
+ })
+ it('halves the amount with less than three months of history',()=>{
+  const short=report(seller({days:45}),{verified:true}).offer
+  assert.equal(short.shortHistory,true);assert(short.amount<o.amount)
+ })
+ it('makes no offer when money paid out eats all sales',()=>{
+  const thin=report(seller({margin:4}),{verified:true}).offer
+  assert.equal(thin.available,false);assert.match(thin.reason,/no_margin|weak_evidence/)
+ })
+ it('makes no offer without sales',()=>{
+  assert.equal(loanOffer({rows:[],summary:{months:[],sales:0},composite:{},decision:{}}).available,false)
+ })
+})

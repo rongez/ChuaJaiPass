@@ -7,7 +7,7 @@ import {assess,explain,MODULE_NAMES} from '../src/engine/index.mjs'
 import {decisionRecord} from '../src/governance/audit.mjs'
 import {readPDF} from '../lab/pdf.mjs'
 import {ingest} from '../src/ingest/index.mjs'
-const isDemo=document.documentElement.dataset.mode==='Demo'
+const isDemo=document.documentElement.dataset.mode!=='Seller' // the training workspace includes the lender-value demo
 const simulator=isDemo?await import('./value.mjs'):null
 const $=id=>document.getElementById(id)
 const cash=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'THB',currencyDisplay:'narrowSymbol'})

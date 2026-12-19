@@ -1,34 +1,48 @@
-// HTTP server for the seller view (4174) and the demo (4173).
-// Routes: GET /workspace, POST /expert, POST /help, POST /agent, GET /mode, seller only: POST /labels and POST /retrain
-// (src/server/training.mjs), and an allow-list of static files.
+// HTTP server for ChuaJai Pass.
+//   /         client page for sellers (web/client): upload, results, loan estimate, charts
+//   /train    training workspace (the former seller view and demo, merged): review, label, retrain, lender demo
+//   /api/v1/* API for a bank app or LINE OA (src/server/api.mjs, docs/api.md)
+// Modes (APP_MODE): local (default; everything on 4174, and 4173 redirects to /train) or production
+// (client page and API only: no training workspace, no label writing, no retraining).
+// Training routes: GET /workspace, POST /expert, /help, /agent, /labels, /retrain, GET /mode.
 import {assess,stages,kb,info} from '../../v4/expert.mjs'
 import {guidance} from '../../lab/agents.mjs'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {explain,config} from './provider.mjs'
-import {SHARED,DEMO_ONLY} from './static.mjs'
+import {CORE,CLIENT,TRAINING} from './static.mjs'
 import {saveLabels,retrain} from './training.mjs'
+import {handleApi} from './api.mjs'
 const root=new URL('../../',import.meta.url)
 export const PORTS=Object.freeze({demo:4173,seller:4174})
-// Starts the servers for APP_MODE (demo, production or both). Returns the http.Server objects.
-export function start(selected=process.env.APP_MODE??'demo',ports=PORTS){
- if(!['demo','production','both'].includes(selected))throw Error('APP_MODE must be demo, production or both')
- const servers=[]
- if(selected!=='production')servers.push(serve(true,ports.demo,selected==='both',ports))
- if(selected!=='demo')servers.push(serve(false,ports.seller,selected==='both',ports))
+const MODES={local:'local',both:'local',demo:'local',production:'production'}
+// Starts the servers for APP_MODE. Returns the http.Server objects.
+export function start(selected=process.env.APP_MODE??'local',ports=PORTS){
+ const mode=MODES[selected]
+ if(!mode)throw Error('APP_MODE must be local or production')
+ const servers=[serve(mode,ports.seller)]
+ if(mode==='local')servers.push(redirect(ports.demo,'http://127.0.0.1:'+ports.seller+'/train'))
  return servers
 }
-export function serve(demo,port,both,ports=PORTS){
+// The old demo address now points at the merged training workspace.
+export function redirect(port,to){
+ return createServer((req,res)=>{res.writeHead(301,{Location:to});res.end()})
+  .listen(port,'127.0.0.1',()=>{if(process.env.NODE_ENV!=='test')console.log('Redirect http://127.0.0.1:'+port+' → '+to)})
+}
+export function serve(mode,port){
  const host='127.0.0.1:'+port
- const mode=demo?'Demo':'Seller'
- const switchLink=both&&demo?'<a id="switchMode" href="http://127.0.0.1:'+ports.seller+'/">Switch to seller view</a>':''
- const allowed=new Set(demo?[...SHARED,...DEMO_ONLY]:SHARED)
+ const training=mode==='local'
+ const demo=training // the training workspace includes the lender-value demo
+ const allowed=new Set(training?[...CORE,...CLIENT,...TRAINING]:[...CORE,...CLIENT])
+ const switchLink='<a id="switchMode" href="/">Open client page</a>'
 
  return createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
   try{
    if(req.headers.host!==host)throw Error()
+   if(await handleApi(req,res))return
+   if(!training&&['/workspace','/expert','/help','/agent','/labels','/retrain','/mode','/train'].includes(req.url.split('?')[0])){res.writeHead(404);return res.end()}
    if(req.method==='GET'&&req.url==='/workspace'){
     res.setHeader('Content-Type','application/json')
     return res.end(JSON.stringify(demo?{stages,kb,info}:{info,stages:stages.map(({id,version,title})=>({id,version,title}))}))
@@ -52,7 +66,7 @@ export function serve(demo,port,both,ports=PORTS){
     return res.end(JSON.stringify(req.url==='/agent'?await guidance(id):await explain(id,lang)))
    }
    // Training loop, seller view only. Same-origin JSON only, so other web pages can't write labels or start a retrain.
-   if(!demo&&req.method==='POST'&&['/labels','/retrain'].includes(req.url)){
+   if(training&&req.method==='POST'&&['/labels','/retrain'].includes(req.url)){
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json'){res.writeHead(403);return res.end()}
     let body=''
     for await(const chunk of req){body+=chunk;if(body.length>2e6){res.writeHead(413);return res.end()}}
@@ -70,16 +84,16 @@ export function serve(demo,port,both,ports=PORTS){
     return res.end(JSON.stringify({appMode:mode,mode:config.provider==='ollama'?'Local Ollama':config.provider==='openai'&&config.key?'External OpenAI':'Local guide'}))
    }
    const path=req.url.split('?')[0] // ?v=… only busts the browser cache (used when the model changes)
-   const file=path==='/'?'pass/index.html':path.slice(1)
+   const file=path==='/'?'web/client/index.html':path==='/train'?'pass/index.html':path.slice(1)
    if(req.method!=='GET'||!allowed.has(file)){res.writeHead(404);return res.end()}
    if(file==='pass/index.html'){
     const template=await readFile(new URL(file,root),'utf8')
     res.setHeader('Content-Type','text/html; charset=utf-8')
     return res.end(template.replace(/<!--(demo|production)-->([\s\S]*?)<!--end-->/g,(_,target,html)=>target===(demo?'demo':'production')?html:'')
-     .replaceAll('{{mode}}',mode).replace('{{switch}}',switchLink).replace('{{open}}',demo?'':'open').replaceAll('{{step}}',demo?'04':'03'))
+     .replaceAll('{{mode}}','Training').replace('{{switch}}',switchLink).replace('{{open}}','open').replaceAll('{{step}}',demo?'04':'03'))
    }
    res.setHeader('Content-Type',({'svg':'image/svg+xml','json':'application/json','pdf':'application/pdf','html':'text/html','css':'text/css','csv':'text/csv','mjs':'text/javascript'})[file.split('.').pop()]+'; charset=utf-8')
    res.end(await readFile(new URL(file,root)))
   }catch{res.writeHead(400);res.end()}
- }).listen(port,'127.0.0.1',()=>{if(process.env.NODE_ENV!=='test')console.log(mode,'http://'+host)})
+ }).listen(port,'127.0.0.1',()=>{if(process.env.NODE_ENV!=='test')console.log((training?'Client http://'+host+'/ · Training http://'+host+'/train':'Client (production) http://'+host+'/')+' · API http://'+host+'/api/v1')})
 }
