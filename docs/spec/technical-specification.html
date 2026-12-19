@@ -5,12 +5,12 @@
 <style>
 @page{size:A4;margin:16mm 15mm 18mm}
 @page:first{margin:0}
-:root{--ink:#14233d;--muted:#55627a;--line:#dfe5ee;--green:#0d8a4f;--green2:#e7f6ee;--deep:#0f3d2c;--coral:#ff7a59;--amber:#9a6200;--amberbg:#fff6e0}
+:root{--ink:#14233d;--muted:#55627a;--line:#dfe5ee;--brand:#1f4fd1;--brand2:#e8eefc;--deep:#0b1f4b;--coral:#ff7a59;--amber:#9a6200;--amberbg:#fff6e0}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font:10pt/1.5 -apple-system,"Helvetica Neue","Sukhumvit Set","Noto Sans Thai",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h1,h2,h3{letter-spacing:-.01em;line-height:1.2}
 h2{font-size:17pt;margin:0 0 8px;padding-top:2px;color:var(--deep)}
-h2 .n{color:var(--green);margin-right:8px}
+h2 .n{color:var(--brand);margin-right:8px}
 h3{font-size:11.5pt;margin:16px 0 6px}
 p{margin:0 0 8px}
 .section{break-before:page}
@@ -27,7 +27,7 @@ pre{font:8.2pt/1.45 ui-monospace,Menlo,monospace;background:#f6f8fa;border:1px s
 .small{font-size:8.5pt}
 .note{border-left:4px solid var(--amber);background:var(--amberbg);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
 .note b{color:var(--amber)}
-.ok{border-left:4px solid var(--green);background:var(--green2);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
+.ok{border-left:4px solid var(--brand);background:var(--brand2);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .card{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -40,21 +40,21 @@ figure img{max-width:100%;max-height:98mm;width:auto;height:auto;border:1px soli
 figure svg{max-height:70mm}
 figcaption{font-size:8.5pt;color:var(--muted);margin-top:4px}
 ul,ol{margin:0 0 8px;padding-left:18px}li{margin:2px 0}
-.tag{display:inline-block;font-size:7.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:99px;background:var(--green2);color:var(--green)}
+.tag{display:inline-block;font-size:7.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 7px;border-radius:99px;background:var(--brand2);color:var(--brand)}
 .tag.amber{background:var(--amberbg);color:var(--amber)}
 /* cover */
-.cover{height:297mm;padding:26mm 22mm;background:linear-gradient(150deg,#0f3d2c 0%,#0d8a4f 70%,#25a568 100%);color:#fff;display:flex;flex-direction:column}
+.cover{height:297mm;padding:26mm 22mm;background:linear-gradient(150deg,#0b1f4b 0%,#1f4fd1 70%,#3b6ef0 100%);color:#fff;display:flex;flex-direction:column}
 .cover .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:16pt}
 .cover .brand img{width:40px;height:40px;background:#fff;border-radius:10px;padding:3px}
 .cover h1{font-size:38pt;margin:70mm 0 6mm;line-height:1.05}
-.cover .sub{font-size:14pt;color:#d4f3e2;max-width:150mm}
-.cover .meta{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;font-size:9.5pt;color:#d4f3e2}
+.cover .sub{font-size:14pt;color:#d3defa;max-width:150mm}
+.cover .meta{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8mm;font-size:9.5pt;color:#d3defa}
 .cover .meta b{display:block;color:#fff;font-size:10.5pt}
 .cover .status{margin-top:12mm;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 14px;font-size:9.5pt;color:#fff}
 /* toc */
 .toc{columns:2;column-gap:12mm;font-size:10pt}
 .toc div{display:flex;gap:8px;padding:4px 0;border-bottom:1px dotted var(--line);break-inside:avoid}
-.toc span{color:var(--green);font-weight:700;width:18px}
+.toc span{color:var(--brand);font-weight:700;width:18px}
 svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
 </style>
 
@@ -132,15 +132,15 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <g font-size="11" fill="#14233d">
   <g fill="#f3f6f9" stroke="#c9d3e0"><rect x="10" y="20" width="130" height="40" rx="8"/><rect x="10" y="75" width="130" height="40" rx="8"/><rect x="10" y="130" width="130" height="40" rx="8"/></g>
   <text x="75" y="44" text-anchor="middle">Statement PDF</text><text x="75" y="99" text-anchor="middle">Bank app · LINE OA</text><text x="75" y="154" text-anchor="middle">Your Data (provisional)</text>
-  <g fill="#e7f6ee" stroke="#0d8a4f"><rect x="180" y="75" width="120" height="40" rx="8"/><rect x="330" y="75" width="130" height="40" rx="8"/></g>
+  <g fill="#e8eefc" stroke="#1f4fd1"><rect x="180" y="75" width="120" height="40" rx="8"/><rect x="330" y="75" width="130" height="40" rx="8"/></g>
   <text x="240" y="93" text-anchor="middle" font-weight="700">Ingest</text><text x="240" y="107" text-anchor="middle" font-size="9">contract, masking</text>
   <text x="395" y="93" text-anchor="middle" font-weight="700">Classifier</text><text x="395" y="107" text-anchor="middle" font-size="9">rules + chuajai model</text>
-  <g fill="#e7f6ee" stroke="#0d8a4f"><rect x="500" y="20" width="120" height="40" rx="8"/><rect x="500" y="75" width="120" height="40" rx="8"/><rect x="500" y="130" width="120" height="40" rx="8"/></g>
+  <g fill="#e8eefc" stroke="#1f4fd1"><rect x="500" y="20" width="120" height="40" rx="8"/><rect x="500" y="75" width="120" height="40" rx="8"/><rect x="500" y="130" width="120" height="40" rx="8"/></g>
   <text x="560" y="38" text-anchor="middle" font-weight="700">Evidence engine</text><text x="560" y="52" text-anchor="middle" font-size="9">score, outcome, codes</text>
   <text x="560" y="93" text-anchor="middle" font-weight="700">Loan estimate</text><text x="560" y="107" text-anchor="middle" font-size="9">amount, rate, plans</text>
   <text x="560" y="148" text-anchor="middle" font-weight="700">Cash flow</text><text x="560" y="162" text-anchor="middle" font-size="9">chart data</text>
-  <rect x="650" y="75" width="100" height="40" rx="8" fill="#0f3d2c"/><text x="700" y="93" text-anchor="middle" fill="#fff" font-weight="700">Report</text><text x="700" y="107" text-anchor="middle" fill="#cfeedd" font-size="9">one shared call</text>
-  <g fill="#fff" stroke="#0f3d2c"><rect x="470" y="230" width="90" height="40" rx="8"/><rect x="570" y="230" width="90" height="40" rx="8"/><rect x="670" y="230" width="80" height="40" rx="8"/></g>
+  <rect x="650" y="75" width="100" height="40" rx="8" fill="#0b1f4b"/><text x="700" y="93" text-anchor="middle" fill="#fff" font-weight="700">Report</text><text x="700" y="107" text-anchor="middle" fill="#cdd9f7" font-size="9">one shared call</text>
+  <g fill="#fff" stroke="#0b1f4b"><rect x="470" y="230" width="90" height="40" rx="8"/><rect x="570" y="230" width="90" height="40" rx="8"/><rect x="670" y="230" width="80" height="40" rx="8"/></g>
   <text x="515" y="248" text-anchor="middle" font-weight="700">Client page</text><text x="515" y="262" text-anchor="middle" font-size="9">sellers · /</text>
   <text x="615" y="248" text-anchor="middle" font-weight="700">API v1</text><text x="615" y="262" text-anchor="middle" font-size="9">/api/v1</text>
   <text x="710" y="248" text-anchor="middle" font-weight="700">Training</text><text x="710" y="262" text-anchor="middle" font-size="9">/train</text>
@@ -276,7 +276,7 @@ svg text{font-family:-apple-system,"Helvetica Neue",sans-serif}
  <tr><th>Plan</th><th class="num">Installment</th><th class="num">Total interest</th><th>Assessment</th></tr>
  <tr><td>Daily · 120 days</td><td class="num">฿559 a day</td><td class="num">฿2,068</td><td>Least interest, but over half of a slow week's money kept</td></tr>
  <tr><td>Weekly · 26 weeks</td><td class="num">฿2,625 a week</td><td class="num">฿3,255</td><td>Over half of a slow week's money kept</td></tr>
- <tr style="background:var(--green2)"><td><b>Weekly · 52 weeks ★</b></td><td class="num"><b>฿1,375 a week</b></td><td class="num">฿6,489</td><td><b>Recommended:</b> comfortable, matches near-daily selling</td></tr>
+ <tr style="background:var(--brand2)"><td><b>Weekly · 52 weeks ★</b></td><td class="num"><b>฿1,375 a week</b></td><td class="num">฿6,489</td><td><b>Recommended:</b> comfortable, matches near-daily selling</td></tr>
  <tr><td>Monthly · 6 months</td><td class="num">฿11,442 a month</td><td class="num">฿3,649</td><td>Over half of a slow month's money kept</td></tr>
  <tr><td>Monthly · 12 months</td><td class="num">฿5,990 a month</td><td class="num">฿6,882</td><td>Comfortable, but more interest and off-rhythm</td></tr>
 </table>
