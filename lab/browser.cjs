@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   page.on('request',r=>{if(r.method()==='POST')requests.push(r.postData())})
   page.on('pageerror',e=>console.error(e.message))
   page.setDefaultTimeout(6000)
-  await page.goto('http://127.0.0.1:4173')
+  await page.goto('http://127.0.0.1:4173/lab/index.html')
   await page.check('#consent')
   if(width===375){
    await page.setInputFiles('#file','protected.pdf')

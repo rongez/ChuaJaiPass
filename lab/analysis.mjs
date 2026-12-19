@@ -63,7 +63,7 @@ export function krungsri(pages){
  for(const page of pages){
   const cells=page.flat()
   const summary=cells.some(x=>x.str.trim()==='Total')
-  for(const group of page){
+  for(const [position,group] of page.entries()){
    const col=(lo,hi)=>group.filter(x=>x.transform[4]>=lo&&x.transform[4]<hi).map(x=>x.str.trim()).join(' ')
    const date=col(0,90),code=col(320,349),after=col(246,320)
    const debit=col(90,167),credit=col(167,246)
@@ -83,6 +83,17 @@ export function krungsri(pages){
    const qr=/QR\s*PromptPay/i.test(detail)
    const type=qr?'QR PROMPTPAY':/Transfer/i.test(detail)?'TRANSFER':/Bill Payment/i.test(detail)?'BILL PAYMENT':'UNKNOWN'
    const row=parseLines([date+' '+type+' '+(incoming?'':'-')+(value/100).toFixed(2)]).rows[0]
+   const nearby=page.slice(position+1,position+5)
+   for(const line of nearby){
+    const first=line[0]?.str.trim()||''
+    if(/^\d{2}\//.test(first))break
+    if(/^\d{2}:\d{2}:\d{2}$/.test(first))row.time=first
+    const detail=line.filter(x=>x.transform[4]>=349&&x.transform[4]<490).map(x=>x.str.trim()).join(' ')
+    const ref=detail.match(/From Acc No\.\s*:\s*([0-9xX*-]{4,})/i)
+    if(incoming&&ref)row.senderRef=ref[1]
+   }
+   row.channel=qr?'PP':type==='TRANSFER'?'TRF':type==='BILL PAYMENT'?'BILL':'UNKNOWN'
+   row.bankName='BAY'
    row.candidate=qr&&incoming
    row.masked=type+(incoming?' IN':' OUT')
    row.label=row.initial=6

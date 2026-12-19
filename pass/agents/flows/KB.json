@@ -1,0 +1,7 @@
+{
+  "title": "Cash-flow summary",
+  "options": [
+    "All outgoing amounts reduce retained cash except verified own transfers and excluded duplicates.",
+    "A statement cannot establish unrecorded costs or cash sales."
+  ]
+}

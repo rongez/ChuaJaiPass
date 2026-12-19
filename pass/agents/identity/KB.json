@@ -1,0 +1,7 @@
+{
+  "title": "Identity and transfers",
+  "options": [
+    "Verify both accounts before excluding a mirrored transfer.",
+    "A shared or masked sender reference is not proof of identity."
+  ]
+}

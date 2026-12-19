@@ -1,5 +1,9 @@
 # ChuaJai Pass
 
+## Proposal workflow and business value
+
+Open the [local lender demo](http://127.0.0.1:4173/) after starting the server. See the [walkthrough, model reproduction and limitations](pass/README.md) for the seven-stage workflow, fitted logistic regression, A–D grade and lender economics. The [PDF lab](http://127.0.0.1:4173/lab/index.html) retains the earlier illustrative index. The remaining notes cover the [original CSV demo](http://127.0.0.1:4173/index.html).
+
 Private classroom prototype for reviewing a market stall's gross QR receipts. No LINE OA, OCR, bank, bureau, partner, loan workflow or public deployment.
 
 ## Run

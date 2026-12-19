@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChuaJai Pass · Evidence & lender value</title><link rel="stylesheet" href="/pass/style.css">
+<header><div><strong><i>✓</i> ChuaJai Pass</strong><nav><a href="/lab/index.html">PDF lab</a><a href="/index.html">CSV review</a><button id="reset">Reset</button></nav></div></header>
+<main>
+<div id="intro"><small>NEURALEDGE　 /　 MARKET VENDORS</small>
+<h1>One vendor, three lenders</h1>
+<p>Verify market income once. See how each lender’s workflow changes the value of the same technology.</p></div>
+<section id="start">
+<div class="hero"><small>SYNTHETIC CASE　 /　 01</small><h2>Morning market stall</h2><p>January–March 2026　 ·　 2 accounts　 ·　 168 entries</p><button id="demo" disabled>Open vendor case →</button></div>
+<h3>Private statement review</h3><p>Use fictional data. Files, passwords and corrections stay in the browser. Reset clears this session. Only preset guide IDs reach the server. Cash sales are missing. No lending decision.</p>
+<label><input id="consent" type="checkbox"> I consent to local statement analysis.</label>
+<details><summary>Upload one or more statement PDFs</summary><p>Add each account or month separately with its own password. Use the same account alias across months. Krungsri English savings or signed-amount text PDF only. Up to 100 pages and 8 MiB each, 5,000 entries combined. No scans.</p>
+<form id="upload"><input id="file" type="file" required accept=".pdf" aria-label="PDF"><input id="password" type="password" autocomplete="off" placeholder="Optional PDF password" aria-label="PDF password"><select id="account" aria-label="Account"><option>A</option><option>B</option><option>C</option><option>D</option></select><button id="add" disabled>Add PDF</button></form>
+<p id="files" role="status"></p><button id="process" disabled>Review combined evidence</button> <a href="/lab/protected.pdf" download>Locked example</a> · market123</details>
+<p role="alert" id="error"></p></section>
+<div id="report" hidden>
+<nav class="tabs"><a href="#evidence">01 Evidence</a><a href="#review">02 Review</a><a href="#value">03 Lender value</a><a href="#audit">04 Agents</a><button id="print">Print pack</button></nav>
+<div class="hero" id="evidence"></div>
+<section><small>01　 /　 INCOME EVIDENCE</small><h2>How much stayed with the stall?</h2><div id="months" class="grid"></div>
+<p id="grade"></p><details><summary>Grade formula and limits</summary><p>Money kept = confirmed and likely sales less all paid amounts except own transfers and excluded duplicates. Divide total kept by sales. A requires at least 40% and three consecutive observed months. B starts at 25%, C at 10%, D is below 10%. Missing history at 40% or above holds the grade. Review flags block grading. Partial months may distort results.</p><p>Operating surplus subtracts identified costs and refund debits only. Cash and unrecorded expenses are unknown. This descriptive grade does not predict default or determine an offer.</p></details></section>
+<section id="review"><small>02　 /　 LOGISTIC REGRESSION + HUMAN REVIEW</small><h2>Check the evidence</h2>
+<p id="quality"></p><p>Model confidence relates to the original four-way prediction. A rule or correction can change the final label. Generic QR is insufficient proof of a merchant sale.</p>
+<div class="tools"><select id="filter" aria-label="Show entries"><option value="all">All entries</option><option value="pending">Needs review</option><option value="pp">PromptPay</option><option value="edited">Corrected</option></select><label><input id="thai" type="checkbox"> Thai reasons</label><button id="previous">←</button><span id="page"></span><button id="next">→</button></div>
+<p id="personal"></p><div id="rows"></div>
+<label><input id="verified" type="checkbox"> I checked coverage, labels and missing obligations against the source.</label></section>
+<section id="value"><small>03　 /　 SIEBEL CASE</small><h2>Lender configuration & business value</h2>
+<p>Keep the evidence fixed. Change the time saved, fees, volume and implementation cost to see which lenders recover their investment.</p>
+<div id="fixed"></div><div class="tools"><button id="defaults">Restore assumptions</button><button id="friction">Double integration costs</button><button id="volume">Double volume</button></div>
+<div class="grid" id="lenders"></div><p id="takeaway" aria-live="polite"></p>
+<details><summary>Calculation method and assumptions</summary><p>Review cost per approved loan = minutes × hourly cost ÷ 60 ÷ assumed approval share. Assisted cost adds the fee to remaining labor. First-year net savings = savings per approval × annual approvals − one-time setup. Break-even assumes constant unit savings. No recurring overhead or time discount.</p>
+<p>Example contribution = interest income − assisted cost − funding on half the principal for the term − assumed loss on principal. The loss assumption applies to a fictional portfolio. It is unrelated to this vendor’s grade. All terms are hypothetical. These figures exclude taxes and other operating costs.</p></details></section>
+<section id="audit"><small>04　 /　 WORKFLOW TRACE</small><h2>Agent checks</h2>
+<p id="mode"></p><div id="trace"></div><button id="guides">Run explanation guides</button><div id="notes" aria-live="polite"></div>
+<details><summary>Training evidence and proposal comparison</summary><div id="metrics"></div></details></section></div>
+<div id="appendix"></div><footer>ChuaJai Pass · Private teaching prototype · No bank or bureau connection</footer></main><script type="module" src="/pass/ui.mjs"></script></html>

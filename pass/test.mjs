@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import {classify,probabilities,demo,evidence,economics,label} from './engine.mjs'
+import {guidance} from '../lab/agents.mjs'
+import tests from '../ml/parity.json' with {type:'json'}
+const error=Math.max(...tests.flatMap(x=>probabilities(x.text,x.cat,x.num).map((v,i)=>Math.abs(v-x.p[i]))))
+assert(error<1e-10)
+const rows=demo()
+classify(rows,new Set(['P01']))
+const s=evidence(rows)
+assert.equal(s.grade,'B')
+assert.equal(s.confirmed,5184000)
+assert.equal(s.likely,558000)
+assert.equal(s.kept,2223000)
+assert.equal(label(rows.find(x=>x.sender==='P01')),7)
+assert.equal(rows.filter(r=>r.mirror).length,6)
+assert.equal(evidence(rows,1).grade,'Pending')
+for(const [n,g] of [[40,'A'],[39,'B'],[25,'B'],[24,'C'],[10,'C'],[9,'D']]){
+ const sample=['01','02','03'].flatMap(m=>[{date:'2026-'+m,cents:100,suggested:0},{date:'2026-'+m,cents:n-100,suggested:4}])
+ assert.equal(evidence(sample).grade,g)
+}
+assert.equal(evidence(rows.slice(0,1)).grade,'History needed')
+const v=economics({minutes:20,remaining:0,wage:300,approval:60,fee:80,volume:3000,setup:100000,principal:10000,interest:420,months:4,funding:2,loss:0})
+assert.equal(Math.round(v.manual),167)
+assert.equal(Math.round(v.net),160000)
+assert.equal(v.breakEven,1154)
+for(let id=5;id<12;id++){
+ const g=await guidance(id,{provider:'off'})
+ assert(g.answer&&g.title)
+}
+console.log('Passed · 80 sklearn comparisons, max error',error,'· grade boundaries, aliases, transfers, lender math, seven agent KBs')

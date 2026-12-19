@@ -1,0 +1,155 @@
+import {demo,classify,label,labels,evidence} from './engine.mjs'
+import {readPDF} from '../lab/pdf.mjs'
+import {setup,compare} from './value.mjs'
+const $=id=>document.getElementById(id)
+const cash=n=>(n/100).toLocaleString('en-US',{style:'currency',currency:'THB',currencyDisplay:'narrowSymbol'})
+const pct=n=>(100*n).toFixed(2)+'%'
+const personal=new Set(),senders=new Map(),files=new Set()
+let rows=[],skipped=0,page=0,synthetic=false,bankFiles=0
+$('reset').onclick=()=>location.reload()
+$('print').onclick=()=>window.print()
+window.addEventListener('beforeprint',()=>{
+ const list=$('appendix')
+ list.replaceChildren()
+ for(const r of rows){
+  const line=document.createElement('div')
+  line.textContent=[r.date,r.account,r.sender||'–',cash(r.cents),labels[label(r)],r.override==null?'':'Edited','LR '+r.pred+' '+r.conf.toFixed(3),$('thai').checked?r.thai:r.reason].filter(Boolean).join(' · ')
+  list.append(line)
+ }
+})
+window.addEventListener('afterprint',()=>$('appendix').replaceChildren())
+$('consent').checked=false
+function controls(){
+ $('demo').disabled=!$('consent').checked||!!rows.length
+ $('add').disabled=!$('consent').checked
+ $('process').disabled=!$('consent').checked||!rows.length
+}
+$('consent').onchange=controls
+$('demo').onclick=()=>{synthetic=true;rows=demo();personal.add('P01');start()}
+$('process').onclick=start
+$('upload').onsubmit=async e=>{
+ e.preventDefault()
+ const file=$('file').files[0],password=$('password').value,account=$('account').value
+ $('password').value=''
+ for(const id of ['demo','consent','add','process'])$(id).disabled=true
+ $('error').textContent=''
+ try{
+  if(file.size>8388608)throw Error('PDF exceeds 8 MiB.')
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()))).join('-')
+  if(files.has(hash))throw Error('This PDF has already been added.')
+  const parsed=await readPDF(file,password)
+  if(rows.length+parsed.rows.length>5000)throw Error('Combined review exceeds 5,000 rows.')
+  const key=r=>[r.account,r.date,r.time,r.cents,r.masked].join('|')
+  const prior=new Set(rows.map(key))
+  for(const r of parsed.rows){
+   r.account=account
+   if(prior.has(key(r)))r.duplicate=true
+   if(r.senderRef){
+    if(!senders.has(r.senderRef))senders.set(r.senderRef,'P'+String(senders.size+1).padStart(2,'0'))
+    r.sender=senders.get(r.senderRef)
+    delete r.senderRef
+   }
+   if(!r.bank)r.channel=r.initial===0?'QR':r.initial===2?'REV':'UNKNOWN'
+  }
+  files.add(hash);rows.push(...parsed.rows);skipped+=parsed.skipped||0
+  if(parsed.bank)bankFiles++
+  $('files').textContent=files.size+' PDFs · '+rows.length+' entries · '+bankFiles+' Krungsri files reconciled. Add another file or start review.'
+  $('file').value=''
+ }catch(error){$('error').textContent=error.message}
+ finally{$('consent').disabled=false;controls()}
+}
+function start(){
+ if(!$('consent').checked)return
+ senders.clear()
+ rows.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))
+ classify(rows,personal)
+ $('start').hidden=$('intro').hidden=true;$('report').hidden=false
+ $('verified').checked=false
+ setup();render();metrics();guides()
+}
+function render(){
+ const s=evidence(rows,skipped)
+ const accounts=new Set(rows.map(r=>r.account)).size
+ const metric=(name,v)=>'<div>'+name+'<strong>'+v+'</strong></div>'
+ $('evidence').innerHTML='<small>'+(synthetic?'SYNTHETIC STALL':'LOCAL PDF')+'　 /　 '+accounts+' ACCOUNTS　 /　 '+rows.length+' ENTRIES</small><div class="grid">'+metric('Confirmed sales',cash(s.confirmed))+metric('Likely sales',cash(s.likely))+metric('Indicative grade',s.grade)+'</div>'
+ $('months').innerHTML=s.months.map(m=>'<div class="card"><h3>'+m.key+'</h3>'+Object.entries({confirmed:'Confirmed',likely:'Likely',out:'Paid out',cost:'Business costs',refund:'Refunds',personal:'Personal',debt:'Debt payments',surplus:'Operating surplus',kept:'Money kept'}).map(([k,title])=>'<div class="line">'+title+'<b>'+cash(m[k])+'</b></div>').join('')+'</div>').join('')
+ $('grade').textContent=cash(s.sales)+' sales − '+cash(s.out)+' paid out = '+cash(s.kept)+' kept · '+(s.ratio==null?'No verified sales':pct(s.ratio))+' · Grade '+s.grade+'. '+(s.pending||skipped?'Provisional totals. Uncertain credits excluded. All unresolved debits reduce kept cash.':'Confirm coverage before using the scenario caps.')
+ $('quality').textContent=s.pending+' need review · '+skipped+' unmatched numeric lines · '+rows.filter(r=>r.override!=null).length+' corrections · '+bankFiles+' bank files reconciled. '+(synthetic?'P01 is a fictional personal sender.':'Sender references may be masked or shared. Check identity before excluding a group. Missing sender or time blocks automatic likely sales.')
+ $('personal').textContent='Personal sender exclusions · '+([...personal].join(', ')||'None')
+ $('verified').disabled=!!(skipped||s.pending||!s.sales)
+ compare(s,$('verified').checked&&!$('verified').disabled)
+ const trace=[
+  ['Intake',synthetic?'Two synthetic accounts':files.size+' local files · '+skipped+' unmatched lines'],
+  ['Identity',personal.size+' personal sender aliases · '+rows.filter(r=>r.mirror).length+' mirrored entries'],
+  ['Sales',cash(s.confirmed)+' confirmed · '+cash(s.likely)+' likely'],
+  ['Expenses',cash(s.months.reduce((sum,m)=>sum+m.cost,0))+' identified business costs'],
+  ['Cash flow',cash(s.kept)+' kept over '+s.months.length+' months'],
+  ['Grade',s.grade+' · '+s.pending+' open reviews'],
+  ['Explanation & disputes',rows.filter(r=>r.override!=null).length+' session corrections · '+($('verified').checked?'review confirmed':'awaiting review')]
+ ]
+ $('trace').innerHTML=trace.map(([k,v],i)=>'<p><b>0'+(i+1)+'　'+k+'</b>　'+v+'</p>').join('')
+ ledger()
+}
+function ledger(){
+ const filter=$('filter').value
+ const view=rows.filter(r=>filter==='all'||(filter==='pending'&&label(r)===8)||(filter==='pp'&&r.channel==='PP')||(filter==='edited'&&r.override!=null))
+ page=Math.max(0,Math.min(page,Math.ceil(view.length/10)-1))
+ $('page').textContent=view.length?'Page '+(page+1)+' / '+Math.ceil(view.length/10):'No entries'
+ $('previous').disabled=!page;$('next').disabled=(page+1)*10>=view.length
+ $('rows').replaceChildren()
+ for(const r of view.slice(page*10,page*10+10)){
+  const row=document.createElement('article')
+  const identity=document.createElement('div')
+  identity.textContent=r.date+' '+(r.time||'')+' · '+r.account+' · '+r.masked
+  if(r.sender){
+   const toggle=document.createElement('button')
+   toggle.textContent=r.sender+' × '+r.frequency+(personal.has(r.sender)?' · Remove exclusion':' · Mark personal')
+   toggle.onclick=()=>{
+    if(rows.some(item=>item.sender===r.sender&&item.override!=null)&&!confirm('Changing this sender rule clears manual edits for that sender. Continue?'))return
+    if(personal.has(r.sender))personal.delete(r.sender)
+    else personal.add(r.sender)
+    for(const item of rows)if(item.sender===r.sender)delete item.override
+    classify(rows,personal);changed()
+   }
+   identity.append(document.createElement('br'),toggle)
+  }
+  const middle=document.createElement('div')
+  const select=document.createElement('select')
+  select.setAttribute('aria-label','Label '+(rows.indexOf(r)+1))
+  labels.forEach((name,j)=>{
+   const option=new Option(name,j,false,label(r)===j)
+   option.disabled=j<2?r.cents<0:[4,5,6].includes(j)&&r.cents>0
+   select.add(option)
+  })
+  select.onchange=()=>{r.override=+select.value===r.suggested?undefined:+select.value;changed()}
+  middle.innerHTML='<strong>'+cash(r.cents)+'</strong><br>'
+  middle.append(select)
+  const why=document.createElement('div')
+  why.textContent='LR · '+r.pred.replaceAll('_',' ')+' · '+r.conf.toFixed(3)+' — '+(r.override!=null?($('thai').checked?'ผู้ใช้แก้ไขรายการ · ':'Edited · '):'')+($('thai').checked?r.thai:r.reason)
+  row.append(identity,middle,why);$('rows').append(row)
+ }
+}
+function changed(){$('verified').checked=false;render()}
+$('verified').onchange=render
+$('filter').onchange=()=>{page=0;ledger()}
+$('thai').onchange=ledger
+$('previous').onclick=()=>{page--;ledger()}
+$('next').onclick=()=>{page++;ledger()}
+async function metrics(){
+ const values=await Promise.all(['base','stress'].map(k=>fetch('/ml/'+k+'.json').then(r=>r.json())))
+ $('metrics').innerHTML='<p>Synthetic, unseen vendors V28–39 in October–November. Stress model used in this browser. These figures evaluate the four-class model before app-specific rules and manual corrections.</p><table><tr><th>Dataset</th><th>Method</th><th>Macro-F1</th><th>False sale value</th><th>Median monthly error</th></tr>'+values.map((d,i)=>['rules','logreg','logreg_abstain_0.7'].map((key,j)=>'<tr><td>'+(i?'Stress':'Standard')+'</td><td>'+['Rules','Logistic','Below 0.70 held'][j]+'</td><td>'+d[key].macro_f1+'</td><td>'+pct(d[key].false_sale_amount_share)+'</td><td>'+pct(d[key].monthly_abs_err_median)+'</td></tr>').join('')).join('')+'</table><p>Stress review misses the 5% monthly target. Held entries await review. Results differ from proposal Table 3. This test does not validate borrower risk or live bank performance.</p>'
+}
+async function guides(){
+ $('guides').disabled=true;$('notes').replaceChildren()
+ for(let id=5;id<12;id++){
+  const p=document.createElement('p');$('notes').append(p);p.textContent='Preparing reminder…'
+  try{
+   const res=await fetch('/agent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+   const x=await res.json()
+   p.textContent=x.title+' · '+x.mode+' — '+x.answer
+  }catch{p.textContent='Guide temporarily unavailable.'}
+ }
+ $('guides').disabled=false
+}
+$('guides').onclick=guides
+fetch('/mode').then(r=>r.json()).then(x=>$('mode').textContent=x.mode+' selects fixed reminders for seven steps. Calculations and bilingual row reasons run locally. Only guide IDs leave the tab.')

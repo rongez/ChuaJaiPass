@@ -24,6 +24,7 @@ async function load(sample){
   $('file').value=''
   $('checked').checked=false
   rows.forEach((r,i)=>{
+   delete r.senderRef
    const row=document.createElement('article')
    row.innerHTML='<div></div><strong></strong><select aria-label="Entry '+(i+1)+'"></select><div></div>'
    row.children[0].textContent='#'+(i+1)+' · '+r.date+' · '+r.masked

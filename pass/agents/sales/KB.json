@@ -1,0 +1,7 @@
+{
+  "title": "Sales classification",
+  "options": [
+    "Distinguish merchant QR from personal PromptPay. Check uncertain receipts.",
+    "Keep likely sales separate from confirmed merchant receipts."
+  ]
+}

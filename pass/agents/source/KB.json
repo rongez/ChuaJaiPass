@@ -1,0 +1,7 @@
+{
+  "title": "Statement intake",
+  "options": [
+    "Verify statement dates, signs and opening balance.",
+    "Check for missing pages and overlapping statements before combining accounts."
+  ]
+}

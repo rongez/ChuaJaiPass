@@ -1,0 +1,85 @@
+{
+  "note": "SYNTHETIC-DEMO results; not evidence of real-world performance",
+  "rows_total": 108131,
+  "rows_train": 50146,
+  "rows_test": 10704,
+  "split": "train V00-V27 Jun-Sep 2026; test unseen V28-V39 Oct-Nov 2026",
+  "rules": {
+    "macro_f1": 0.9117,
+    "accuracy": 0.9485,
+    "per_class": {
+      "sale": {
+        "precision": 0.9986,
+        "recall": 0.9447,
+        "support": 9737
+      },
+      "own_transfer": {
+        "precision": 0.9189,
+        "recall": 1.0,
+        "support": 170
+      },
+      "refund_reversal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 101
+      },
+      "other": {
+        "precision": 0.5663,
+        "recall": 0.9813,
+        "support": 696
+      }
+    },
+    "false_sale_amount_share": 0.00291,
+    "false_sale_rows": 13,
+    "monthly_abs_err_median": 0.0519,
+    "monthly_abs_err_max": 0.113,
+    "monthly_signed_err_mean": -0.0502,
+    "review_rate": 0.0,
+    "vendor_months": 24
+  },
+  "logreg": {
+    "macro_f1": 0.9922,
+    "accuracy": 0.9962,
+    "per_class": {
+      "sale": {
+        "precision": 0.9992,
+        "recall": 0.9966,
+        "support": 9737
+      },
+      "own_transfer": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 170
+      },
+      "refund_reversal": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 101
+      },
+      "other": {
+        "precision": 0.9542,
+        "recall": 0.9885,
+        "support": 696
+      }
+    },
+    "false_sale_amount_share": 0.00162,
+    "false_sale_rows": 8,
+    "monthly_abs_err_median": 0.0046,
+    "monthly_abs_err_max": 0.0255,
+    "monthly_signed_err_mean": -0.0065,
+    "review_rate": 0.0,
+    "vendor_months": 24,
+    "brier_multiclass": 0.0075,
+    "ece_top_label": 0.00618
+  },
+  "logreg_abstain_0.7": {
+    "false_sale_amount_share": 0.00105,
+    "false_sale_rows": 6,
+    "monthly_abs_err_median": 0.0182,
+    "monthly_abs_err_max": 0.0492,
+    "monthly_signed_err_mean": -0.018,
+    "review_rate": 0.0073,
+    "vendor_months": 24,
+    "macro_f1": 0.9938
+  }
+}

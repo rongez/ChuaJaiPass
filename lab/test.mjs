@@ -22,7 +22,7 @@ for(let id=0;id<5;id++){
  assert(request.includes(x.title)&&!request.includes('market123'))
  assert.match(x.mode,/Ollama/)
 }
-await assert.rejects(guidance(5))
+await assert.rejects(guidance(12))
 console.log('Parser, labels, cash flow, terms and five agent contracts passed')
 import {krungsri} from './analysis.mjs'
 const cell=(x,str)=>({transform:[0,0,0,0,x],str})
