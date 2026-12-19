@@ -1,11 +1,12 @@
 // Cash flow views for the charts: where money came from, where it went, and weekly buys vs sells.
 // Runs in the browser and in Node. No I/O. Duplicates (label 9) are never counted.
-import {label} from './classifier.mjs'
+import {label,labels} from './classifier.mjs'
 
-// Groups in fixed order. A group keeps its key (and chart colour) in both directions.
+// Pie slices in fixed order (at most eight per pie, so the colours stay distinct). A slice keeps its key
+// (and colour) in both pies. Every label id appears in exactly one slice per direction; byCategory() has the detail.
 export const GROUPS=Object.freeze({
- in:[['sale','Sales',[0,1]],['capital','Capital in',[10]],['own','Own transfer',[2]],['refund','Refund',[3]],['other','Other',[5,6,7]],['review','Needs review',[8]]],
- out:[['stock','Buy stock',[4]],['own','Own transfer',[2]],['personal','Personal',[5]],['debt','Debt payment',[6]],['refund','Refund',[3]],['other','Other',[7,0,1,10]],['review','Needs review',[8]]]
+ in:[['sale','Sales',[0,1]],['capital','Capital & loans',[10,11]],['salary','Salary',[12]],['income','Other income',[13,14,15]],['own','Own transfer',[2]],['other','Other',[3,7,4,5,6,16,17,18,19,20,21,22,23,24]],['review','Needs review',[8]]],
+ out:[['stock','Buy stock',[4]],['running','Running costs',[16,17,18,19,20,21,22]],['cash','Cash withdrawal',[24]],['debt','Debt payment',[6]],['personal','Personal',[5]],['own','Own transfer',[2]],['other','Other',[3,7,23,0,1,10,11,12,13,14,15]],['review','Needs review',[8]]]
 })
 
 // {in:[{key,name,cents,share}], out:[...], totalIn, totalOut}; cents are positive; empty groups dropped.
@@ -46,4 +47,17 @@ export function weekly(rows){
   const k=d.toISOString().slice(0,10);out.push(map.get(k)||{week:k,sell:0,buy:0})
  }
  return out
+}
+
+// Every category with money in it, largest first: {in:[{id,name,cents,share}], out:[...]}. Duplicates excluded.
+export function byCategory(rows){
+ const out={in:new Map(),out:new Map()}
+ for(const r of rows){
+  const l=label(r)
+  if(l===9||!r.cents)continue
+  const m=out[r.cents>0?'in':'out']
+  m.set(l,(m.get(l)||0)+Math.abs(r.cents))
+ }
+ const list=m=>{const total=[...m.values()].reduce((a,b)=>a+b,0);return [...m].map(([id,cents])=>({id,name:labels[id],cents,share:total?cents/total:0})).sort((a,b)=>b.cents-a.cents)}
+ return {in:list(out.in),out:list(out.out)}
 }

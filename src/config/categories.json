@@ -1,0 +1,652 @@
+{
+ "_comment": "Statement categories for a fresh-market seller. 'id' is stored in overrides and label files: append only, never renumber. 'train' is the model class. 'kind' tells the evidence code how to count it: sale, income (money in that is not a sale), transfer, refund, stock, cost (running cost of the stall), debt, personal, tax, cash, other, review, duplicate. 'words' are case-insensitive regular expressions (JavaScript and Python syntax) that decide the category as a rule; 'channels' are bank channel codes. 'examples' are statement wordings used to generate training lines; 'baht' is their usual range. Keep this file the single source: src/domain/classifier.mjs, ml/own/weak_labels.py and ml/own/train.py all read it.",
+ "categories": [
+  {
+   "id": 0,
+   "en": "Confirmed sale",
+   "th": "ยอดขาย (ยืนยันแล้ว)",
+   "dir": "in",
+   "kind": "sale",
+   "train": "sale"
+  },
+  {
+   "id": 1,
+   "en": "Likely sale",
+   "th": "ยอดขาย",
+   "dir": "in",
+   "kind": "sale",
+   "train": "sale"
+  },
+  {
+   "id": 2,
+   "en": "Own transfer",
+   "th": "โอนระหว่างบัญชีตนเอง",
+   "dir": "both",
+   "kind": "transfer",
+   "train": "own_transfer"
+  },
+  {
+   "id": 3,
+   "en": "Refund",
+   "th": "คืนเงิน",
+   "dir": "both",
+   "kind": "refund",
+   "train": "refund_reversal"
+  },
+  {
+   "id": 4,
+   "en": "Buy stock",
+   "th": "ซื้อสินค้ามาขาย",
+   "dir": "out",
+   "kind": "stock",
+   "train": "stock_purchase"
+  },
+  {
+   "id": 5,
+   "en": "Personal",
+   "th": "ค่าใช้จ่ายส่วนตัว",
+   "dir": "out",
+   "kind": "personal",
+   "train": "personal",
+   "words": [
+    "HOUSEHOLD",
+    "SCHOOL",
+    "TUITION",
+    "HOSPITAL",
+    "ค่าใช้จ่ายส่วนตัว",
+    "ค่าเทอม",
+    "โรงพยาบาล",
+    "ค่าเล่าเรียน"
+   ],
+   "examples": [
+    "HOUSEHOLD",
+    "SCHOOL FEE",
+    "HOSPITAL PAYMENT",
+    "ค่าเทอมลูก",
+    "ค่าใช้จ่ายส่วนตัว",
+    "โรงพยาบาล"
+   ],
+   "baht": [
+    200,
+    8000
+   ]
+  },
+  {
+   "id": 6,
+   "en": "Debt payment",
+   "th": "ชำระหนี้",
+   "dir": "out",
+   "kind": "debt",
+   "train": "debt_payment",
+   "channels": [
+    "LNP"
+   ],
+   "words": [
+    "LOAN PAYMENT",
+    "LOAN REPAY",
+    "INSTALL?MENT",
+    "CREDIT CARD",
+    "ชำระหนี้",
+    "ผ่อนชำระ",
+    "ค่างวด",
+    "บัตรเครดิต",
+    "ชำระสินเชื่อ"
+   ],
+   "examples": [
+    "LOAN PAYMENT",
+    "INSTALLMENT",
+    "CREDIT CARD PAYMENT",
+    "ชำระหนี้",
+    "ผ่อนชำระ",
+    "ค่างวดรถ",
+    "ชำระบัตรเครดิต",
+    "ชำระสินเชื่อ"
+   ],
+   "baht": [
+    500,
+    15000
+   ]
+  },
+  {
+   "id": 7,
+   "en": "Other",
+   "th": "อื่น ๆ",
+   "dir": "both",
+   "kind": "other",
+   "train": "other"
+  },
+  {
+   "id": 8,
+   "en": "Review",
+   "th": "ต้องตรวจสอบ",
+   "dir": "both",
+   "kind": "review"
+  },
+  {
+   "id": 9,
+   "en": "Duplicate",
+   "th": "รายการซ้ำ",
+   "dir": "both",
+   "kind": "duplicate"
+  },
+  {
+   "id": 10,
+   "en": "Capital in",
+   "th": "เงินทุนเข้า",
+   "dir": "in",
+   "kind": "income",
+   "train": "capital_in",
+   "words": [
+    "OWNER CAPITAL",
+    "CAPITAL INJECTION",
+    "เงินทุน",
+    "ลงทุนเพิ่ม"
+   ],
+   "examples": [
+    "OWNER CAPITAL",
+    "CAPITAL INJECTION",
+    "เงินทุน",
+    "ลงทุนเพิ่ม"
+   ],
+   "baht": [
+    10000,
+    100000
+   ]
+  },
+  {
+   "id": 11,
+   "en": "Loan received",
+   "th": "เงินกู้เข้า",
+   "dir": "in",
+   "kind": "income",
+   "train": "loan_in",
+   "channels": [
+    "LN"
+   ],
+   "words": [
+    "LOAN DISBURSE",
+    "LOAN PROCEEDS",
+    "LOAN DRAWDOWN",
+    "เงินกู้",
+    "สินเชื่อเข้า",
+    "รับเงินสินเชื่อ",
+    "เบิกสินเชื่อ"
+   ],
+   "examples": [
+    "LOAN DISBURSEMENT",
+    "LOAN PROCEEDS",
+    "รับเงินกู้",
+    "รับเงินสินเชื่อ",
+    "เบิกสินเชื่อ",
+    "เงินกู้ธนาคารออมสิน"
+   ],
+   "baht": [
+    5000,
+    100000
+   ]
+  },
+  {
+   "id": 12,
+   "en": "Salary received",
+   "th": "เงินเดือน",
+   "dir": "in",
+   "kind": "income",
+   "train": "salary",
+   "channels": [
+    "SAL"
+   ],
+   "words": [
+    "PAYROLL",
+    "SALARY",
+    "เงินเดือน",
+    "ค่าจ้าง(?!พนักงาน)"
+   ],
+   "examples": [
+    "PAYROLL",
+    "SALARY",
+    "เงินเดือน",
+    "รับเงินเดือน",
+    "SALARY PAYMENT",
+    "ค่าจ้างรายเดือน"
+   ],
+   "baht": [
+    9000,
+    30000
+   ]
+  },
+  {
+   "id": 13,
+   "en": "Rental income",
+   "th": "รายได้ค่าเช่า",
+   "dir": "in",
+   "kind": "income",
+   "train": "rental_income",
+   "words": [
+    "RENT(AL)? (IN|INCOME|RECEIVED)",
+    "รับค่าเช่า",
+    "รายได้ค่าเช่า"
+   ],
+   "examples": [
+    "RENTAL INCOME",
+    "RENT RECEIVED",
+    "รับค่าเช่า",
+    "รายได้ค่าเช่าห้อง",
+    "รับค่าเช่าบ้าน"
+   ],
+   "baht": [
+    2000,
+    15000
+   ]
+  },
+  {
+   "id": 14,
+   "en": "Government support",
+   "th": "เงินช่วยเหลือจากรัฐ",
+   "dir": "in",
+   "kind": "income",
+   "train": "gov_support",
+   "words": [
+    "WELFARE",
+    "SUBSIDY",
+    "GOV(ERNMENT)? (SUPPORT|AID|PAYMENT)",
+    "เงินช่วยเหลือ",
+    "เงินอุดหนุน",
+    "เบี้ยยังชีพ",
+    "บัตรสวัสดิการ",
+    "เงินเยียวยา",
+    "กรมบัญชีกลาง"
+   ],
+   "examples": [
+    "WELFARE CARD",
+    "GOVERNMENT SUPPORT",
+    "เงินช่วยเหลือ",
+    "เงินอุดหนุน",
+    "เบี้ยยังชีพผู้สูงอายุ",
+    "บัตรสวัสดิการแห่งรัฐ",
+    "เงินเยียวยา",
+    "กรมบัญชีกลาง"
+   ],
+   "baht": [
+    300,
+    5000
+   ]
+  },
+  {
+   "id": 15,
+   "en": "Interest received",
+   "th": "ดอกเบี้ยรับ",
+   "dir": "in",
+   "kind": "income",
+   "train": "interest",
+   "channels": [
+    "INT"
+   ],
+   "words": [
+    "INTEREST",
+    "DIVIDEND",
+    "ดอกเบี้ย",
+    "ปันผล"
+   ],
+   "examples": [
+    "INTEREST",
+    "INTEREST CREDIT",
+    "ดอกเบี้ยเงินฝาก",
+    "ดอกเบี้ย",
+    "DIVIDEND",
+    "เงินปันผล"
+   ],
+   "baht": [
+    1,
+    500
+   ]
+  },
+  {
+   "id": 16,
+   "en": "Stall / shop rent",
+   "th": "ค่าเช่าแผง/ร้าน",
+   "dir": "out",
+   "kind": "cost",
+   "train": "rent",
+   "words": [
+    "RENT",
+    "STALL FEE",
+    "ค่าเช่า",
+    "ค่าแผง",
+    "ค่าที่"
+   ],
+   "examples": [
+    "STALL RENT",
+    "SHOP RENT",
+    "RENT PAYMENT",
+    "ค่าเช่าแผง",
+    "ค่าแผงตลาด",
+    "ค่าที่",
+    "ค่าเช่าร้าน"
+   ],
+   "baht": [
+    500,
+    10000
+   ]
+  },
+  {
+   "id": 17,
+   "en": "Staff wages",
+   "th": "ค่าจ้างลูกจ้าง",
+   "dir": "out",
+   "kind": "cost",
+   "train": "wages",
+   "words": [
+    "WAGES?",
+    "STAFF",
+    "EMPLOYEE",
+    "ค่าแรง",
+    "ค่าจ้าง",
+    "ลูกจ้าง"
+   ],
+   "examples": [
+    "STAFF WAGES",
+    "WAGE PAYMENT",
+    "EMPLOYEE PAY",
+    "ค่าแรง",
+    "ค่าจ้างลูกจ้าง",
+    "ค่าแรงรายวัน"
+   ],
+   "baht": [
+    300,
+    12000
+   ]
+  },
+  {
+   "id": 18,
+   "en": "Utilities & phone",
+   "th": "ค่าน้ำ ค่าไฟ ค่าโทรศัพท์",
+   "dir": "out",
+   "kind": "cost",
+   "train": "utilities",
+   "channels": [],
+   "words": [
+    "ELECTRIC",
+    "\\bMEA\\b",
+    "\\bPEA\\b",
+    "\\bPWA\\b",
+    "WATER",
+    "INTERNET",
+    "BROADBAND",
+    "MOBILE",
+    "\\bAIS\\b",
+    "\\bTRUE\\b",
+    "\\bDTAC\\b",
+    "\\b3BB\\b",
+    "ค่าไฟ",
+    "ค่าน้ำ",
+    "ประปา",
+    "การไฟฟ้า",
+    "โทรศัพท์",
+    "อินเทอร์เน็ต",
+    "บรอดแบนด์",
+    "ไฟเบอร์"
+   ],
+   "examples": [
+    "BILL PAYMENT PEA",
+    "MEA ELECTRICITY",
+    "PWA WATER",
+    "AIS MOBILE",
+    "TRUE INTERNET",
+    "3BB BROADBAND",
+    "ค่าไฟฟ้า",
+    "ค่าน้ำประปา",
+    "ชำระบิล การไฟฟ้า",
+    "ชำระค่าบริการ อินเทอร์เน็ต",
+    "ค่าโทรศัพท์"
+   ],
+   "baht": [
+    100,
+    3000
+   ]
+  },
+  {
+   "id": 19,
+   "en": "Market & bank fees",
+   "th": "ค่าธรรมเนียม",
+   "dir": "out",
+   "kind": "cost",
+   "train": "fees",
+   "channels": [
+    "FEE"
+   ],
+   "words": [
+    "\\bFEES?\\b",
+    "CHARGE",
+    "COMMISSION",
+    "ค่าธรรมเนียม",
+    "ค่าส่วนกลาง",
+    "ค่าขยะ",
+    "ค่าบริการตลาด",
+    "นิติบุคคล"
+   ],
+   "examples": [
+    "SERVICE FEE",
+    "BANK CHARGE",
+    "MARKET FEE",
+    "ค่าธรรมเนียม",
+    "ค่าธรรมเนียมบริการ",
+    "ค่าส่วนกลางตลาด",
+    "ค่าขยะ",
+    "ค่าบริการตลาด"
+   ],
+   "baht": [
+    10,
+    1500
+   ]
+  },
+  {
+   "id": 20,
+   "en": "Transport & fuel",
+   "th": "ค่าขนส่งและน้ำมัน",
+   "dir": "out",
+   "kind": "cost",
+   "train": "transport",
+   "words": [
+    "\\bPTT\\b",
+    "BANGCHAK",
+    "\\bSHELL\\b",
+    "ESSO",
+    "\\bCALTEX\\b",
+    "FUEL",
+    "PETROL",
+    "GRAB",
+    "LALAMOVE",
+    "LINEMAN",
+    "DELIVERY",
+    "TAXI",
+    "น้ำมัน",
+    "ค่ารถ",
+    "ขนส่ง",
+    "ค่าส่งของ",
+    "ปั๊ม",
+    "KERRY",
+    "FLASH EXPRESS",
+    "J&T",
+    "THAILAND POST",
+    "\\bEMS\\b",
+    "ไปรษณีย์"
+   ],
+   "examples": [
+    "PTT STATION",
+    "BANGCHAK FUEL",
+    "SHELL",
+    "GRAB",
+    "LALAMOVE",
+    "DELIVERY FEE",
+    "ค่าน้ำมัน",
+    "ค่ารถขนของ",
+    "ค่าขนส่ง",
+    "ปั๊มน้ำมัน",
+    "KERRY EXPRESS",
+    "FLASH EXPRESS",
+    "J&T EXPRESS",
+    "ไปรษณีย์ไทย"
+   ],
+   "baht": [
+    100,
+    3000
+   ]
+  },
+  {
+   "id": 21,
+   "en": "Packaging & supplies",
+   "th": "บรรจุภัณฑ์และของใช้",
+   "dir": "out",
+   "kind": "cost",
+   "train": "packaging",
+   "words": [
+    "PACKAG",
+    "PLASTIC BAG",
+    "\\bBOX(ES)?\\b",
+    "\\bICE\\b",
+    "\\bGAS\\b",
+    "LPG",
+    "ถุง",
+    "กล่อง",
+    "บรรจุภัณฑ์",
+    "น้ำแข็ง",
+    "แก๊ส",
+    "ถ่าน"
+   ],
+   "examples": [
+    "PACKAGING",
+    "PLASTIC BAGS",
+    "FOOD BOXES",
+    "ICE",
+    "LPG GAS",
+    "ค่าถุงพลาสติก",
+    "กล่องอาหาร",
+    "บรรจุภัณฑ์",
+    "ค่าน้ำแข็ง",
+    "ค่าแก๊ส",
+    "ถ่านหุงต้ม"
+   ],
+   "baht": [
+    50,
+    2500
+   ]
+  },
+  {
+   "id": 22,
+   "en": "Equipment & repairs",
+   "th": "อุปกรณ์และซ่อมแซม",
+   "dir": "out",
+   "kind": "cost",
+   "train": "equipment",
+   "words": [
+    "EQUIPMENT",
+    "REPAIR",
+    "HOMEPRO",
+    "GLOBAL HOUSE",
+    "THAI WATSADU",
+    "อุปกรณ์",
+    "ซ่อม",
+    "ตู้เย็น",
+    "เครื่องชั่ง"
+   ],
+   "examples": [
+    "EQUIPMENT",
+    "REPAIR SERVICE",
+    "HOMEPRO",
+    "GLOBAL HOUSE",
+    "ซื้ออุปกรณ์",
+    "ค่าซ่อม",
+    "ตู้แช่",
+    "เครื่องชั่ง"
+   ],
+   "baht": [
+    300,
+    20000
+   ]
+  },
+  {
+   "id": 23,
+   "en": "Tax",
+   "th": "ภาษี",
+   "dir": "out",
+   "kind": "tax",
+   "train": "tax",
+   "channels": [
+    "WHT"
+   ],
+   "words": [
+    "\\bTAX\\b",
+    "WITHHOLDING",
+    "REVENUE DEP",
+    "ภาษี",
+    "สรรพากร"
+   ],
+   "examples": [
+    "WITHHOLDING TAX",
+    "TAX PAYMENT",
+    "REVENUE DEPT",
+    "ภาษีหัก ณ ที่จ่าย",
+    "หักภาษีดอกเบี้ย",
+    "ชำระภาษี",
+    "กรมสรรพากร"
+   ],
+   "baht": [
+    1,
+    5000
+   ]
+  },
+  {
+   "id": 24,
+   "en": "Cash withdrawal",
+   "th": "ถอนเงินสด",
+   "dir": "out",
+   "kind": "cash",
+   "train": "cash_withdrawal",
+   "channels": [
+    "ATW",
+    "ATM"
+   ],
+   "words": [
+    "\\bATM\\b",
+    "CASH WITHDRAW",
+    "ถอนเงิน",
+    "ถอนเงินสด"
+   ],
+   "examples": [
+    "ATM WITHDRAWAL",
+    "CASH WITHDRAWAL",
+    "ถอนเงิน ATM",
+    "ถอนเงินสด",
+    "ถอนเงินสด ATM"
+   ],
+   "baht": [
+    100,
+    10000
+   ]
+  }
+ ],
+ "match_order": {
+  "in": [
+   11,
+   12,
+   13,
+   14,
+   15,
+   10
+  ],
+  "out": [
+   5,
+   6,
+   23,
+   20,
+   16,
+   19,
+   24,
+   17,
+   21,
+   22,
+   18
+  ]
+ },
+ "_comment_match_order": "Rule order per direction: the first category whose words or channel match wins. Specific before generic (bill payment last)."
+}

@@ -4,6 +4,7 @@ import bundled from '../../ml/model.mjs'
 // The model in use. useModel() swaps in a freshly trained one without reloading the page.
 let model=bundled
 import {CAPITAL_RULE} from '../config/policy.mjs'
+import spec from '../config/categories.json' with {type:'json'}
 
 // Tum's own classifier (ml/own/train.py). Mirrors its features exactly: keep both in step.
 const band=(v,edges,names)=>{for(let i=0;i<edges.length;i++)if(v<edges[i])return names[i];return names.at(-1)}
@@ -54,8 +55,24 @@ export function useModel(m){
  if(!m||!Array.isArray(m.weights)||!m.words||!m.classes)throw Error('Not a ChuaJai model')
  model=m;Object.assign(modelInfo,info(m))
 }
-// Index is stored in overrides and exports: append only. 4 Business cost = buying stock for sale. 10 Capital in = owner money, family money or a loan.
-export const labels=['Confirmed sale','Likely sale','Own transfer','Refund','Business cost','Personal','Debt payment','Other','Review','Duplicate','Capital in']
+// Categories live in src/config/categories.json. The index is stored in overrides and label files: append only.
+export const CATEGORIES=spec.categories
+export const labels=CATEGORIES.map(c=>c.en)
+export const thaiLabels=CATEGORIES.map(c=>c.th)
+// Which label a model class becomes (sale → Likely sale; the app keeps Confirmed sale for the merchant QR channel).
+export const CLASS_LABEL=Object.freeze(Object.fromEntries(CATEGORIES.filter(c=>c.train&&c.id!==0).map(c=>[c.train,c.id])))
+const WORDS=new Map(CATEGORIES.filter(c=>c.words).map(c=>[c.id,new RegExp(c.words.join('|'),'i')]))
+// First category (spec.match_order) whose channel code or words match, or null.
+export function ruleCategory(text,cents,channel=''){
+ for(const id of spec.match_order[cents>0?'in':'out']){
+  const c=CATEGORIES[id]
+  if(channel&&c.channels?.includes(channel))return id
+  if(WORDS.get(id)?.test(text))return id
+ }
+ return null
+}
+// A label fits a line when its direction matches (used to grey out choices).
+export const fits=(id,cents)=>CATEGORIES[id].dir==='both'||(CATEGORIES[id].dir==='in')===(cents>0)
 
 const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),n=s.length;return (s[n>>1]+s[(n-1)>>1])/2}
 // Tum's rule for "unusually large": same numbers as ml/own/weak_labels.py.
@@ -66,8 +83,6 @@ export function isCapital(cents,typical){
  return rel>=CAPITAL_RULE.rel||(baht%1000===0&&rel>=CAPITAL_RULE.relRound)
 }
 const OWN_WORDS=/\bSELF\b|\bOWN\b|โอนเอง|บัญชีตนเอง|ระหว่างบัญชี/
-const NOT_CUSTOMER=/เงินเดือน|PAYROLL|SALARY|ดอกเบี้ย|INTEREST|ปันผล|DIVIDEND/
-const LOAN_IN=/LOAN DISBURSE|LOAN PROCEEDS|เงินกู้|สินเชื่อเข้า/
 export function classify(rows,personal=new Set()){
  const contacts=new Map(),pairs=new Map()
  // The statement's typical credit: the reference for "unusually large" money in.
@@ -105,19 +120,16 @@ export function classify(rows,personal=new Set()){
   else if(r.mirror)decision(8,'Opposite flow on another account within five minutes. Verify ownership.','พบยอดตรงกันต่างบัญชีภายในห้านาที โปรดยืนยัน')
   else if(sure&&m.pred==='refund_reversal')decision(3,'Refund wording'+said,'แบบจำลองของคุณคาดว่าเป็นการคืนเงิน')
   else if(sure&&m.pred==='own_transfer')decision(2,'Own-transfer wording'+said+' · check it is your account','แบบจำลองของคุณคาดว่าเป็นการโอนระหว่างบัญชีตนเอง')
-  else if(credit){
-   if(channel==='QRM')decision(0,'Merchant QR channel','รับเงินผ่านคิวอาร์ร้านค้า')
-   else if(['INT'].includes(channel)||NOT_CUSTOMER.test(text))decision(7,'Interest or salary, not a customer payment','ดอกเบี้ยหรือเงินเดือน ไม่ใช่เงินจากลูกค้า')
-   else if(channel==='LN'||LOAN_IN.test(text))decision(10,'Loan money in, not a sale','เงินกู้เข้า ไม่ใช่ยอดขาย')
-   else if(isCapital(r.cents,typical))decision(10,'Much larger than your usual money in (typical '+Math.round(typical).toLocaleString('en-US')+' THB). Counted as capital, not a sale.','ยอดเงินเข้าสูงกว่าปกติมาก ถือเป็นเงินทุน ไม่ใช่ยอดขาย')
-   else if(sure&&m.pred==='capital_in')decision(10,'Capital wording'+said,'แบบจำลองของคุณคาดว่าเป็นเงินทุน')
-   else if(sure&&m.pred==='other')decision(7,'Not a customer payment'+said,'แบบจำลองของคุณคาดว่าไม่ใช่เงินจากลูกค้า')
-   else decision(1,'Money in is counted as a sale'+(m.coverage>=.5?said:''),'เงินเข้านับเป็นยอดขาย',!(sure&&m.pred==='sale'))
-  }else{
-   if([3,4,5].includes(r.initial))decision(r.initial+1,'Expense wording','รายจ่ายตามคำอธิบาย')
-   else if(/HOUSEHOLD|SCHOOL|ค่าใช้จ่ายส่วนตัว/.test(text))decision(5,'Household spending','ค่าใช้จ่ายส่วนตัว')
-   else if(/LOAN PAYMENT|INSTALLMENT|ชำระหนี้|ผ่อน|บัตรเครดิต|CREDIT CARD/.test(text))decision(6,'Loan or card payment','ชำระหนี้')
-   else if(sure&&m.pred==='other')decision(7,'Bill, fee or cash withdrawal'+said,'ค่าบริการ ค่าธรรมเนียม หรือถอนเงินสด')
+  else{
+   const rule=ruleCategory(text,r.cents,channel)
+   const cat=id=>CATEGORIES[id]
+   const fromModel=sure?CLASS_LABEL[m.pred]:undefined
+   if(credit&&channel==='QRM')decision(0,'Merchant QR channel','รับเงินผ่านคิวอาร์ร้านค้า')
+   else if(rule!=null)decision(rule,cat(rule).en+' wording','ข้อความตรงกับหมวด '+cat(rule).th)
+   else if(credit&&isCapital(r.cents,typical))decision(10,'Much larger than your usual money in (typical '+Math.round(typical).toLocaleString('en-US')+' THB). Counted as capital, not a sale.','ยอดเงินเข้าสูงกว่าปกติมาก นับเป็นเงินทุน ไม่ใช่ยอดขาย')
+   else if(fromModel!=null&&fromModel!==1&&fromModel!==4&&fits(fromModel,r.cents))decision(fromModel,cat(fromModel).en+said,'แบบจำลองของคุณคาดว่าเป็น '+cat(fromModel).th)
+   else if(credit)decision(1,'Money in is counted as a sale'+(m.coverage>=.5?said:''),'เงินเข้านับเป็นยอดขาย',!(sure&&m.pred==='sale'))
+   else if([3,4,5].includes(r.initial))decision(r.initial+1,'Expense wording','รายจ่ายตามคำอธิบาย')
    else decision(4,'Money out is counted as buying stock'+(m.coverage>=.5?said:''),'เงินออกนับเป็นการซื้อสินค้า',!(sure&&m.pred==='stock_purchase'))
   }
  }

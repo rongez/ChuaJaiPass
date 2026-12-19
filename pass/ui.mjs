@@ -1,6 +1,6 @@
 import {initialize,update,inspect} from '../v4/client.mjs'
 import {localize} from '../v4/lang.mjs'
-import {classify,label,labels,modelInfo,useModel} from '../src/domain/classifier.mjs'
+import {classify,label,labels,thaiLabels,modelInfo,useModel,fits} from '../src/domain/classifier.mjs'
 import {evidence,handoff,trainingCSV,labelLine} from '../src/domain/evidence.mjs'
 import {drawCashflow} from './charts.mjs'
 import {assess,explain,MODULE_NAMES} from '../src/engine/index.mjs'
@@ -123,15 +123,14 @@ function render(){
   thai.textContent=(/^[ABCD]$/.test(s.grade)?'เกรด '+s.grade+' · เงินคงเหลือ '+pct(s.ratio)+' ของยอดขาย':'กรุณาตรวจสอบรายการและประวัติยอดขายเพิ่มเติม')+' · ผู้ให้กู้เป็นผู้พิจารณาอนุมัติสินเชื่อเท่านั้น'
   $('handoff').append(thai)
  }
- $('months').innerHTML=s.months.map(m=>'<div class="card"><h3>'+m.key+'</h3>'+Object.entries({confirmed:'Confirmed',likely:'Likely',sales:'Total sales',out:'Paid out',cost:'Business costs',refund:'Refunds',personal:'Personal',debt:'Debt payments',surplus:'Operating surplus',kept:'Money kept'}).map(([k,title])=>'<div class="line">'+title+'<b>'+cash(m[k])+'</b></div>').join('')+'</div>').join('')
+ $('months').innerHTML=s.months.map(m=>'<div class="card"><h3>'+m.key+'</h3>'+Object.entries({confirmed:'Confirmed',likely:'Likely',sales:'Total sales',income:'Other money in (not sales)',out:'Paid out',cost:'Stock and running costs',cash:'Cash withdrawals',refund:'Refunds',personal:'Personal',debt:'Debt payments',tax:'Tax',surplus:'Operating surplus',kept:'Money kept'}).map(([k,title])=>'<div class="line">'+title+'<b>'+cash(m[k])+'</b></div>').join('')+'</div>').join('')
  $('grade').textContent=cash(s.sales)+' sales − '+cash(s.out)+' paid out = '+cash(s.kept)+' kept · '+(s.ratio==null?'No verified sales':pct(s.ratio))+' · Grade '+s.grade+'. '+(s.pending||skipped?'Provisional totals. Uncertain credits excluded. All unresolved debits reduce kept cash.':(isDemo?'Confirm coverage before using the scenario caps.':'Check the source before printing the evidence pack.'))
  $('quality').textContent=s.pending+' need review · '+skipped+' unmatched numeric lines · '+rows.filter(r=>r.override!=null).length+' corrections · '+bankFiles+' bank files reconciled. '+'Sender references may be masked or shared. Check identity before excluding a group. Missing sender or time blocks automatic likely sales.'
- $('personal').textContent='Personal sender exclusions · '+([...personal].join(', ')||'None')
  $('verified').disabled=!!(skipped||s.pending||!s.sales)
  simulator?.compare(s,$('verified').checked&&!$('verified').disabled)
  const trace=[
   ['Intake',files.size+' local files · '+skipped+' unmatched lines'],
-  ['Identity',personal.size+' personal sender aliases · '+rows.filter(r=>r.mirror).length+' mirrored entries'],
+  ['Identity',rows.filter(r=>r.mirror).length+' mirrored entries'],
   ['Sales',cash(s.confirmed)+' confirmed · '+cash(s.likely)+' likely'],
   ['Expenses',cash(s.months.reduce((sum,m)=>sum+m.cost,0))+' identified business costs'],
   ['Cash flow',cash(s.kept)+' kept over '+s.months.length+' months'],
@@ -152,25 +151,13 @@ function ledger(){
   const row=document.createElement('article')
   const identity=document.createElement('div')
   identity.textContent=r.date+' '+(r.time||'')+' · '+r.account+' · '+r.masked
-  if(r.sender){
-   const toggle=document.createElement('button')
-   toggle.textContent=r.sender+' × '+r.frequency+(personal.has(r.sender)?' · Remove exclusion':' · Mark personal')
-   toggle.onclick=()=>{
-    if(rows.some(item=>item.sender===r.sender&&item.override!=null)&&!confirm('Changing this sender rule clears manual edits for that sender. Continue?'))return
-    if(personal.has(r.sender))personal.delete(r.sender)
-    else personal.add(r.sender)
-    for(const item of rows)if(item.sender===r.sender){delete item.override;delete item.allocations;delete item.category}
-    for(const r of rows)r.personal=personal.has(r.sender)
- classify(rows,personal);changed()
-   }
-   identity.append(document.createElement('br'),toggle)
-  }
   const middle=document.createElement('div')
   const select=document.createElement('select')
   select.setAttribute('aria-label','Label '+(rows.indexOf(r)+1))
   labels.forEach((name,j)=>{
-   const option=new Option(name,j,false,label(r)===j)
-   option.disabled=j<2?r.cents<0:[4,5,6].includes(j)&&r.cents>0
+   if(j===9&&label(r)!==9)return
+   const option=new Option($('thai').checked?thaiLabels[j]:name,j,false,label(r)===j)
+   option.disabled=!fits(j,r.cents)
    select.add(option)
   })
   select.onchange=()=>choose(r,+select.value)
@@ -189,8 +176,9 @@ function changed(){$('verified').checked=false;render()}
 
 // One-click review: lines the model was not sure about. Each click sets the label, saves it on this Mac
 // (real/work/labels/app-labels.csv) and counts toward the next retrain.
-const CHOICES={in:[[1,'Sale'],[10,'Capital in'],[2,'Own transfer'],[3,'Refund'],[7,'Other']],
- out:[[4,'Buy stock'],[2,'Own transfer'],[5,'Personal'],[6,'Debt payment'],[3,'Refund'],[7,'Other']]}
+// Button order for the review queue (label ids from src/config/categories.json).
+const CHOICES={in:[1,10,11,12,13,14,15,2,3,7],out:[4,16,17,18,19,20,21,22,23,24,6,5,2,3,7]}
+const choiceName=id=>$('thai').checked?thaiLabels[id]:id===1?'Sale':labels[id]
 let savedLabels=0,saveNote=''
 const el=(tag,text,attrs={})=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e}
 async function record(list,source){
@@ -220,8 +208,8 @@ function queue(){
  for(const r of open.slice(0,8)){
   const item=el('article'),left=el('div'),choices=el('div',null,{class:'choices',role:'group','aria-label':'Category for '+r.masked})
   left.append(el('strong',cash(r.cents)),el('br'),el('span',r.date+' '+(r.time||'')+' · '+r.masked),el('br'),el('span',($('thai').checked?r.thai:r.reason),{class:'hint'}))
-  for(const [id,name] of CHOICES[r.cents>0?'in':'out']){
-   const b=el('button',name,{type:'button'})
+  for(const id of CHOICES[r.cents>0?'in':'out']){
+   const b=el('button',choiceName(id),{type:'button'})
    if(id===r.suggested||(id===1&&r.suggested===0))b.className='suggested'
    b.onclick=()=>choose(r,id===1&&r.suggested===0?0:id)
    choices.append(b)

@@ -23,7 +23,7 @@
 @media print{#review,#value,#audit,.tabs,#start{display:none!important}#printbrand{font-size:19px;letter-spacing:-.4px}#printbrand img{width:34px}.hero,section{margin:9px 0;padding:10px;border-radius:9px}#handoff h2,section h2{font-size:18px}.grid{margin:6px 0;gap:8px}.hero strong,#handoff strong{display:block;margin:0;font-size:16px}.card .line{padding:1px;font-size:11px}.card h3{margin:0}.decision,#handoff .grid>div{padding:6px;margin:3px 0}.hint,p{font-size:11px;margin:4px 0}.card,#handoff{break-inside:avoid}#months{break-inside:auto}#months .card{border:1px solid #d7dfef}.printMode{font-size:12px}*{print-color-adjust:exact}}
 @media print{body{background:white}#appendix:empty{display:none}#grade{display:none}}
 /* Cash flow charts (pass/charts.mjs). One colour per group, same in every chart. */
-#charts{--g-sale:#257de0;--g-capital:#f47230;--g-own:#00b894;--g-refund:#f2a600;--g-other:#ee7fac;--g-stock:#008a17;--g-personal:#6a4ce2;--g-debt:#ec4647;--g-review:#9aa3b5}
+#charts{--g-sale:#257de0;--g-capital:#f47230;--g-salary:#6a4ce2;--g-income:#f2a600;--g-own:#00b894;--g-other:#ee7fac;--g-review:#9aa3b5;--g-stock:#008a17;--g-running:#ec4647;--g-cash:#f2a600;--g-debt:#6a4ce2;--g-personal:#f47230}
 #charts .donuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 #charts figure{margin:12px 0;border:1px solid #e4e8f5;border-radius:14px;padding:14px}
 #charts figcaption{font-weight:700;margin-bottom:8px}
@@ -49,3 +49,8 @@
 #trainBox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 @media(max-width:700px){#queue article{grid-template-columns:1fr}}
 #charts .bars svg{width:100%;height:auto;display:block}
+#charts .g-salary{fill:var(--g-salary);background:var(--g-salary)}#charts .g-income{fill:var(--g-income);background:var(--g-income)}#charts .g-running{fill:var(--g-running);background:var(--g-running)}#charts .g-cash{fill:var(--g-cash);background:var(--g-cash)}
+#charts .meters{list-style:none;margin:0;padding:0;font-size:14px}
+#charts .meters li{display:grid;grid-template-columns:minmax(110px,1.2fr) 2fr auto 44px;gap:10px;align-items:center;padding:4px 0}
+#charts .meter{display:block;height:10px;background:#eef1f8;border-radius:5px;overflow:hidden}#charts .meter .fill{display:block;height:100%;border-radius:0 4px 4px 0}
+#charts .meters small{font-weight:400;letter-spacing:0;color:#53617e;text-align:right}

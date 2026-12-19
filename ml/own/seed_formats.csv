@@ -28,30 +28,30 @@ PAYMENT REVERSAL,150,,,refund_reversal,,failed payment returned
 คืนเงิน,-200,,,refund_reversal,,Thai wording
 คืนเงินลูกค้า,-90,,,refund_reversal,,Thai wording
 SUPPLIER STOCK,-9200,,,stock_purchase,,supplier payment · Tum rule 2026-12-19
-STALL RENT,-2800,,,other,,rent
-HOUSEHOLD,-4700,,,other,,household spending
-LOAN PAYMENT,-1300,,,other,,debt payment
-LOAN PAYMENT,-900,,,other,,debt payment
+STALL RENT,-2800,,,rent,,rent
+HOUSEHOLD,-4700,,,personal,,household spending
+LOAN PAYMENT,-1300,,,debt_payment,,debt payment
+LOAN PAYMENT,-900,,,debt_payment,,debt payment
 STOCK PURCHASE,-3500,,,stock_purchase,,supplier payment · Tum rule 2026-12-19
 PACKAGING,-600,,,stock_purchase,,supplier payment · Tum rule 2026-12-19
-SCHOOL FEES,-4000,,,other,,household spending
+SCHOOL FEES,-4000,,,personal,,household spending
 FAMILY,3000,,,capital_in,,"family money in is capital, not a sale"
 FAMILY,-2000,,,other,,family money out
-BANK INTEREST,12,,,other,,interest
-INTEREST,8,,,other,,interest
-ATM,-2000,,,other,,withdrawal
-ATM FEE,-20,,,other,,fee
-FEE,-15,,,other,,fee
+BANK INTEREST,12,,,interest,,interest
+INTEREST,8,,,interest,,interest
+ATM,-2000,,,cash_withdrawal,,withdrawal
+ATM FEE,-20,,,fees,,fee
+FEE,-15,,,fees,,fee
 TRANSFER IN,5000,20:30:00,1,sale,,Krungsri transfer from a person without sales evidence · Tum rule 2026-12-19
 TRANSFER IN,1000,,,sale,,Krungsri transfer from a person without sales evidence · Tum rule 2026-12-19
 TRANSFER OUT,-3000,,,stock_purchase,,Krungsri transfer out · Tum rule 2026-12-19
-BILL PAYMENT OUT,-1200,,,other,,Krungsri bill payment
+BILL PAYMENT OUT,-1200,,,stock_purchase,,Krungsri bill payment
 QR PROMPTPAY OUT,-250,,,stock_purchase,,Krungsri QR payment made by the account holder · Tum rule 2026-12-19
 UNKNOWN IN,500,,,sale,,unreadable line · Tum rule 2026-12-19
 UNKNOWN OUT,-500,,,other,,unreadable line
 Masked entry,800,,,sale,,description fully masked · Tum rule 2026-12-19
-ค่าใช้จ่ายส่วนตัว,-1500,,,other,,Thai wording personal
-ชำระหนี้,-1000,,,other,,Thai wording debt
+ค่าใช้จ่ายส่วนตัว,-1500,,,personal,,Thai wording personal
+ชำระหนี้,-1000,,,debt_payment,,Thai wording debt
 ซื้อสินค้า,-2500,,,stock_purchase,,Thai wording supplier · Tum rule 2026-12-19
 SELF TRANSFER,120,,,own_transfer,,small self transfer (v001 called it a sale)
 SELF TRANSFER,-120,,,own_transfer,,
@@ -78,8 +78,8 @@ LOAN DISBURSEMENT,10000,,,capital_in,,
 โอนเงินออก,-2500,,,stock_purchase,,Thai transfer out to supplier
 จ่ายด้วยบัตรเดบิต,-900,,,stock_purchase,,debit card purchase
 PAYMENT MAKRO,-4100,,,stock_purchase,,wholesale
-ถอนเงินสด ATM,-2000,,,other,,cash withdrawal
-ชำระบิล,-800,,,other,,utility bill
-ค่าธรรมเนียม,-20,,,other,,fee
-ดอกเบี้ยเงินฝาก,15,,,other,,interest
-รับเงินเดือน,15000,,,other,,salary is not a sale
+ถอนเงินสด ATM,-2000,,,cash_withdrawal,,cash withdrawal
+ชำระบิล,-800,,,stock_purchase,,generic bill payment: supplier or utility; seller checks count it as stock
+ค่าธรรมเนียม,-20,,,fees,,fee
+ดอกเบี้ยเงินฝาก,15,,,interest,,interest
+รับเงินเดือน,15000,,,salary,,salary is not a sale

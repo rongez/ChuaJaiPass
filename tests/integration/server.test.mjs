@@ -52,7 +52,7 @@ describe('seller server',()=>{
   assert.match(await r.text(),/<html/i)
  })
  it('serves the new src modules the browser imports',async()=>{
-  for(const f of ['src/domain/classifier.mjs','src/domain/evidence.mjs','src/engine/index.mjs','src/engine/signals.mjs','src/engine/decision.mjs','src/engine/reasons.mjs','src/config/policy.mjs','src/governance/audit.mjs','src/ingest/index.mjs','src/ingest/adapters/yourdata.mjs','ml/model.mjs']){
+  for(const f of ['src/config/categories.json','src/domain/cashflow.mjs','pass/charts.mjs','src/domain/classifier.mjs','src/domain/evidence.mjs','src/engine/index.mjs','src/engine/signals.mjs','src/engine/decision.mjs','src/engine/reasons.mjs','src/config/policy.mjs','src/governance/audit.mjs','src/ingest/index.mjs','src/ingest/adapters/yourdata.mjs','ml/model.mjs']){
    const r=await get(ports.seller,'/'+f);assert.equal(r.status,200,f);await r.arrayBuffer()
   }
  })

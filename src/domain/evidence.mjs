@@ -1,6 +1,6 @@
 // Monthly income evidence, the indicative grade, the seller checklist and the training export.
 // Runs in the browser and in Node. No I/O.
-import {label,labels} from './classifier.mjs'
+import {label,labels,CATEGORIES} from './classifier.mjs'
 
 export function evidence(rows,skipped=0){
  const groups=new Map()
@@ -9,14 +9,18 @@ export function evidence(rows,skipped=0){
   const l=label(r)
   if(l===9)continue
   const key=r.date.slice(0,7)
-  if(!groups.has(key))groups.set(key,{key,confirmed:0,likely:0,out:0,cost:0,personal:0,debt:0,refund:0})
+  if(!groups.has(key))groups.set(key,{key,confirmed:0,likely:0,out:0,cost:0,personal:0,debt:0,refund:0,income:0,tax:0,cash:0})
   const m=groups.get(key)
   if(l===8)pending++
   if(l===0)m.confirmed+=r.cents
   if(l===1)m.likely+=r.cents
+  const kind=CATEGORIES[l]?.kind
+  if(r.cents>0&&kind==='income')m.income+=r.cents // salary, rent received, loans, support: not sales
   if(r.cents<0&&l!==2){
    m.out-=r.cents
-   if(l>=3&&l<=6)m[['refund','cost','personal','debt'][l-3]]-=r.cents
+   // Business costs = buying stock plus running costs (rent, wages, utilities, fees, transport, packaging, equipment).
+   const bucket={refund:'refund',stock:'cost',cost:'cost',personal:'personal',debt:'debt',tax:'tax',cash:'cash'}[kind]
+   if(bucket)m[bucket]-=r.cents
   }
  }
  const months=[...groups.values()].sort((a,b)=>a.key.localeCompare(b.key))
@@ -49,7 +53,7 @@ export function handoff(s,skipped,verified){
 
 // Labelled lines for retraining (ml/own/train.py reads real/work/labels/*.csv).
 // A line gets a label when you corrected it, or when you ticked the review box (all lines checked). Review/Duplicate stay blank.
-export const trainingClass=['sale','sale','own_transfer','refund_reversal','stock_purchase','other','other','other','','','capital_in']
+export const trainingClass=CATEGORIES.map(c=>c.train||'')
 // One line in the shape the seller server saves (src/server/training.mjs). Returns null when the label can't train.
 export function labelLine(r,source='corrected'){
  const l=label(r),cls=trainingClass[l]

@@ -1,3 +1,6 @@
+import spec from '../src/config/categories.json' with {type:'json'}
+// Model classes the expert may see, plus the classifier's 'unfamiliar wording'.
+const PREDICTIONS=[...new Set(spec.categories.map(c=>c.train).filter(Boolean)),'unfamiliar wording']
 export const taxonomy={
  sales:[],business_cost:'ingredients beverages_alcohol packaging staff_salary staff_benefit rent utilities equipment repair_maintenance marketing_ads delivery_platform_fee bank_fee software_subscription transport_logistics cleaning_supplies other_cost'.split(' '),
  personal:'family_support household pets car_personal food_dining shopping health education travel entertainment other_personal'.split(' '),
@@ -14,8 +17,8 @@ export function context(r,profile,memory,consent){
  owner:!!(r.own||r.initial===1),mirror:!!r.mirror,personal:!!r.personal,known:profile.relationship||'unknown',
  prediction:r.pred,memory:memory?.category||'none'}
 }
-export const toLabel={sales:1,business_cost:4,personal:5,debt_payment:6,refund:3,owner_transfer:2,tax_government:7,capital_expenditure:7,inventory_purchase:4,owner_capital:10,loan_proceeds:10,uncategorized:8}
+export const toLabel={sales:1,business_cost:4,personal:5,debt_payment:6,refund:3,owner_transfer:2,tax_government:23,capital_expenditure:22,inventory_purchase:4,owner_capital:10,loan_proceeds:11,uncategorized:8}
 export function validInput(x){
- const enums={industry:['restaurant','cafe','market','jewelry','personal','unknown'],amount:['small','large'],timing:['early','late','unknown'],frequency:['repeated','unknown'],prediction:['sale','capital_in','own_transfer','refund_reversal','stock_purchase','other'],known:['supplier','staff','owner','unknown','customer','family'],memory:['none',...Object.keys(taxonomy)],direction:['IN','OUT']}
+ const enums={industry:['restaurant','cafe','market','jewelry','personal','unknown'],amount:['small','large'],timing:['early','late','unknown'],frequency:['repeated','unknown'],prediction:PREDICTIONS,known:['supplier','staff','owner','unknown','customer','family'],memory:['none',...Object.keys(taxonomy)],direction:['IN','OUT']}
  return !!x&&x.consent===true&&Object.keys(x).length===Object.keys(enums).length+5&&['owner','personal','mirror'].every(k=>typeof x[k]==='boolean')&&Object.entries(enums).every(([k,a])=>a.includes(x[k]))&&Array.isArray(x.tags)&&x.tags.length<=24&&x.tags.every(t=>typeof t==='string'&&Object.hasOwn(signals,t))
 }

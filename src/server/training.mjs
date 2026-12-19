@@ -9,7 +9,11 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 const root=new URL('../../',import.meta.url)
 // CHUAJAI_LABEL_FILE overrides the location (tests use a temp file).
 export const LABEL_FILE=process.env.CHUAJAI_LABEL_FILE?pathToFileURL(process.env.CHUAJAI_LABEL_FILE):new URL('real/work/labels/app-labels.csv',root)
-export const CLASSES=Object.freeze(['sale','capital_in','own_transfer','refund_reversal','stock_purchase','other'])
+import spec from '../config/categories.json' with {type:'json'}
+// Model classes and the money direction each may have ('both', 'in' or 'out'), from src/config/categories.json.
+const DIR=new Map()
+for(const c of spec.categories)if(c.train)DIR.set(c.train,DIR.has(c.train)&&DIR.get(c.train)!==c.dir?'both':c.dir)
+export const CLASSES=Object.freeze([...DIR.keys()])
 const HEAD='date,time,description,amount,sender_count,app_label,model_version,model_pred,model_conf,label,source,typical,saved_at'
 const q=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s}
 const text=(v,max)=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u0008\u000b-\u001f]/.test(v)
@@ -22,7 +26,8 @@ export function labelRow(x,now=new Date()){
  if(!text(x.description,200))throw Error('bad description')
  if(!Number.isFinite(x.amount)||x.amount===0||Math.abs(x.amount)>1e9)throw Error('bad amount')
  if(!CLASSES.includes(x.label))throw Error('bad label')
- if(x.label==='sale'&&x.amount<0||x.label==='stock_purchase'&&x.amount>0||x.label==='capital_in'&&x.amount<0)throw Error('label does not fit direction')
+ const dir=DIR.get(x.label)
+ if(dir==='in'&&x.amount<0||dir==='out'&&x.amount>0)throw Error('label does not fit direction')
  for(const k of ['app_label','model_version','model_pred'])if(x[k]!=null&&!text(x[k],60))throw Error('bad '+k)
  const n=v=>Number.isFinite(v)?v:''
  return [x.date,x.time||'',x.description,x.amount.toFixed(2),Number.isInteger(x.sender_count)?x.sender_count:0,x.app_label??'',x.model_version??'',x.model_pred??'',

@@ -1,9 +1,11 @@
 """ChuaJai Pass · Tum's own statement-line classifier.
 
-Six labels: sale, capital_in, own_transfer, refund_reversal, stock_purchase, other.
-Tum's domain rule (2026-12-19): money in is a sale unless it is an unusually large or round credit, which is
-owner capital or a loan (capital_in); money out is buying stock for sale (stock_purchase) unless it is clearly
-something else (bills, cash withdrawal, fees, household -> other).
+Labels: the 'train' classes in src/config/categories.json (sale, capital_in, loan_in, salary, rental_income,
+gov_support, interest, own_transfer, refund_reversal, stock_purchase, rent, wages, utilities, fees, transport,
+packaging, equipment, tax, cash_withdrawal, debt_payment, personal, other).
+Tum's domain rule (2026-12-19): money in is a sale unless it is an unusually large or round credit (capital_in)
+or clearly another kind of income; money out is buying stock for sale (stock_purchase) unless its wording shows a
+running cost, tax, cash withdrawal, debt or personal spending.
 
 Training data, kept apart in every report:
   synthetic  work/base.csv and work/stress.csv (ml/generate_synthetic.py, made-up vendors)
@@ -25,7 +27,7 @@ import argparse, csv, glob, hashlib, json, math, os, re, sys, datetime as dt
 from collections import Counter
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from weak_labels import weak_label
+from weak_labels import weak_label, rule_category, TRAIN_CLASSES, CATS
 from scipy import sparse
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_fscore_support, f1_score, confusion_matrix
@@ -33,16 +35,19 @@ from sklearn.metrics import precision_recall_fscore_support, f1_score, confusion
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OWN = os.path.join(ROOT, 'ml', 'own')
 MODELS = os.path.join(OWN, 'models')
-CLASSES = ['sale', 'capital_in', 'own_transfer', 'refund_reversal', 'stock_purchase', 'other']
-FORMAT = 'chuajai-own-2'
+CLASSES = TRAIN_CLASSES
+FORMAT = 'chuajai-own-3'
 ALIASES = {
     'sale': 'sale', 'qr sale': 'sale', 'confirmed sale': 'sale', 'likely sale': 'sale', 's': 'sale',
     'own': 'own_transfer', 'own_transfer': 'own_transfer', 'own transfer': 'own_transfer', 'o': 'own_transfer',
     'refund': 'refund_reversal', 'refund_reversal': 'refund_reversal', 'reversal': 'refund_reversal', 'r': 'refund_reversal',
     'capital_in': 'capital_in', 'capital in': 'capital_in', 'capital': 'capital_in', 'owner capital': 'capital_in', 'loan proceeds': 'capital_in', 'c': 'capital_in',
     'stock_purchase': 'stock_purchase', 'stock purchase': 'stock_purchase', 'stock': 'stock_purchase', 'business cost': 'stock_purchase', 'purchase': 'stock_purchase', 'b': 'stock_purchase',
-    'other': 'other', 'personal': 'other', 'debt payment': 'other', 'x': 'other',
+    'other': 'other', 'x': 'other', 'loan proceeds': 'loan_in', 'debt payment': 'debt_payment', 'personal': 'personal',
 }
+for _c in CATS.values():  # every class name and app label name (e.g. "Staff wages") is accepted too
+    if _c.get('train'):
+        ALIASES.setdefault(_c['train'], _c['train']); ALIASES.setdefault(_c['train'].replace('_', ' '), _c['train']); ALIASES.setdefault(_c['en'].lower(), _c['train'])
 
 # ---------- features (mirror in src/domain/classifier.mjs: keep both in step) ----------
 def normalize(text):
@@ -138,20 +143,40 @@ def load_synthetic(path, tag, rng):
         if rng.random() < 0.4: senders = 0
         rows.append(dict(source='synthetic', set=tag, vendor=r['vendor_id'], month=ts.strftime('%Y-%m'), text=text,
                          cents=cents, time=time, senders=senders, label=relabel(r), channel=r['channel']))
-    rows += capital_rows(rows, tag, rng)
+    rows += capital_rows(rows, tag, rng) + category_rows(rows, tag, rng)
     return with_typical(rows, lambda r: r['vendor'])
 
 STOCK_DR = re.compile(r'MAKRO|SUPPLIER|VENDOR SUPPLY|STOCK')
 def relabel(r):
     """The generator's 'other' mixes several things; split it with Tum's rule (truth is known by construction)."""
     if r['label'] != 'other': return r['label']
-    if r['direction'] == 'CR' and r['channel'] in ('LN', 'TRF'): return 'capital_in'  # loan, family/investor transfer 1,000-20,000
+    if r['direction'] == 'CR' and r['channel'] == 'LN': return 'loan_in'
+    if r['direction'] == 'CR' and r['channel'] == 'TRF': return 'capital_in'  # family/investor transfer 1,000-20,000
     if r['direction'] == 'DR' and STOCK_DR.search(r['description']): return 'stock_purchase'
-    return 'other'  # friend repayments that look like sales, interest, ATM, utility bills
+    i = rule_category(r['description'], 1 if r['direction'] == 'CR' else -1, r['channel'])
+    return CATS[i]['train'] if i is not None else 'other'  # interest, ATM, utility bills; friend repayments stay other
 
 CAPITAL_TEXT = ['CASH DEPOSIT', 'CDM DEPOSIT', 'DEPOSIT', 'TRANSFER FROM', 'TRF FR', 'ฝากเงินสด', 'ฝากเงินสดผ่านเครื่อง', 'โอนเงินเข้า', 'รับโอนเงิน', 'OWNER CAPITAL']
 OWN_TEXT = ['SELF TRANSFER', 'TRANSFER FROM OWN ACCOUNT', 'TRANSFER TO OWN ACCOUNT', 'OWN ACCOUNT TRF', 'TRF OWN ACC', 'SAVINGS TO CURRENT',
             'โอนเงินระหว่างบัญชี', 'โอนเงินเข้าบัญชีตนเอง', 'โอนไปบัญชีตนเอง', 'โอนเอง']
+def category_rows(rows, tag, rng, p=0.3):
+    """Lines for the seller categories (rent, wages, utilities, salary, ...) from the example wordings in
+    src/config/categories.json. Made up: they teach wording, not how often each category happens."""
+    out, vendors = [], sorted({r['vendor'] for r in rows})
+    cats = [c for c in CATS.values() if c.get('examples')]
+    for v in vendors:
+        for m in sorted({r['month'] for r in rows if r['vendor'] == v}):
+            for c in cats:
+                if rng.random() >= p: continue
+                lo, hi = c['baht']
+                baht = float(np.exp(rng.uniform(np.log(lo), np.log(hi))))
+                baht = round(baht, 2) if rng.random() < 0.5 else float(round(baht, -1 if baht > 100 else 0))
+                sign = 1 if c['dir'] == 'in' else -1
+                out.append(dict(source='synthetic', set=tag, vendor=v, month=m, text=str(rng.choice(c['examples'])),
+                                cents=sign * max(100, round(baht * 100)), time='' if rng.random() < 0.4 else '%02d:%02d' % (rng.integers(6, 22), rng.integers(0, 60)),
+                                senders=0, label=c['train'], channel=''))
+    return out
+
 def capital_rows(rows, tag, rng):
     """Owner capital / family money injections (round, large) and a few large customer bulk orders as hard negatives."""
     out, vendors = [], sorted({r['vendor'] for r in rows})
@@ -162,7 +187,7 @@ def capital_rows(rows, tag, rng):
                 out.append(dict(source='synthetic', set=tag, vendor=v, month=m, text=str(rng.choice(CAPITAL_TEXT)),
                                 cents=int(rng.choice([10, 15, 20, 30, 50, 80, 100])) * 100000, time='' if rng.random() < 0.5 else '%02d:%02d' % (rng.integers(8, 20), rng.integers(0, 60)),
                                 senders=0, label='capital_in', channel='TRF'))
-            if rng.random() < 0.4:  # moving money between the seller's own accounts: any size, either direction
+            if rng.random() < 0.8:  # moving money between the seller's own accounts: any size, either direction
                 amt = int(rng.choice([int(rng.integers(20, 900)), int(rng.integers(1, 30)) * 1000]))
                 out.append(dict(source='synthetic', set=tag, vendor=v, month=m, text=str(rng.choice(OWN_TEXT)),
                                 cents=amt * 100 * (1 if rng.random() < 0.5 else -1), time='%02d:%02d' % (rng.integers(7, 22), rng.integers(0, 60)),
@@ -190,9 +215,9 @@ def load_public(path):
         for r in csv.DictReader(f):
             text = re.sub(r'\s(จาก|ไป|FROM|TO)\s.*$', ' ', r['description']).strip() or r['description']  # drop counterparty names
             rows.append(dict(source='public', set=r['split'], vendor=r['statement_id'], month=r['date'][:7], text=text,
-                             cents=round(float(r['amount']) * 100), time=(r['time'] or '')[:5], senders=0, label=None))
+                             cents=round(float(r['amount']) * 100), time=(r['time'] or '')[:5], senders=0, label=None, code=r.get('code', '')))
     rows = with_typical(rows, lambda r: r['vendor'])
-    for r in rows: r['label'] = weak_label(r['text'], r['cents'], r['typical'])
+    for r in rows: r['label'] = weak_label(r['text'], r['cents'], r['typical'], r.get('code', ''))
     return rows
 
 def load_seed(path):
@@ -238,8 +263,12 @@ def load_real(pattern):
 # ---------- model, rules baseline and metrics ----------
 def fit(rows, weights, C):
     fz = Featurizer().fit([r['text'] for r in rows])
-    clf = LogisticRegression(alpha=1 / C, max_iter=4000, class_weight='balanced')
-    clf.fit(fz.matrix(rows), [r['label'] for r in rows], sample_weight=weights)
+    # Square-root class balance: rare categories still count, but a tiny class (e.g. 'other') can't swallow sales.
+    y = [r['label'] for r in rows]
+    n = Counter(y)
+    w = np.asarray(weights, dtype=float) * np.array([math.sqrt(len(y) / (len(n) * n[c])) for c in y])
+    clf = LogisticRegression(alpha=1 / C, max_iter=4000)
+    clf.fit(fz.matrix(rows), y, sample_weight=w)
     return fz, clf
 
 def proba(fz, clf, rows):

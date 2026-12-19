@@ -1,12 +1,12 @@
 # The ChuaJai model (your own classifier)
 
-A small model you train on your own labelled statement lines. Six labels: `sale`, `capital_in` (owner, family or loan money), `own_transfer`, `refund_reversal`, `stock_purchase` (buying goods to sell), `other`. It runs in the browser on your Mac. llama3.2:3b is not used for classification; it only writes explanations.
+A small model you train on your own labelled statement lines. 22 categories, listed with their Thai names, wording and rule order in `src/config/categories.json` (the one file to edit to add or change a category: the app, the rules and training all read it). Money in: sale, capital in, loan received, salary, rental income, government support, interest. Money out: buy stock, stall/shop rent, staff wages, utilities & phone, market & bank fees, transport & fuel, packaging & supplies, equipment & repairs, tax, cash withdrawal, debt payment, personal. Either way: own transfer, refund, other. It runs in the browser on your Mac. llama3.2:3b is not used for classification; it only writes explanations.
 
 ## The starting rule
-Money in is a sale and money out is buying stock, unless the line looks unusual. A credit of at least ฿10,000 that is 5× the statement's usual credit (or a round thousand at 3×) is **capital in**, not a customer payment. Loans, interest, salary, ATM, fees, bills and household spending are not sales or stock. The rule is in `weak_labels.py` (training) and `src/domain/classifier.mjs` (app); the numbers are in `src/config/policy.mjs`.
+Money in is a sale and money out is buying stock, unless the line looks unusual. A credit of at least ฿10,000 that is 5× the statement's usual credit (or a round thousand at 3×) is **capital in**, not a customer payment. Wording that matches a category (salary, rent, electricity, fuel, ATM and so on) goes to that category instead. The rule is in `weak_labels.py` (training) and `src/domain/classifier.mjs` (app); the numbers are in `src/config/policy.mjs`.
 
-## What is in v2 (chuajai-v002)
-Trained on synthetic statements (40 made-up vendors), 84 hand-written lines (`seed_formats.csv`) and 500 public synthetic Thai statements (Netra dataset, CC BY-SA 4.0, labelled with the rule above; fetch with `.venv/bin/python ml/public/fetch_netra.py`). **No real labelled lines yet**, so it has no measured real-world accuracy. Each retrain with your labels makes it more yours. v1 (four labels) is kept for rollback.
+## What is in v5 (chuajai-v005)
+Trained on synthetic statements (40 made-up vendors) plus generated lines for each category, 84 hand-written lines (`seed_formats.csv`), 500 public synthetic Thai statements (Netra dataset, CC BY-SA 4.0, labelled with the rule above; fetch with `.venv/bin/python ml/public/fetch_netra.py`) and your 144 labelled lines from November 2026. Real accuracy can't be measured until you have labels from a second month. Earlier versions are kept for rollback (`node ml/own/promote.mjs chuajai-v004`).
 
 ## One click in the seller view (easiest)
 1. After **Review my payments**, the payment review shows the lines the model was not sure about, with one button per category. Click the right one. Each click is saved straight away to `real/work/labels/app-labels.csv` on this Mac (git-ignored). **Keep the current guess for all** saves the rest as they are.

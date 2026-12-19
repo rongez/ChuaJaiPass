@@ -33,9 +33,24 @@ describe('saved labels',()=>{
  })
  it('quotes CSV text and refuses bad input',()=>{
   const csv=labelRow(labelLine(r),new Date('2026-02-02T00:00:00Z'))
-  assert.match(csv,/^2026-02-01,10:00,"QR ""A"", B",-120.00,0,Business cost,chuajai-v002,stock_purchase,0.950,stock_purchase,corrected,500,2026-02-02T00:00:00.000Z$/)
+  assert.match(csv,/^2026-02-01,10:00,"QR ""A"", B",-120.00,0,Buy stock,chuajai-v002,stock_purchase,0.950,stock_purchase,corrected,500,2026-02-02T00:00:00.000Z$/)
   assert.throws(()=>labelRow({...labelLine(r),label:'cheese'}))
+  assert.throws(()=>labelRow({...labelLine(r),label:'salary'}),/direction/)
+  assert.match(labelRow({...labelLine(r),label:'rent'}),/,rent,corrected,/)
   assert.throws(()=>labelRow({...labelLine(r),date:'1/2/26'}))
   assert.throws(()=>labelRow({...labelLine(r),description:'x'.repeat(201)}))
+ })
+})
+
+describe('category detail',()=>{
+ it('lists every category with money, largest first',async()=>{
+  const {byCategory}=await import('../../src/domain/cashflow.mjs')
+  const c=byCategory([row('2026-01-05',10000,1),row('2026-01-05',-30000,16),row('2026-01-06',-5000,18),row('2026-01-06',-5000,18),row('2026-01-06',-5000,9)])
+  assert.deepEqual(c.out.map(x=>[x.name,x.cents]),[['Stall / shop rent',30000],['Utilities & phone',10000]])
+  assert.equal(c.in[0].name,'Likely sale')
+ })
+ it('puts each new category in a pie slice',async()=>{
+  const {GROUPS}=await import('../../src/domain/cashflow.mjs')
+  for(const dir of ['in','out']){const ids=GROUPS[dir].flatMap(g=>g[2]);for(let i=0;i<25;i++)if(i!==9)assert.equal(ids.filter(x=>x===i).length,1,dir+' '+i)}
  })
 })

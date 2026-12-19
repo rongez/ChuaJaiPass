@@ -3,7 +3,7 @@
 // Works with files from the app's "Download labels" button and from real/convert.mjs (statement_to_label.csv).
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createInterface} from 'node:readline/promises'
-import {predict} from '../../src/domain/classifier.mjs'
+import {predict,CATEGORIES} from '../../src/domain/classifier.mjs'
 const file=process.argv[2]
 if(!file){console.error('Usage: node ml/own/label.mjs <labels.csv>');process.exit(1)}
 function parse(text){
@@ -22,8 +22,10 @@ const src=head.indexOf('source')
 const at=k=>head.indexOf(k)
 const save=()=>writeFileSync(file,[head,...rows].map(r=>r.map(v=>q(v??'')).join(',')).join('\n')+'\n')
 const keys={s:'sale',c:'capital_in',o:'own_transfer',r:'refund_reversal',b:'stock_purchase',x:'other'}
+// Any category's class name also works, e.g. rent, wages, utilities, salary (src/config/categories.json).
+for(const c of CATEGORIES)if(c.train)keys[c.train]=c.train
 const todo=rows.filter(r=>r.length>1&&!r[col])
-console.log(todo.length+' of '+rows.length+' lines need a label.\n s = sale · c = capital in (owner/family money, loan) · o = own-account transfer · r = refund/reversal · b = buying stock · x = other · k = skip · q = save and quit\n See ChuaJaiPass_Demo/LABEL_GUIDE.md. Money in is usually s, money out usually b. Unusually large money in is c.')
+console.log(todo.length+' of '+rows.length+' lines need a label.\n s = sale · c = capital in (owner/family money, loan) · o = own-account transfer · r = refund/reversal · b = buying stock · x = other · or type a category: '+[...new Set(CATEGORIES.map(c=>c.train).filter(Boolean))].slice(7).join(', ')+' · k = skip · q = save and quit\n See ChuaJaiPass_Demo/LABEL_GUIDE.md. Money in is usually s, money out usually b. Unusually large money in is c.')
 const rl=createInterface({input:process.stdin,output:process.stdout})
 let done=0
 for(const r of todo){

@@ -1,7 +1,7 @@
 // Cash flow charts for the seller view: two donuts (money in, money out) and a weekly Buy vs Sell bar chart.
 // Plain SVG built with DOM calls (no innerHTML). Colours are CSS variables in pass/style.css, one per group,
 // so a group keeps its colour in every chart.
-import {breakdown,weekly} from '../src/domain/cashflow.mjs'
+import {breakdown,weekly,byCategory} from '../src/domain/cashflow.mjs'
 const NS='http://www.w3.org/2000/svg'
 const svg=(tag,attrs={},...kids)=>{const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);e.append(...kids);return e}
 const html=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs))k==='text'?e.textContent=v:e.setAttribute(k,v);e.append(...kids);return e}
@@ -38,7 +38,8 @@ function bars(weeks){
  const max=Math.max(1,...weeks.flatMap(w=>[w.sell,w.buy]))
  const nice=(v=>{const m=10**Math.floor(Math.log10(v));return [1,2,2.5,5,10].map(x=>x*m).find(x=>x>=v)})(max/4)*4
  const y=v=>top+(H-top-bottom)*(1-v/nice)
- const picture=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Weekly sell and buy',style:'min-width:'+Math.max(320,weeks.length*30)+'px'})
+ const picture=svg('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Weekly sell and buy'})
+ picture.style.minWidth=Math.max(320,weeks.length*30)+'px'
  for(let i=0;i<=4;i++){
   const v=nice*i/4
   picture.append(svg('line',{x1:left,x2:W-4,y1:y(v),y2:y(v),class:i?'grid':'axis'}),svg('text',{x:left-6,y:y(v)+4,'text-anchor':'end',class:'small'},short(v)))
@@ -65,10 +66,27 @@ function bars(weeks){
  return box
 }
 
-// Draws all three charts into `target`.
+// One bar per category, sorted by value; one hue per direction. Names and amounts are always shown as text.
+function categoryList(title,items,cls){
+ const box=html('figure',{class:'chart list'})
+ const max=Math.max(1,...items.map(x=>x.cents))
+ const list=html('ul',{class:'meters'})
+ for(const x of items){
+  const fill=html('span',{class:'fill '+cls})
+  fill.style.width=Math.max(1,100*x.cents/max).toFixed(1)+'%' // CSSOM, not a style attribute: the page's CSP blocks those
+  const bar=html('span',{class:'meter'},fill)
+  list.append(html('li',{},html('span',{text:x.name}),bar,html('b',{text:baht(x.cents)}),html('small',{text:pct(x.share)})))
+ }
+ if(!items.length)list.append(html('li',{text:'No entries'}))
+ box.append(html('figcaption',{text:title}),list)
+ return box
+}
+
+// Draws the cash flow charts into `target`.
 export function drawCashflow(target,rows){
- const b=breakdown(rows)
+ const b=breakdown(rows),c=byCategory(rows)
  target.replaceChildren(
   html('div',{class:'donuts'},donut('Where money came from',b.in,b.totalIn),donut('Where money went',b.out,b.totalOut)),
+  html('div',{class:'donuts'},categoryList('Money in by category',c.in,'g-sale'),categoryList('Money out by category',c.out,'g-stock')),
   bars(weekly(rows)))
 }

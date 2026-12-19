@@ -11,7 +11,7 @@ const versions=readdirSync(dir).filter(f=>/^(chuajai|own)-v\d+\.json$/.test(f)).
 const version=process.argv[2]??versions.at(-1)
 if(!versions.includes(version)){console.error('Unknown version. Saved versions: '+(versions.join(', ')||'none'));process.exit(1)}
 const model=JSON.parse(readFileSync(new URL(version+'.json',dir)))
-if(!['chuajai-own-1','chuajai-own-2'].includes(model.format))throw Error('Unsupported model format '+model.format)
+if(!['chuajai-own-1','chuajai-own-2','chuajai-own-3'].includes(model.format))throw Error('Unsupported model format '+model.format)
 // Check the browser code reproduces sklearn before switching.
 const parity=JSON.parse(readFileSync(new URL(version+'.parity.json',dir)))
 let gap=0

@@ -4,7 +4,7 @@ export const SHARED=Object.freeze([
  'v4/domain.mjs','v4/client.mjs','v4/memory.mjs','v4/behavior.mjs','v4/lang.mjs','v4/v4.css',
  'pass/logo.svg','pass/index.html','pass/ui.mjs','pass/style.css',
  'src/domain/classifier.mjs','src/domain/evidence.mjs','src/domain/cashflow.mjs','pass/charts.mjs',
- 'src/config/policy.mjs','src/engine/index.mjs','src/engine/signals.mjs','src/engine/decision.mjs','src/engine/reasons.mjs',
+ 'src/config/policy.mjs','src/config/categories.json','src/engine/index.mjs','src/engine/signals.mjs','src/engine/decision.mjs','src/engine/reasons.mjs',
  'src/governance/audit.mjs',
  'src/ingest/index.mjs','src/ingest/contract.mjs','src/ingest/csv.mjs','src/ingest/adapters/pdf.mjs','src/ingest/adapters/csv.mjs','src/ingest/adapters/yourdata.mjs',
  'ml/model.mjs',
