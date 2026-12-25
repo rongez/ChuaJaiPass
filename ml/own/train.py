@@ -125,7 +125,7 @@ class Featurizer:
         return sum(t in self.words for t in toks) / len(toks) if toks else 0.0
 
 # ---------- data ----------
-def load_synthetic(path, tag, rng):
+def load_synthetic(path, tag, rng, bulk=True):
     rows = []
     if not os.path.exists(path): return rows
     with open(path, newline='', encoding='utf-8') as f:
@@ -143,7 +143,9 @@ def load_synthetic(path, tag, rng):
         if rng.random() < 0.4: senders = 0
         rows.append(dict(source='synthetic', set=tag, vendor=r['vendor_id'], month=ts.strftime('%Y-%m'), text=text,
                          cents=cents, time=time, senders=senders, label=relabel(r), channel=r['channel']))
+    base = list(rows)
     rows += capital_rows(rows, tag, rng) + category_rows(rows, tag, rng)
+    if bulk: rows += bulk_rows(base, tag)
     return with_typical(rows, lambda r: r['vendor'])
 
 STOCK_DR = re.compile(r'MAKRO|SUPPLIER|VENDOR SUPPLY|STOCK')
@@ -196,6 +198,26 @@ def capital_rows(rows, tag, rng):
                 out.append(dict(source='synthetic', set=tag, vendor=v, month=m, text='K SHOP QR PAYMENT REF',
                                 cents=int(rng.integers(1500, 6000)) * 100 + int(rng.integers(1, 99)), time='%02d:%02d' % (rng.integers(6, 12), rng.integers(0, 60)),
                                 senders=0, label='sale', channel='QRM'))
+    return out
+
+BULK_TEXT = ['QR PROMPTPAY IN', 'TRANSFER IN', 'TRANSFER FROM', 'TRF FR', 'PROMPTPAY TRF FR', 'รับโอนเงิน', 'รับโอนพร้อมเพย์', 'โอนเงินเข้า']
+def bulk_rows(rows, tag, seed=20261225):
+    """Large customer payments (a table bill, a party order): 3-12x the seller's typical credit, under 10,000 baht and
+    not a round thousand. Added 2026-12-25 because earlier versions read such payments as capital on real statements.
+    Made up; no real line is copied. Uses its own random stream so the other synthetic rows stay unchanged."""
+    rng, out = np.random.default_rng(seed + len(tag)), []
+    typical = {}
+    for r in rows:
+        if r['cents'] > 0: typical.setdefault(r['vendor'], []).append(r['cents'] / 100)
+    for v in sorted(typical):
+        med = float(np.median(typical[v]))
+        for m in sorted({r['month'] for r in rows if r['vendor'] == v}):
+            for _ in range(int(rng.integers(1, 5))):
+                baht = round(min(9900.0, med * float(rng.uniform(3, 12))))
+                if baht % 1000 == 0: baht += 40
+                out.append(dict(source='synthetic', set=tag, vendor=v, month=m, text=str(rng.choice(BULK_TEXT)), cents=int(baht) * 100,
+                                time='' if rng.random() < 0.4 else '%02d:%02d' % (rng.integers(6, 23), rng.integers(0, 60)),
+                                senders=int(rng.integers(0, 3)), label='sale', channel=''))
     return out
 
 def with_typical(rows, group):
@@ -323,6 +345,8 @@ def main():
     ap.add_argument('--public-weight', type=float, default=2.0)
     ap.add_argument('--C', type=float, default=2.0)
     ap.add_argument('--note', default='')
+    ap.add_argument('--no-real', action='store_true', help='Leave every real line out of training and use all of them as the test set. '
+                    'The result can be published: it contains no wording from real statements.')
     a = ap.parse_args()
     rng = np.random.default_rng(20261219)
     synth = {'base': os.path.join(ROOT, 'work', 'base.csv'), 'stress': os.path.join(ROOT, 'work', 'stress.csv')}
@@ -362,7 +386,10 @@ def main():
     # 2) Real check: earlier months train, later months test. Never mixed with synthetic numbers.
     all_syn = S['base'] + S['stress']
     real_eval = None
-    if real:
+    if real and a.no_real:
+        fz0, clf0 = fit(all_syn + seed + public, weights(all_syn + seed + public), a.C)
+        real_eval = {'test_from': min(r['month'] for r in real), 'train_rows': 0, 'test_rows': len(real), 'with_your_labels': evaluate(fz0, clf0, real)}
+    elif real:
         months = sorted({r['month'] for r in real})
         cut = a.real_test_from
         if not cut:
@@ -387,6 +414,7 @@ def main():
     report['real'] = real_eval or {'status': 'No labelled real rows yet. Put labelled CSV files in real/work/labels/.'}
 
     # 3) Final model: everything.
+    if a.no_real: real, real_files = [], []
     final = all_syn + seed + public + real
     fz, clf = fit(final, weights(final), a.C)
     os.makedirs(MODELS, exist_ok=True)
@@ -451,8 +479,8 @@ def print_report(rep):
     r = rep['real']
     if 'status' in r: print('  ' + r['status']); return
     print(f"  Train: real rows before {r['test_from']} ({r['train_rows']}) · Test: {r['test_rows']} rows from {r['test_from']}")
-    line('synthetic+seed only', r['without_your_labels'])
-    line('with your labels', r['with_your_labels']['model'])
+    if 'without_your_labels' in r: line('synthetic+seed only', r['without_your_labels'])
+    line('this version', r['with_your_labels']['model'])
     line('keyword rules', r['with_your_labels']['rules'])
     if 'current_model' in r: line('current ' + r['current_model']['version'], r['current_model'])
 
