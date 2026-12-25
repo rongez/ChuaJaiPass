@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
-import {assess,retrieve,stages,validate,kb} from '../expert.mjs'
 import {context} from '../domain.mjs'
+// The model reply is faked below, so this must not depend on the machine's LLM_PROVIDER (GitHub sets it to off).
+process.env.LLM_PROVIDER='ollama'
+const {assess,retrieve,stages,validate,kb}=await import('../expert.mjs')
 const x=context({masked:'MAKRO',cents:-350000,pred:'other'},{industry:'restaurant'},null,true)
 assert.equal(stages.length,10)
 assert.equal(kb.length,20)
