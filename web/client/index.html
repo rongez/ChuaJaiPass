@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ChuaJai Pass · Your stall's income, ready for a loan</title>
 <link rel="icon" href="/pass/logo.svg"><link rel="stylesheet" href="/web/client/client.css"><link rel="stylesheet" href="/pass/charts.css">
-<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/pass/logo.svg" alt="">ChuaJai Pass</a>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/pass/logo.svg" alt=""><span>ChuaJai <em>Pass</em></span></a>
 <nav><button id="lang" type="button" class="ghost">ไทย</button><button id="restart" type="button" class="ghost" hidden data-t="restart">Start over</button></nav></div></header>
 <main>
 <section id="welcome" class="hero"><div class="wrap heroGrid">
@@ -19,6 +19,13 @@
   <p id="error" class="error" role="alert"></p>
  </form>
 </div></section>
+
+<section id="shop" class="wrap" hidden><form id="shopForm" class="card shopCard">
+ <p class="eyebrow" data-t="shopEyebrow">One quick check</p><h2 data-t="shopTitle">Is this your shop?</h2><p class="muted" data-t="shopText">We filled this in from your statement. Tap what you sell and fix anything that is wrong.</p>
+ <div><b data-t="shopSell">What do you sell?</b><div id="shopType" class="chips"></div></div>
+ <div class="shopRow"><label><b data-t="shopOpen">Open from</b><select id="shopFrom"></select></label><label><b data-t="shopClose">to</b><select id="shopTo"></select></label>
+ <label><b data-t="shopUsual">Usual sale (baht)</b><input id="shopUsualSale" type="number" min="1" max="1000000" inputmode="numeric" required></label></div>
+ <button id="shopOk" class="primary" type="submit" disabled data-t="shopOk">Yes, show my results</button></form></section>
 
 <div id="results" hidden>
 <section class="wrap"><div class="statusBar card"><div><p class="eyebrow" id="period"></p><h2 id="status"></h2><p id="statusText" class="muted"></p></div>

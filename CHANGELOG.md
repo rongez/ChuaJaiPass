@@ -3,7 +3,12 @@
 ## Unreleased
 **Added**
 - Optional AI hint on payments the app is unsure about, from a language model on the same computer. Off by default (`SUGGEST_MODEL`), local mode only, never applied without a tap.
+- "Is this your shop?" step on the client page: opening hours and usual sale are read from the statement, the seller taps what they sell. Large payments, especially while the shop is closed, are asked about; normal-looking ones are asked about together.
+- `ml/experiments/shop.mjs`: what those details change.
 - Language model test with four sizes, unseen wording, 66 new wordings through the real app code, and the effect on the loan estimate.
+
+**Changed**
+- Client page colours follow the team's slide deck (teal) instead of deep blue. The logo file is unchanged.
 
 **Fixed**
 - The expert test no longer depends on `LLM_PROVIDER`, which made GitHub's test run fail.

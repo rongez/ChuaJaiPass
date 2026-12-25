@@ -1,5 +1,6 @@
 // Statement-line classifier: features, the browser predictor for Tum's own model, and the labelling rules.
 // Runs in the browser and in Node. No I/O.
+import {shopSignal,isOpen} from './shop.mjs'
 import bundled from '../../ml/model.mjs'
 // The model in use. useModel() swaps in a freshly trained one without reloading the page.
 let model=bundled
@@ -85,7 +86,8 @@ export function isCapital(cents,typical){
 // Same words as REFUND in ml/own/weak_labels.py.
 const REFUND_WORDS=/REFUND|REVERS|RETURN|คืนเงิน|ยกเลิกรายการ/
 const OWN_WORDS=/\bSELF\b|\bOWN\b|โอนเอง|บัญชีตนเอง|ระหว่างบัญชี/
-export function classify(rows,personal=new Set()){
+// shop (optional): the seller's opening hours and usual sale, see shop.mjs. Without it nothing changes.
+export function classify(rows,personal=new Set(),shop=null){
  const contacts=new Map(),pairs=new Map()
  // The statement's typical credit: the reference for "unusually large" money in.
  const typical=median(rows.filter(r=>r.cents>0&&!r.duplicate).map(r=>r.cents/100))
@@ -111,7 +113,7 @@ export function classify(rows,personal=new Set()){
   // money in is a sale unless it is unusually large; money out is buying stock.
   const sure=m.coverage>=.5&&m.conf>=.9
   r.conf=m.conf;r.pred=m.coverage<.5?'unfamiliar wording':m.pred;r.coverage=m.coverage;r.modelVersion=model.version
-  r.frequency=n;r.typical=typical
+  r.frequency=n;r.typical=typical;r.fits=r.note=false // fits: asked as one group; note: the reason is safe to show the seller
   // unsure: the line follows the default rule (or needs review) because the model was not sure. The app asks the seller about these.
   const decision=(label,reason,thai,unsure=false)=>Object.assign(r,{suggested:label,reason,thai,unsure:unsure||label===8})
   const said=' · your model '+m.pred.replaceAll('_',' ')+' '+m.conf.toFixed(3)
@@ -128,9 +130,20 @@ export function classify(rows,personal=new Set()){
    const fromModel=sure?CLASS_LABEL[m.pred]:undefined
    if(credit&&channel==='QRM')decision(0,'Merchant QR channel','รับเงินผ่านคิวอาร์ร้านค้า')
    else if(rule!=null)decision(rule,cat(rule).en+' wording','ข้อความตรงกับหมวด '+cat(rule).th)
+   else if(credit&&shop&&isCapital(r.cents,typical)){
+    // With shop details the app asks what a large payment was (a catering order, a loan, family money). Not a sale until answered.
+    const closed=isOpen(r.time,shop)===false
+    decision(10,closed?'Large payment at '+r.time.slice(0,5)+', when the shop is closed. Not counted as a sale unless you say so.':'Much larger than your usual sale. Not counted as a sale unless you say so.',
+     closed?'ยอดใหญ่เข้าเวลา '+r.time.slice(0,5)+' นอกเวลาเปิดร้าน ยังไม่นับเป็นยอดขายจนกว่าคุณจะยืนยัน':'สูงกว่ายอดขายปกติมาก ยังไม่นับเป็นยอดขายจนกว่าคุณจะยืนยัน',true).note=true
+   }
    else if(credit&&isCapital(r.cents,typical))decision(10,'Much larger than your usual money in (typical '+Math.round(typical).toLocaleString('en-US')+' THB). Counted as capital, not a sale.','ยอดเงินเข้าสูงกว่าปกติมาก นับเป็นเงินทุน ไม่ใช่ยอดขาย')
-   else if(fromModel!=null&&fromModel!==1&&fromModel!==4&&fits(fromModel,r.cents))decision(fromModel,cat(fromModel).en+said,'แบบจำลองของคุณคาดว่าเป็น '+cat(fromModel).th)
-   else if(credit)decision(1,'Money in is counted as a sale'+(m.coverage>=.5?said:''),'เงินเข้านับเป็นยอดขาย',!(sure&&m.pred==='sale'))
+   else if(fromModel!=null&&fromModel!==1&&fromModel!==4&&fits(fromModel,r.cents))decision(fromModel,cat(fromModel).en+said,'แบบจำลองของคุณคาดว่าเป็น '+cat(fromModel).th,fromModel===10&&!!shop)
+   else if(credit){
+    const signal=shopSignal(r,shop,typical),known=sure&&m.pred==='sale'
+    if(signal==='ask')decision(1,'Came in at '+r.time.slice(0,5)+', when the shop is closed, and is much larger than your usual sale','เงินเข้าเวลา '+r.time.slice(0,5)+' นอกเวลาเปิดร้าน และสูงกว่ายอดขายปกติมาก',true).note=true
+    else if(signal==='fits'&&!known){decision(1,'Fits your opening hours and usual sale','ตรงกับเวลาเปิดร้านและยอดขายปกติ',true);r.fits=true} // asked as one group
+    else decision(1,'Money in is counted as a sale'+(m.coverage>=.5?said:''),'เงินเข้านับเป็นยอดขาย',!known)
+   }
    else if([3,4,5].includes(r.initial))decision(r.initial+1,'Expense wording','รายจ่ายตามคำอธิบาย')
    else decision(4,'Money out is counted as buying stock'+(m.coverage>=.5?said:''),'เงินออกนับเป็นการซื้อสินค้า',!(sure&&m.pred==='stock_purchase'))
   }

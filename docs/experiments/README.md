@@ -51,3 +51,18 @@ MacBook Pro, M5 Pro, 24 GB. Ollama, temperature 0, no examples given, one plain 
 - **D** is 66 wordings invented before any model saw them, 3 per category, run through the app's real code. The app alone is right on 25 (38%) and unsure about 41. With Gemma 4 12B on the unsure lines it would be right on 56 (85%), with 26B on 60 (91%). The wordings were written by the AI assistant that built the test and are clearer than many real lines. The gap between 12B and 26B is within the margin of error.
 - **C: no help on bare bank codes.** The 5,103 lines the app would ask 24 synthetic vendors about have only four wordings, such as "PP RECEIVE". Gemma 4 12B called all 190 non-sales a sale, and the median loan stayed 2.9% too high. Only the vendor knows, so the check stays.
 - **Decision:** the classifier stays in charge. A language model may offer a hint on unsure lines (`SUGGEST_MODEL`, off by default), which the seller must tap to accept. 12B rather than 26B, because 26B takes 19 of 24 GB.
+
+## E. Opening hours and usual sale (`shop.json`)
+24 synthetic vendors, six months, real app code. "Worst case" means the seller answers single questions correctly but accepts the whole group without looking.
+
+| | Single questions a month | Payments in the group | False-sale value, worst case (median / worst vendor) | Loan too high, worst case (median / worst) |
+|---|---|---|---|---|
+| Today | 34.4 | none | 0.01% / 0.3% | 0% / 0% |
+| Usual sale only | 5.2 | 29 | 0.3% / 1.8% | 0% / 12.5% |
+| Hours and usual sale | 5.2 | 29 | 0.3% / 1.8% | 0% / 12.5% |
+
+- **The gain is less work, not better labels.** A seller who opens the group gets today's accuracy.
+- **Time adds little by itself here:** single questions catch 59 of 220 misread payments with hours and 52 without. We also wrote the hours of the synthetic sales, so this is not evidence about real shops.
+- **An odd time is a reason to ask, not proof.** THB 20,000 at 04:00 for a shop open 08:00 to 16:00 stays out of sales and is asked about.
+- **Real lines:** all 163 carry a time. 136 of 142 real sales came outside 08:00 to 16:00 even with an hour's grace, because these shops trade at night. A fixed daytime rule would raise questions from 11 to 18; hours read from the statement give 12. There is no real non-sale credit, so real lines cannot show whether hours catch one.
+- **Business type** is printed on the pass and does not change any label. Cash habits are not asked: no data here has cash deposits, so the benefit cannot be tested.

@@ -11,6 +11,7 @@ mkdir -p work
 .venv/bin/python ml/experiments/compare.py
 .venv/bin/python ml/experiments/gate.py
 node ml/experiments/pipeline.mjs
+node ml/experiments/shop.mjs
 node ml/experiments/fairness.mjs
 node ml/experiments/economics.mjs
 for m in llama3.2:3b gemma4:12b; do
