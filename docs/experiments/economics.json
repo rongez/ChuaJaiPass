@@ -14,7 +14,7 @@
   "approval": 0.6,
   "borrowersPerMarket": 126,
   "funding": 34,
-  "mlSalary": 53208,
+  "mlSalary": 49375,
   "oncost": 0.15,
   "fieldSalary": 25000,
   "marketsPerOfficer": 30,
@@ -51,28 +51,28 @@
  },
  "platform": {
   "marginPerLoan": 60,
-  "coreFixed": 1085911,
-  "withOneFieldOfficer": 1482661,
+  "coreFixed": 1025081,
+  "withOneFieldOfficer": 1421831,
   "marketByMarket": {
    "contributionPerMarket": 22680,
    "officerCostPerMarket": 13225,
    "netPerMarket": 9455,
-   "breakEvenMarkets": 115
+   "breakEvenMarkets": 109
   },
   "throughLenderApi": {
-   "breakEvenApprovedLoans": 18099,
-   "breakEvenBorrowers": 6033
+   "breakEvenApprovedLoans": 17085,
+   "breakEvenBorrowers": 5695
   },
   "feeSensitivity": {
-   "60": 27148,
-   "80": 18099,
-   "100": 13574
+   "60": 25628,
+   "80": 17085,
+   "100": 12814
   },
   "approvalSensitivity": {
-   "0.4": 21719,
-   "0.5": 19392,
-   "0.6": 18099,
-   "0.7": 17276
+   "0.4": 20502,
+   "0.5": 18306,
+   "0.6": 17085,
+   "0.7": 16309
   }
  },
  "scenarios": {
@@ -83,15 +83,15 @@
     20000
    ],
    "yearlyResult": [
-    -1025911,
-    -605911,
-    114089
+    -965081,
+    -545081,
+    174919
    ],
    "buildOnce": 660000,
-   "threeYearResult": -2177733,
-   "roiPercent": -48,
-   "year3Result": 114089,
-   "paybackYears": 22.1
+   "threeYearResult": -1995244,
+   "roiPercent": -46,
+   "year3Result": 174919,
+   "paybackYears": 14.4
   },
   "base": {
    "approvedLoans": [
@@ -100,15 +100,15 @@
     40000
    ],
    "yearlyResult": [
-    -965911,
-    -185911,
-    1314089
+    -905081,
+    -125081,
+    1374919
    ],
    "buildOnce": 660000,
-   "threeYearResult": -497733,
-   "roiPercent": -10,
-   "year3Result": 1314089,
-   "paybackYears": 3.4
+   "threeYearResult": -315244,
+   "roiPercent": -6,
+   "year3Result": 1374919,
+   "paybackYears": 3.2
   },
   "optimistic": {
    "approvedLoans": [
@@ -117,14 +117,14 @@
     80000
    ],
    "yearlyResult": [
-    -845911,
-    714089,
-    3714089
+    -785081,
+    774919,
+    3774919
    ],
    "buildOnce": 660000,
-   "threeYearResult": 2922267,
-   "roiPercent": 47,
-   "year3Result": 3714089,
+   "threeYearResult": 3104756,
+   "roiPercent": 52,
+   "year3Result": 3774919,
    "paybackYears": "within 3"
   }
  },
