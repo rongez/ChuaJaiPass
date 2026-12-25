@@ -19,7 +19,7 @@ Train 112,587 lines (28 synthetic vendors, seed and public lines). Test: vendors
 The tree models look fine on synthetic data and fail on real lines, so synthetic scores alone cannot choose a model. Rules match the model on the real lines because that sample is easy: it has no loan, salary or family money coming in.
 
 ## B. Wording never seen in training (559 lines)
-Logistic regression 42% right overall; at 0.90 confidence it decides 14% of lines and is right on 95%. SVM scores 77% and random forest 74% but neither gives a direct probability to gate on. Keyword rules score 99.8% only because they were written with those words.
+Logistic regression 42% right overall; at 0.90 confidence it decides 14% of lines and is right on 95%. SVM scores 77% and random forest 74%. Behind the gate the gap closes: on their surest 14% of lines logistic regression is right on 95% and SVM on 96%, and neither calls a non-sale credit a sale (`gate.json`). SVM stays reliable further down (92% right on its surest half, against 68%), so it is the challenger for the next version. Keyword rules score 99.8% only because they were written with those words.
 
 ## C. What a labelling error does to the loan
 24 synthetic vendors, six months, 35% of sales kept.

@@ -1,0 +1,49 @@
+{
+ "rows": 559,
+ "methods": {
+  "Logistic regression": {
+   "14%": {
+    "right": 0.948,
+    "other_credits": 64,
+    "called_sale": 0
+   },
+   "30%": {
+    "right": 0.815,
+    "other_credits": 126,
+    "called_sale": 4
+   },
+   "50%": {
+    "right": 0.682,
+    "other_credits": 148,
+    "called_sale": 5
+   },
+   "100%": {
+    "right": 0.422,
+    "other_credits": 148,
+    "called_sale": 5
+   }
+  },
+  "Support vector machine": {
+   "14%": {
+    "right": 0.961,
+    "other_credits": 63,
+    "called_sale": 0
+   },
+   "30%": {
+    "right": 0.875,
+    "other_credits": 97,
+    "called_sale": 4
+   },
+   "50%": {
+    "right": 0.918,
+    "other_credits": 98,
+    "called_sale": 5
+   },
+   "100%": {
+    "right": 0.769,
+    "other_credits": 148,
+    "called_sale": 8
+   }
+  }
+ }
+}

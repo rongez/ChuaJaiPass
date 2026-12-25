@@ -9,6 +9,7 @@ mkdir -p work
 [ -f work/stress.csv ] || .venv/bin/python ml/generate_synthetic.py work/stress.csv 11 hard
 [ -f work/public/netra_statements.csv ] || .venv/bin/python ml/public/fetch_netra.py
 .venv/bin/python ml/experiments/compare.py
+.venv/bin/python ml/experiments/gate.py
 node ml/experiments/pipeline.mjs
 node ml/experiments/fairness.mjs
 node ml/experiments/economics.mjs
