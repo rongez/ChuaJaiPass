@@ -1,6 +1,7 @@
 /work/
 /.venv/
 .env*
+!.env.example
 node_modules/
 .DS_Store
 real/work/
