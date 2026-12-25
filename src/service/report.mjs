@@ -6,11 +6,11 @@ import {evidence} from '../domain/evidence.mjs'
 import {breakdown,byCategory,weekly} from '../domain/cashflow.mjs'
 import {assess,loanOffer} from '../engine/index.mjs'
 
-export function report(rows,{skipped=0,verified=false}={}){
+export function report(rows,{skipped=0,verified=false,retentionFull}={}){
  const summary=evidence(rows,skipped)
  const lines={total:rows.length,review:rows.filter(r=>label(r)===8).length,unfamiliar:rows.filter(r=>r.coverage!=null&&r.coverage<.5).length,
   corrected:rows.filter(r=>r.override!=null&&r.override!==r.suggested).length}
- const {composite,decision}=assess(summary,{lines,skipped,verified})
+ const {composite,decision}=assess(summary,{lines,skipped,verified,retentionFull})
  const offer=loanOffer({rows,summary,composite,decision})
  const review=rows.filter(r=>(r.unsure||label(r)===8)&&r.override==null&&!r.checked&&label(r)!==9)
  return {summary,composite,decision,offer,charts:{breakdown:breakdown(rows),byCategory:byCategory(rows),weekly:weekly(rows)},review}

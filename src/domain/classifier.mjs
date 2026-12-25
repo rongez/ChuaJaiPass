@@ -82,6 +82,8 @@ export function isCapital(cents,typical){
  const rel=baht/typical
  return rel>=CAPITAL_RULE.rel||(baht%1000===0&&rel>=CAPITAL_RULE.relRound)
 }
+// Same words as REFUND in ml/own/weak_labels.py.
+const REFUND_WORDS=/REFUND|REVERS|RETURN|คืนเงิน|ยกเลิกรายการ/
 const OWN_WORDS=/\bSELF\b|\bOWN\b|โอนเอง|บัญชีตนเอง|ระหว่างบัญชี/
 export function classify(rows,personal=new Set()){
  const contacts=new Map(),pairs=new Map()
@@ -114,7 +116,7 @@ export function classify(rows,personal=new Set()){
   const decision=(label,reason,thai,unsure=false)=>Object.assign(r,{suggested:label,reason,thai,unsure:unsure||label===8})
   const said=' · your model '+m.pred.replaceAll('_',' ')+' '+m.conf.toFixed(3)
   if(r.duplicate)decision(9,'Same date, time, amount and text as another line. Not counted.','ซ้ำกับรายการอื่น ไม่นับรวม')
-  else if(channel==='REV'||r.initial===2||/REFUND|REVERS|คืนเงิน/.test(text))decision(3,'Refund marker','รายการคืนเงิน')
+  else if(channel==='REV'||r.initial===2||REFUND_WORDS.test(text))decision(3,'Refund marker','รายการคืนเงิน')
   else if(r.sender&&personal.has(r.sender))decision(7,'Vendor marked this sender as personal','ผู้ค้าระบุว่าเป็นเงินส่วนตัว')
   else if(r.own||r.initial===1||OWN_WORDS.test(text))decision(2,'Own-account marker','โอนระหว่างบัญชีตนเอง')
   else if(r.mirror)decision(8,'Opposite flow on another account within five minutes. Verify ownership.','พบยอดตรงกันต่างบัญชีภายในห้านาที โปรดยืนยัน')

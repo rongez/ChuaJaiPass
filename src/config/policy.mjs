@@ -87,8 +87,8 @@ export const CAPITAL_RULE=Object.freeze({minBaht:10000,rel:5,relRound:3})
 // only a lender decides. Rates are effective (reducing-balance) yearly rates, as in the proposal economics.
 // Legal ceilings, checked 2026-12-19 (verify against the latest BOT notification before any real use):
 //  - BOT personal loan under supervision: total charges ≤ 25% a year, effective rate (FPG notification 2563/184,
-//    https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2563/EngPDF/25630184.pdf). BOT's 2027 plan proposes
-//    cutting this to 20% (https://www.nationthailand.com/business/banking-finance/40074086): set legalCapApr to 0.20 if issued.
+//    https://www.bot.or.th/content/dam/bot/fipcs/documents/FPG/2563/EngPDF/25630184.pdf). BOT reviews its caps in
+//    Jan-Feb 2027; the reported 20% is a buy-now-pay-later proposal (https://www.nationthailand.com/business/banking-finance/40074086). Update legalCapApr if it changes.
 //  - BOT nano finance: ≤ 33% a year and ≤ ฿100,000 per borrower
 //    (https://www.bangkokpost.com/business/general/2713091/ministry-sees-key-role-for-smaller-lenders).
 // ChuaJai never prices above the lower personal-loan cap, even though nano finance allows 33%.
