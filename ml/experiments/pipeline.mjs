@@ -7,7 +7,10 @@
 // 35% of sales, with 30% and 45% as a check (the generator's own spending leaves almost no surplus, so no loan could be estimated).
 //
 // Usage: node ml/experiments/pipeline.mjs   → docs/experiments/pipeline.json
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+//        node ml/experiments/pipeline.mjs --export   → work/experiments/flagged.json, the lines the app would ask about,
+//        for llm.py part C. Each llm-flagged-<model>.json it leaves behind then becomes an extra arm: a local language model
+//        answers the checks and nobody else does.
+import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {classify,label,useModel,CATEGORIES} from '../../src/domain/classifier.mjs'
 import {report} from '../../src/service/report.mjs'
 import {mask} from '../../src/ingest/contract.mjs'
@@ -60,12 +63,19 @@ const ARMS={
  'Rules + model, vendor checks flagged lines':{model:holdout,check:1},
  'Rules + model, vendor gets 1 in 5 checks wrong':{model:holdout,check:.8}
 }
+const keyOf=r=>[r.cents,r.time,r.masked].join('|')
+const typical=rows=>{const c=rows.filter(r=>r.cents>0).map(r=>r.cents);return quant(c,.5)/100}
+const exporting=process.argv.includes('--export'),lines=new Map()
+if(!exporting)for(const f of readdirSync(new URL('work/experiments/',root))){
+ const m=/^llm-flagged-(.+)\.json$/.exec(f)
+ if(m)ARMS['Rules + model, local LLM answers checks ('+m[1]+')']={model:holdout,answers:JSON.parse(readFileSync(new URL('work/experiments/'+f,root)))}
+}
 const vendors=[...load('base.csv','b'),...load('stress.csv','s')]
 const byKeep={}
 for(const KEEP of KEEPS){
 const result=byKeep[KEEP]={}
 for(const [name,arm] of Object.entries(ARMS)){
- if(KEEP!==KEEPS[0]&&arm.check===.8)continue
+ if(KEEP!==KEEPS[0]&&(arm.check===.8||arm.answers||exporting))continue
  useModel(arm.model)
  const v=[]
  for(const [id,raw] of vendors){
@@ -73,6 +83,8 @@ for(const [name,arm] of Object.entries(ARMS)){
   classify(real);for(const r of real)r.override=idOf(r.truth)
   classify(guess)
   const flagged=guess.filter(r=>r.unsure)
+  if(exporting&&arm.model===holdout){const t=typical(real);for(const r of flagged)lines.set(keyOf(r),{key:keyOf(r),vendor:id,cents:r.cents,time:r.time,text:r.masked,typical:t,label:r.truth})}
+  if(arm.answers)for(const r of flagged){const a=arm.answers[keyOf(r)];if(!a)throw Error('no answer for a flagged line; export and run llm.py again');r.override=idOf(a)}
   if(arm.check)for(const r of flagged)if(rnd()<arm.check)r.override=idOf(r.truth)
   const months=new Set(real.map(r=>r.date.slice(0,7))).size
   let pred=0,wrong=0,trueSales=0
@@ -90,6 +102,7 @@ for(const [name,arm] of Object.entries(ARMS)){
   loansMoreThan10pcTooHigh:err.filter(e=>e>.10).length,rateChanged:loans.filter(x=>x.aprTrue!==x.aprGuess).length}
 }
 }
+if(exporting){writeFileSync(new URL('work/experiments/flagged.json',root),JSON.stringify([...lines.values()]));console.log(lines.size,'flagged lines exported');process.exit()}
 const result=byKeep[KEEPS[0]]
 const out=new URL('docs/experiments/',root);mkdirSync(out,{recursive:true})
 writeFileSync(new URL('pipeline.json',out),JSON.stringify({generated:new Date().toISOString().slice(0,10),synthetic:true,keptShare:KEEPS[0],arms:result,sensitivity:Object.fromEntries(KEEPS.slice(1).map(k=>[k,byKeep[k]]))},null,1)+'\n')

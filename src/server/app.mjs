@@ -4,6 +4,7 @@
 //   /api/v1/* API for a bank app or LINE OA (src/server/api.mjs, docs/api.md)
 // Modes (APP_MODE): local (default; everything on 4174, and 4173 redirects to /train) or production
 // (client page and API only: no training workspace, no label writing, no retraining).
+// Optional hints (local mode, SUGGEST_MODEL set): GET and POST /suggest (src/server/suggest.mjs).
 // Training routes: GET /workspace, POST /expert, /help, /agent, /labels, /retrain, GET /mode.
 import {assess,stages,kb,info} from '../../v4/expert.mjs'
 import {guidance} from '../../lab/agents.mjs'
@@ -13,6 +14,7 @@ import {explain,config} from './provider.mjs'
 import {CORE,CLIENT,TRAINING} from './static.mjs'
 import {saveLabels,retrain} from './training.mjs'
 import {handleApi} from './api.mjs'
+import {suggest,suggestModel} from './suggest.mjs'
 const root=new URL('../../',import.meta.url)
 export const PORTS=Object.freeze({demo:4173,seller:4174})
 const MODES={local:'local',both:'local',demo:'local',production:'production'}
@@ -42,7 +44,15 @@ export function serve(mode,port){
   try{
    if(req.headers.host!==host)throw Error()
    if(await handleApi(req,res))return
-   if(!training&&['/workspace','/expert','/help','/agent','/labels','/retrain','/mode','/train'].includes(req.url.split('?')[0])){res.writeHead(404);return res.end()}
+   if(!training&&['/workspace','/expert','/help','/agent','/labels','/retrain','/mode','/train','/suggest'].includes(req.url.split('?')[0])){res.writeHead(404);return res.end()}
+   if(req.url==='/suggest'){
+    res.setHeader('Content-Type','application/json')
+    if(req.method==='GET')return res.end(JSON.stringify({on:!!suggestModel()}))
+    if(req.method!=='POST'||req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json'){res.writeHead(403);return res.end()}
+    let raw=''
+    for await(const chunk of req){raw+=chunk;if(raw.length>1500)throw Error()}
+    return res.end(JSON.stringify(await suggest(JSON.parse(raw))))
+   }
    if(req.method==='GET'&&req.url==='/workspace'){
     res.setHeader('Content-Type','application/json')
     return res.end(JSON.stringify(demo?{stages,kb,info}:{info,stages:stages.map(({id,version,title})=>({id,version,title}))}))

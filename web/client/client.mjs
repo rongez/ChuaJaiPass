@@ -22,7 +22,7 @@ const TEXT={
   pwTitle:'My PDF has a password',pwPlaceholder:'PDF password',consent:'I agree to have my statements analysed on this device.',analyse:'See my results',restart:'Start over',
   sMonthly:'Typical monthly sales',sKept:'Money kept per month',sCosts:'Stock and running costs',sOther:'Other money in (not sales)',
   offerEyebrow:'Your loan estimate',rate:'Interest rate',disclaimer:'This is an estimate from your statement, not a loan approval. Only a lender decides the amount, the rate and the plan. Rates shown use the effective (reducing-balance) method and stay within the Bank of Thailand\'s 25% a year ceiling for personal loans.',
-  reviewEyebrow:'Help us get it right',reviewText:'We weren\'t sure about these payments. Tap the right category: your results update straight away.',keepAll:'They\'re all correct',more:'Show more',
+  reviewEyebrow:'Help us get it right',reviewText:'We weren\'t sure about these payments. Tap the right category: your results update straight away.',keepAll:'They\'re all correct',more:'Show more',hint:name=>'AI hint: '+name+'? Tap to confirm.',
   chartsEyebrow:'Cash flow',chartsTitle:'Where your money comes from and goes',nextTitle:'To show this to a lender',
   verify:'I checked my statements: the dates and categories are right and nothing is missing.',print:'Save my income pass (PDF)',addMore:'Add another statement',
   foot:'ChuaJai Pass reads your statements on this device. Nothing is shared unless you save and send your income pass yourself. Estimates only; a lender makes every lending decision.',
@@ -52,7 +52,7 @@ const TEXT={
   pwTitle:'ไฟล์ PDF มีรหัสผ่าน',pwPlaceholder:'รหัสผ่าน PDF',consent:'ฉันยินยอมให้วิเคราะห์รายการเดินบัญชีบนเครื่องนี้',analyse:'ดูผลลัพธ์',restart:'เริ่มใหม่',
   sMonthly:'ยอดขายต่อเดือนโดยทั่วไป',sKept:'เงินที่เหลือต่อเดือน',sCosts:'ค่าสินค้าและค่าใช้จ่ายร้าน',sOther:'เงินเข้าอื่น (ไม่ใช่ยอดขาย)',
   offerEyebrow:'ประมาณการวงเงินกู้ของคุณ',rate:'อัตราดอกเบี้ย',disclaimer:'นี่เป็นการประมาณการจากรายการเดินบัญชี ไม่ใช่การอนุมัติสินเชื่อ ผู้ให้กู้เป็นผู้ตัดสินวงเงิน อัตราดอกเบี้ย และแผนผ่อนเท่านั้น อัตราที่แสดงคิดแบบลดต้นลดดอก (effective rate) และไม่เกินเพดาน 25% ต่อปีของสินเชื่อส่วนบุคคลตามที่ธนาคารแห่งประเทศไทยกำหนด',
-  reviewEyebrow:'ช่วยเราให้แม่นยำขึ้น',reviewText:'เราไม่แน่ใจรายการเหล่านี้ แตะหมวดที่ถูกต้อง ผลลัพธ์จะอัปเดตทันที',keepAll:'ถูกต้องทั้งหมด',more:'ดูเพิ่มเติม',
+  reviewEyebrow:'ช่วยเราให้แม่นยำขึ้น',reviewText:'เราไม่แน่ใจรายการเหล่านี้ แตะหมวดที่ถูกต้อง ผลลัพธ์จะอัปเดตทันที',keepAll:'ถูกต้องทั้งหมด',hint:name=>'AI แนะนำ: '+name+'? แตะเพื่อยืนยัน',more:'ดูเพิ่มเติม',
   chartsEyebrow:'กระแสเงินสด',chartsTitle:'เงินของคุณมาจากไหนและไปที่ไหน',nextTitle:'ก่อนนำไปให้ผู้ให้กู้ดู',
   verify:'ฉันตรวจสอบแล้ว วันที่และหมวดถูกต้อง และไม่มีรายการขาดหาย',print:'บันทึกใบรับรองรายได้ (PDF)',addMore:'เพิ่มรายการเดินบัญชี',
   foot:'ChuaJai Pass อ่านรายการเดินบัญชีบนเครื่องนี้ ไม่มีการแชร์ข้อมูลเว้นแต่คุณบันทึกและส่งใบรับรองรายได้เอง ตัวเลขทั้งหมดเป็นการประมาณการ ผู้ให้กู้เป็นผู้ตัดสินใจเรื่องสินเชื่อ',
@@ -201,6 +201,22 @@ function renderOffer(o){
   check(t.checks.total,pct(c.totalDebtShareOfKept),t.checks.totalOf,c.totalDebtShareOfKept<=c.maxTotalDebtShare+0.005),
   check(t.checks.stress,c.passesStress?t.checks.pass:t.checks.fail,'',c.passesStress))
 }
+// Optional hint from a language model on this computer (off by default, see src/server/suggest.mjs).
+// It only marks a choice. The seller still has to tap, and "They're all correct" leaves hinted payments open.
+let hints=false
+fetch('/suggest').then(r=>r.ok?r.json():{}).then(x=>{hints=x.on===true;if(hints&&!$('results').hidden)render()}).catch(()=>{})
+const differs=r=>r.hint!=null&&r.hint!==label(r)&&!(r.hint===1&&label(r)===0)
+async function askHints(list){
+ for(const r of list){
+  if(r.hint!==undefined||r.checked)continue
+  r.hint=null
+  try{
+   const a=await fetch('/suggest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cents:r.cents,text:r.masked,time:(r.time||'').slice(0,5),typical:r.typical||0})})
+   if(a.ok)r.hint=(await a.json()).id
+  }catch{}
+  if(differs(r)&&!r.checked)render()
+ }
+}
 function renderQueue(list){
  const t=T()
  $('reviewTitle').textContent=t.review(list.length)
@@ -211,15 +227,18 @@ function renderQueue(list){
   const item=el('article',null,'item'),head=el('header')
   head.append(el('span',r.date+(r.time?' '+r.time:'')+' · '+r.masked),el('b',(r.cents>0?'+':'−')+bahtExact(Math.abs(r.cents)),r.cents>0?'in':'out'))
   const chips=el('div',null,'chips')
-  for(const id of CHOICES[r.cents>0?'in':'out']){
+  const choices=CHOICES[r.cents>0?'in':'out']
+  for(const id of differs(r)&&!choices.includes(r.hint)?[...choices,r.hint]:choices){
    const b=el('button',catName(id),'chip'+((id===label(r)||(id===1&&label(r)===0))?' guess':''));b.type='button'
    b.onclick=()=>{r.override=id===r.suggested?undefined:(id===1&&r.suggested===0?undefined:id);r.checked=true;item.classList.add('done');setTimeout(()=>{render();for(const x of document.querySelectorAll('.offer,.statusBar,.stats .stat'))x.classList.add('flash');setTimeout(()=>document.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash')),900)},220)}
    chips.append(b)
   }
-  item.append(head,chips);$('queue').append(item)
+  item.append(head);if(differs(r))item.append(el('small',t.hint(catName(r.hint)),'hint'))
+  item.append(chips);$('queue').append(item)
  }
  $('more').hidden=list.length<=shown
+ if(hints)askHints(list.slice(0,shown))
 }
 $('more').onclick=()=>{shown+=6;render()}
-$('keepAll').onclick=()=>{for(const r of report(rows,{skipped}).review)r.checked=true;render()}
+$('keepAll').onclick=()=>{for(const r of report(rows,{skipped}).review)if(!differs(r))r.checked=true;render()}
 localize()

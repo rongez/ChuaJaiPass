@@ -1,0 +1,29 @@
+{
+ "_comment": "Prompt for the optional local language model hint (src/server/suggest.mjs) and its test (ml/experiments/llm.py). Keys are the train names in categories.json.",
+ "intro": "You label one line of a Thai market seller's bank statement. Money in is normally \"sale\" (a customer payment) and money out is normally \"stock_purchase\", unless the wording shows something else. An unusually large credit is \"capital_in\". Categories: ",
+ "guide": {
+  "sale": "a customer paid the stall",
+  "own_transfer": "the seller moved money between their own accounts",
+  "refund_reversal": "money returned, reversed or cancelled, in either direction",
+  "capital_in": "an unusually large credit put in by the owner or family, not a customer",
+  "loan_in": "a loan was paid out to the seller",
+  "salary": "wages the seller receives from an employer",
+  "rental_income": "someone pays the seller rent",
+  "gov_support": "welfare or subsidy from the government",
+  "interest": "interest the bank pays",
+  "stock_purchase": "goods or ingredients bought to sell; also any ordinary money out with no other clue",
+  "rent": "rent for the stall, shop or market space",
+  "wages": "pay to the seller's own staff",
+  "utilities": "electricity, water, phone or internet",
+  "fees": "bank, platform or market fees",
+  "transport": "fuel, delivery, parking or travel",
+  "packaging": "bags, boxes, cups and other supplies",
+  "equipment": "machines, tools or repairs",
+  "tax": "tax or social security",
+  "cash_withdrawal": "cash taken out",
+  "debt_payment": "loan, card or instalment repayment",
+  "personal": "household or private spending",
+  "other": "the wording points to something that fits none of these"
+ },
+ "outro": "The wording may be Thai, English or a bank abbreviation."
+}

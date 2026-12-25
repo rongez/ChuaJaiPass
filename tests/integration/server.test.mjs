@@ -40,6 +40,11 @@ describe('local server: pages',()=>{
    const r=await get(ports.seller,'/'+f);assert.equal(r.status,200,f);await r.arrayBuffer()
   }
  })
+ it('keeps AI hints off by default, same-origin only and out of production',async()=>{
+  const r=await get(ports.seller,'/suggest');assert.deepEqual(await r.json(),{on:false})
+  const other=await get(ports.seller,'/suggest',{method:'POST',headers:{'Content-Type':'application/json',Origin:'http://example.test'},body:'{}'});assert.equal(other.status,403)
+  const p=await get(prod,'/suggest');assert.equal(p.status,404)
+ })
  it('does not serve sample data or server code',async()=>{
   for(const f of ['/pass/demo.mjs','/sample.csv','/lab/market.pdf','/v4/scenarios.mjs','/src/governance/monitor.mjs','/src/server/app.mjs','/src/server/api.mjs','/package.json','/../SKILL.md','/real/work/labels/app-labels.csv']){
    const r=await get(ports.seller,f);assert.equal(r.status,404,f);await r.arrayBuffer()

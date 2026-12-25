@@ -152,7 +152,7 @@ Full detail, threats and PDPA gaps: [docs/security.md](docs/security.md).
 - Server binds to 127.0.0.1, checks the Host header, serves only an allow-list of files, sets CSP `default-src 'self'`, `frame-ancestors 'none'`, `no-store` caching.
 - Training endpoints accept same-origin JSON only and do not exist in production mode.
 - API: off by default; bearer keys compared by SHA-256 in constant time; per-key rate limit; body and content-type checks; stateless (nothing stored); never returns sender references or model confidence.
-- Explanations by a local LLM (Ollama) receive preset topics only, never statement data.
+- Explanations by a local LLM (Ollama) receive preset topics only, never statement data. The optional AI hint (`SUGGEST_MODEL`, off by default, local mode only) sends one masked payment at a time to Ollama on this computer; the seller must tap to accept it.
 
 ## 10. Limits and honest status
 
