@@ -1,0 +1,153 @@
+{
+ "generated": "2026-12-25",
+ "synthetic": true,
+ "keptShare": 0.35,
+ "arms": {
+  "Rules only": {
+   "vendors": 24,
+   "linesPerMonth": 431,
+   "flaggedPerMonth": 407.8,
+   "falseSaleValue": 0.0785,
+   "worstFalseSaleValue": 0.1722,
+   "salesError": 0.0852,
+   "worstSalesError": 0.208,
+   "loansCompared": 24,
+   "loanOverstatedMedian": 0.5192,
+   "loanOverstatedWorst": 1,
+   "loansMoreThan10pcTooHigh": 23,
+   "rateChanged": 0
+  },
+  "Rules + model, nobody checks": {
+   "vendors": 24,
+   "linesPerMonth": 431,
+   "flaggedPerMonth": 34.4,
+   "falseSaleValue": 0.0068,
+   "worstFalseSaleValue": 0.0335,
+   "salesError": 0.0041,
+   "worstSalesError": 0.0297,
+   "loansCompared": 24,
+   "loanOverstatedMedian": 0.0294,
+   "loanOverstatedWorst": 0.1429,
+   "loansMoreThan10pcTooHigh": 4,
+   "rateChanged": 0
+  },
+  "Rules + model, vendor checks flagged lines": {
+   "vendors": 24,
+   "linesPerMonth": 431,
+   "flaggedPerMonth": 34.4,
+   "falseSaleValue": 0.0001,
+   "worstFalseSaleValue": 0.0029,
+   "salesError": -0.0015,
+   "worstSalesError": 0.0007,
+   "loansCompared": 24,
+   "loanOverstatedMedian": 0,
+   "loanOverstatedWorst": 0,
+   "loansMoreThan10pcTooHigh": 0,
+   "rateChanged": 0
+  },
+  "Rules + model, vendor gets 1 in 5 checks wrong": {
+   "vendors": 24,
+   "linesPerMonth": 431,
+   "flaggedPerMonth": 34.4,
+   "falseSaleValue": 0.0014,
+   "worstFalseSaleValue": 0.0081,
+   "salesError": -0.0001,
+   "worstSalesError": 0.0044,
+   "loansCompared": 24,
+   "loanOverstatedMedian": 0,
+   "loanOverstatedWorst": 0.0455,
+   "loansMoreThan10pcTooHigh": 0,
+   "rateChanged": 0
+  }
+ },
+ "sensitivity": {
+  "0.3": {
+   "Rules only": {
+    "vendors": 24,
+    "linesPerMonth": 431,
+    "flaggedPerMonth": 407.8,
+    "falseSaleValue": 0.0785,
+    "worstFalseSaleValue": 0.1722,
+    "salesError": 0.0852,
+    "worstSalesError": 0.208,
+    "loansCompared": 24,
+    "loanOverstatedMedian": 0.9643,
+    "loanOverstatedWorst": 2.4,
+    "loansMoreThan10pcTooHigh": 24,
+    "rateChanged": 9
+   },
+   "Rules + model, nobody checks": {
+    "vendors": 24,
+    "linesPerMonth": 431,
+    "flaggedPerMonth": 34.4,
+    "falseSaleValue": 0.0068,
+    "worstFalseSaleValue": 0.0335,
+    "salesError": 0.0041,
+    "worstSalesError": 0.0297,
+    "loansCompared": 24,
+    "loanOverstatedMedian": 0.0583,
+    "loanOverstatedWorst": 0.2222,
+    "loansMoreThan10pcTooHigh": 9,
+    "rateChanged": 0
+   },
+   "Rules + model, vendor checks flagged lines": {
+    "vendors": 24,
+    "linesPerMonth": 431,
+    "flaggedPerMonth": 34.4,
+    "falseSaleValue": 0.0001,
+    "worstFalseSaleValue": 0.0029,
+    "salesError": -0.0015,
+    "worstSalesError": 0.0007,
+    "loansCompared": 24,
+    "loanOverstatedMedian": 0,
+    "loanOverstatedWorst": 0,
+    "loansMoreThan10pcTooHigh": 0,
+    "rateChanged": 0
+   }
+  },
+  "0.45": {
+   "Rules only": {
+    "vendors": 24,
+    "linesPerMonth": 431,
+    "flaggedPerMonth": 407.8,
+    "falseSaleValue": 0.0785,
+    "worstFalseSaleValue": 0.1722,
+    "salesError": 0.0852,
+    "worstSalesError": 0.208,
+    "loansCompared": 24,
+    "loanOverstatedMedian": 0.0941,
+    "loanOverstatedWorst": 0.1897,
+    "loansMoreThan10pcTooHigh": 11,
+    "rateChanged": 16
+   },
+   "Rules + model, nobody checks": {
+    "vendors": 24,
+    "linesPerMonth": 431,
+    "flaggedPerMonth": 34.4,
+    "falseSaleValue": 0.0068,
+    "worstFalseSaleValue": 0.0335,
+    "salesError": 0.0041,
+    "worstSalesError": 0.0297,
+    "loansCompared": 24,
+    "loanOverstatedMedian": 0,
+    "loanOverstatedWorst": 0.0526,
+    "loansMoreThan10pcTooHigh": 0,
+    "rateChanged": 0
+   },
+   "Rules + model, vendor checks flagged lines": {
+    "vendors": 24,
+    "linesPerMonth": 431,
+    "flaggedPerMonth": 34.4,
+    "falseSaleValue": 0.0001,
+    "worstFalseSaleValue": 0.0029,
+    "salesError": -0.0015,
+    "worstSalesError": 0.0007,
+    "loansCompared": 24,
+    "loanOverstatedMedian": 0,
+    "loanOverstatedWorst": 0,
+    "loansMoreThan10pcTooHigh": 0,
+    "rateChanged": 0
+   }
+  }
+ }
+}

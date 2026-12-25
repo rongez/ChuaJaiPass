@@ -1,0 +1,517 @@
+{
+ "generated": "2026-12-25",
+ "seed": 20261225,
+ "sklearn": "1.10.0",
+ "data": {
+  "synthetic_rows": 225480,
+  "seed_rows": 84,
+  "public_rows": 8061,
+  "train_rows": 112587,
+  "test_rows": {
+   "base": 10924,
+   "stress": 11572
+  },
+  "real_rows": 163,
+  "real_credits": 142,
+  "real_credits_not_sales": 0,
+  "real_months": {
+   "2026-11": 144,
+   "2026-10": 19
+  },
+  "real_classes": {
+   "sale": 142,
+   "stock_purchase": 19,
+   "other": 1,
+   "rent": 1
+  },
+  "features": 9512
+ },
+ "confidence_threshold_stress": [
+  {
+   "threshold": 0,
+   "decided": 1.0,
+   "accuracy_when_decided": 0.9898,
+   "false_sale_value": 0.0103
+  },
+  {
+   "threshold": 0.5,
+   "decided": 0.9998,
+   "accuracy_when_decided": 0.9899,
+   "false_sale_value": 0.0103
+  },
+  {
+   "threshold": 0.7,
+   "decided": 0.9757,
+   "accuracy_when_decided": 0.994,
+   "false_sale_value": 0.0063
+  },
+  {
+   "threshold": 0.8,
+   "decided": 0.9526,
+   "accuracy_when_decided": 0.9949,
+   "false_sale_value": 0.0043
+  },
+  {
+   "threshold": 0.9,
+   "decided": 0.8961,
+   "accuracy_when_decided": 0.9971,
+   "false_sale_value": 0.0005
+  },
+  {
+   "threshold": 0.95,
+   "decided": 0.8606,
+   "accuracy_when_decided": 0.9993,
+   "false_sale_value": 0.0001
+  },
+  {
+   "threshold": 0.99,
+   "decided": 0.6708,
+   "accuracy_when_decided": 1.0,
+   "false_sale_value": 0.0
+  }
+ ],
+ "A_algorithms": {
+  "Keyword rules": {
+   "train_seconds": 0,
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.8887,
+    "accuracy": 0.9797,
+    "false_sale_value": 0.1894,
+    "sale_value_error": 0.2337
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.8951,
+    "accuracy": 0.9704,
+    "false_sale_value": 0.2173,
+    "sale_value_error": 0.2776
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.4875,
+    "accuracy": 0.9877,
+    "false_sale_value": 0.0,
+    "sale_value_error": 0.0,
+    "correct": 161,
+    "accuracy_ci_by_day": [
+     0.9688,
+     1.0
+    ],
+    "accuracy_wilson": [
+     0.9564,
+     0.9966
+    ],
+    "errors": {
+     "other -> stock_purchase": 1,
+     "rent -> stock_purchase": 1
+    }
+   }
+  },
+  "Majority class": {
+   "train_seconds": 0.0,
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.043,
+    "accuracy": 0.8977,
+    "false_sale_value": 0.6166,
+    "sale_value_error": 1.6085
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.0428,
+    "accuracy": 0.8891,
+    "false_sale_value": 0.6013,
+    "sale_value_error": 1.508
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.2328,
+    "accuracy": 0.8712,
+    "false_sale_value": 0.0,
+    "sale_value_error": 0.0,
+    "correct": 142,
+    "accuracy_ci_by_day": [
+     0.7986,
+     0.9274
+    ],
+    "accuracy_wilson": [
+     0.8111,
+     0.9142
+    ],
+    "errors": {
+     "stock_purchase -> sale": 19,
+     "other -> sale": 1,
+     "rent -> sale": 1
+    }
+   }
+  },
+  "Naive Bayes": {
+   "train_seconds": 0.0,
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.9335,
+    "accuracy": 0.9347,
+    "false_sale_value": 0.0005,
+    "sale_value_error": -0.1504
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.9527,
+    "accuracy": 0.9106,
+    "false_sale_value": 0.0012,
+    "sale_value_error": -0.1932
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.4571,
+    "accuracy": 0.908,
+    "false_sale_value": 0.0,
+    "sale_value_error": -0.3999,
+    "correct": 148,
+    "accuracy_ci_by_day": [
+     0.8571,
+     0.9477
+    ],
+    "accuracy_wilson": [
+     0.8537,
+     0.9434
+    ],
+    "errors": {
+     "other -> stock_purchase": 1,
+     "sale -> capital_in": 9,
+     "stock_purchase -> utilities": 2,
+     "stock_purchase -> own_transfer": 1,
+     "sale -> other": 1,
+     "rent -> stock_purchase": 1
+    }
+   }
+  },
+  "Logistic regression (selected)": {
+   "train_seconds": 4.1,
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.9772,
+    "accuracy": 0.9954,
+    "false_sale_value": 0.0017,
+    "sale_value_error": -0.0076
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.9855,
+    "accuracy": 0.9898,
+    "false_sale_value": 0.0103,
+    "sale_value_error": -0.0032
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.4875,
+    "accuracy": 0.9877,
+    "false_sale_value": 0.0,
+    "sale_value_error": 0.0,
+    "correct": 161,
+    "accuracy_ci_by_day": [
+     0.9688,
+     1.0
+    ],
+    "accuracy_wilson": [
+     0.9564,
+     0.9966
+    ],
+    "errors": {
+     "other -> stock_purchase": 1,
+     "rent -> stock_purchase": 1
+    }
+   }
+  },
+  "Support vector machine (linear)": {
+   "train_seconds": 9.7,
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.9774,
+    "accuracy": 0.9955,
+    "false_sale_value": 0.0017,
+    "sale_value_error": -0.0092
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.9844,
+    "accuracy": 0.9912,
+    "false_sale_value": 0.0101,
+    "sale_value_error": -0.0
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.4875,
+    "accuracy": 0.9877,
+    "false_sale_value": 0.0,
+    "sale_value_error": 0.0,
+    "correct": 161,
+    "accuracy_ci_by_day": [
+     0.9688,
+     1.0
+    ],
+    "accuracy_wilson": [
+     0.9564,
+     0.9966
+    ],
+    "errors": {
+     "other -> stock_purchase": 1,
+     "rent -> stock_purchase": 1
+    }
+   }
+  },
+  "Decision tree": {
+   "train_seconds": 0.8,
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.9417,
+    "accuracy": 0.9919,
+    "false_sale_value": 0.0019,
+    "sale_value_error": -0.0312
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.9709,
+    "accuracy": 0.9882,
+    "false_sale_value": 0.0112,
+    "sale_value_error": -0.0043
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.2311,
+    "accuracy": 0.7485,
+    "false_sale_value": 0.0,
+    "sale_value_error": -0.1617,
+    "correct": 122,
+    "accuracy_ci_by_day": [
+     0.6735,
+     0.8131
+    ],
+    "accuracy_wilson": [
+     0.6767,
+     0.8088
+    ],
+    "errors": {
+     "sale -> other": 18,
+     "stock_purchase -> own_transfer": 15,
+     "other -> own_transfer": 1,
+     "stock_purchase -> utilities": 3,
+     "sale -> salary": 2,
+     "stock_purchase -> tax": 1,
+     "rent -> own_transfer": 1
+    }
+   }
+  },
+  "Random forest (100 trees)": {
+   "train_seconds": 1.2,
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.9759,
+    "accuracy": 0.9949,
+    "false_sale_value": 0.0017,
+    "sale_value_error": -0.0069
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.9851,
+    "accuracy": 0.9895,
+    "false_sale_value": 0.0104,
+    "sale_value_error": -0.0011
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.275,
+    "accuracy": 0.8773,
+    "false_sale_value": 0.0,
+    "sale_value_error": 0.0,
+    "correct": 143,
+    "accuracy_ci_by_day": [
+     0.8144,
+     0.929
+    ],
+    "accuracy_wilson": [
+     0.8181,
+     0.9192
+    ],
+    "errors": {
+     "stock_purchase -> own_transfer": 15,
+     "other -> own_transfer": 1,
+     "stock_purchase -> debt_payment": 3,
+     "rent -> own_transfer": 1
+    }
+   }
+  },
+  "Neural network (64 units)": {
+   "train_seconds": 5.9,
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.982,
+    "accuracy": 0.9976,
+    "false_sale_value": 0.0022,
+    "sale_value_error": -0.0001
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.9874,
+    "accuracy": 0.9926,
+    "false_sale_value": 0.0119,
+    "sale_value_error": 0.0091
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.4808,
+    "accuracy": 0.9816,
+    "false_sale_value": 0.0,
+    "sale_value_error": 0.0,
+    "correct": 160,
+    "accuracy_ci_by_day": [
+     0.9581,
+     1.0
+    ],
+    "accuracy_wilson": [
+     0.9473,
+     0.9937
+    ],
+    "errors": {
+     "other -> stock_purchase": 1,
+     "stock_purchase -> utilities": 1,
+     "rent -> stock_purchase": 1
+    }
+   }
+  }
+ },
+ "ablation": {
+  "text only": {
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.9249,
+    "accuracy": 0.9935,
+    "false_sale_value": 0.2245,
+    "sale_value_error": 0.2773
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.9256,
+    "accuracy": 0.9799,
+    "false_sale_value": 0.2171,
+    "sale_value_error": 0.2652
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.4634,
+    "accuracy": 0.8344,
+    "false_sale_value": 0.0,
+    "sale_value_error": -0.0698
+   }
+  },
+  "context only (no words)": {
+   "base": {
+    "rows": 10924,
+    "macro_f1": 0.2591,
+    "accuracy": 0.9396,
+    "false_sale_value": 0.0097,
+    "sale_value_error": -0.0671
+   },
+   "stress": {
+    "rows": 11572,
+    "macro_f1": 0.2741,
+    "accuracy": 0.9385,
+    "false_sale_value": 0.0144,
+    "sale_value_error": -0.0417
+   },
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.3516,
+    "accuracy": 0.5092,
+    "false_sale_value": 0.0,
+    "sale_value_error": -0.352
+   }
+  }
+ },
+ "B_unseen_wording": {
+  "wordings": 126,
+  "categories": 17,
+  "note": "The keyword rules were written together with these wordings, so their score here is a ceiling, not a fair baseline.",
+  "methods": {
+   "Naive Bayes": {
+    "rows": 559,
+    "accuracy": 0.3721,
+    "macro_f1": 0.5011
+   },
+   "Logistic regression (selected)": {
+    "rows": 559,
+    "accuracy": 0.4222,
+    "macro_f1": 0.4985
+   },
+   "Support vector machine (linear)": {
+    "rows": 559,
+    "accuracy": 0.7692,
+    "macro_f1": 0.523
+   },
+   "Decision tree": {
+    "rows": 559,
+    "accuracy": 0.1485,
+    "macro_f1": 0.3029
+   },
+   "Random forest (100 trees)": {
+    "rows": 559,
+    "accuracy": 0.7352,
+    "macro_f1": 0.4473
+   },
+   "Neural network (64 units)": {
+    "rows": 559,
+    "accuracy": 0.7156,
+    "macro_f1": 0.4373
+   },
+   "Keyword rules": {
+    "rows": 559,
+    "accuracy": 0.9982,
+    "macro_f1": 0.9969
+   }
+  },
+  "selected_at_0.90": {
+   "decided": 0.1377,
+   "accuracy_when_decided": 0.9481
+  }
+ },
+ "D_large_payment_fix": {
+  "before": {
+   "large_customer_payments_right": 0.6068,
+   "capital_right": 1.0,
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.4866,
+    "accuracy": 0.9816,
+    "false_sale_value": 0.0,
+    "sale_value_error": -0.0094,
+    "errors": {
+     "other -> stock_purchase": 1,
+     "sale -> other": 1,
+     "rent -> stock_purchase": 1
+    }
+   }
+  },
+  "after": {
+   "large_customer_payments_right": 0.9345,
+   "capital_right": 1.0,
+   "real": {
+    "rows": 163,
+    "macro_f1": 0.4875,
+    "accuracy": 0.9877,
+    "false_sale_value": 0.0,
+    "sale_value_error": 0.0,
+    "errors": {
+     "other -> stock_purchase": 1,
+     "rent -> stock_purchase": 1
+    }
+   }
+  },
+  "test_rows": {
+   "large_customer_payments": 351,
+   "capital": 78
+  },
+  "caution": "The rows were added after seeing the November errors, so the November lines no longer give an independent test of this change."
+ },
+ "seconds": 75
+}

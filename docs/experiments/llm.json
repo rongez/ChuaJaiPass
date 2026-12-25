@@ -1,0 +1,30 @@
+{
+ "synthetic": true,
+ "rows": 110,
+ "per_category": 5,
+ "methods": {
+  "Local LLM, zero-shot (llama3.2:3b)": {
+   "rows": 110,
+   "macro_f1": 0.3134,
+   "accuracy": 0.3364,
+   "false_sale_value": 0.9798,
+   "sale_value_error": 25.9604,
+   "ms_per_line": 133.6
+  },
+  "Logistic regression (selected)": {
+   "rows": 110,
+   "macro_f1": 0.9811,
+   "accuracy": 0.9818,
+   "false_sale_value": 0.3081,
+   "sale_value_error": 0.4453,
+   "ms_per_line": 0.1
+  },
+  "Keyword rules": {
+   "rows": 110,
+   "macro_f1": 0.8607,
+   "accuracy": 0.8818,
+   "false_sale_value": 0.9276,
+   "sale_value_error": 12.8038
+  }
+ }
+}
