@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+**Added**
+- Optional AI hint on payments the app is unsure about, from a language model on the same computer. Off by default (`SUGGEST_MODEL`), local mode only, never applied without a tap.
+- Language model test with four sizes, unseen wording, 66 new wordings through the real app code, and the effect on the loan estimate.
+
+**Fixed**
+- The expert test no longer depends on `LLM_PROVIDER`, which made GitHub's test run fail.
+
+**Known limits**
+- On 66 new wordings the app alone is right on 25 and asks about 41. Two loan payouts were read as capital and three expenses went to the wrong expense category without a question.
+
 ## 0.6.0 (25 December 2026)
 **Added**
 - `npm run experiments`: eight-algorithm comparison, unseen wording, error-to-loan, fairness, local language model and cost model, with results in `docs/experiments/`.

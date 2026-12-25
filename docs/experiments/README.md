@@ -33,4 +33,21 @@ Logistic regression 42% right overall; at 0.90 confidence it decides 14% of line
 The size depends on the margin assumption. With 30% kept, the first two rows become 96.4% and 5.8%; with 45% kept, 9.4% and 0.0%.
 
 ## D. Fairness, language model, economics
-See `fairness.json`, `llm.json` (110 synthetic lines: llama3.2 3B, no examples given, 33.6% right; logistic regression 98.2%) and `economics.json`, where every input is listed. Most cost inputs are assumptions.
+See `fairness.json` and `economics.json`, where every input is listed. Most cost inputs are assumptions.
+
+### Bigger local language models (`llm.json`, `pipeline.json`)
+MacBook Pro, M5 Pro, 24 GB. Ollama, temperature 0, no examples given, one plain sentence per category ("guide" prompt). All lines are synthetic or invented; no real statement line was sent to any language model.
+
+| | A: 110 synthetic lines | B: 199 unseen wordings | D: app's 41 unsure lines, right | Time per line | Memory |
+|---|---|---|---|---|---|
+| Llama 3.2 3B | 43% (34% with the short prompt) | 49% | 16 | 0.1 s | 2 GB |
+| Qwen 3.5 9B | 82% | 89% | 36 | 0.4 s | 16 GB |
+| **Gemma 4 12B (hint)** | 85% | 93% | 36 | 0.4 s | 15 GB |
+| Gemma 4 26B | 87% | 95% | 40 | 0.4 s | 19 GB |
+| Our logistic regression | 98% | 47% | n/a | under 1 ms | tiny |
+| App today | n/a | n/a | 5 | under 1 ms | tiny |
+
+- **A favours our classifier**, which trained on lines from the same generator. In **B** the keyword rules score 99.5% because they were written with those words, so B says little about the full app.
+- **D** is 66 wordings invented before any model saw them, 3 per category, run through the app's real code. The app alone is right on 25 (38%) and unsure about 41. With Gemma 4 12B on the unsure lines it would be right on 56 (85%), with 26B on 60 (91%). The wordings were written by the AI assistant that built the test and are clearer than many real lines. The gap between 12B and 26B is within the margin of error.
+- **C: no help on bare bank codes.** The 5,103 lines the app would ask 24 synthetic vendors about have only four wordings, such as "PP RECEIVE". Gemma 4 12B called all 190 non-sales a sale, and the median loan stayed 2.9% too high. Only the vendor knows, so the check stays.
+- **Decision:** the classifier stays in charge. A language model may offer a hint on unsure lines (`SUGGEST_MODEL`, off by default), which the seller must tap to accept. 12B rather than 26B, because 26B takes 19 of 24 GB.
