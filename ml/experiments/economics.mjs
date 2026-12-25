@@ -7,7 +7,7 @@ const IN={
  fee:80,checkCost:20,acquire:100,loansPerYear:3,          // proposal, ASSUMPTION
  reviewMinutes:20,wage:300,approval:.60,                  // proposal, ASSUMPTION
  borrowersPerMarket:126,funding:34,                       // proposal, ASSUMPTION
- mlSalary:53208,oncost:.15,                               // Glassdoor, Bangkok ML engineer, THB a month, Oct 2026; on-cost ASSUMPTION
+ mlSalary:49375,oncost:.15,                               // Glassdoor, Bangkok ML engineer, median total pay, THB a month, 53 salaries, Dec 2026; on-cost ASSUMPTION
  fieldSalary:25000,marketsPerOfficer:30,                  // ASSUMPTION
  hosting:60000,security:150000,contingency:.15,           // ASSUMPTION, THB a year
  buildHours:400,buildUsd:50,fx:33,                        // low end of Upwork's USD 50-200 an hour; hours and rate ASSUMPTION
