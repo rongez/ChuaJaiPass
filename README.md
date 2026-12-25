@@ -2,7 +2,7 @@
 
 ChuaJai Pass turns a fresh-market seller's bank statements into an **income pass**: categorised transactions, monthly sales and money kept, an evidence score, and an **indicative** loan amount, interest rate and repayment plan. It runs on the seller's device (or a lender's server) and offers an API for a bank app or LINE OA.
 
-> **Status, 25 December 2026 (v0.6.0 candidate): classroom prototype.** The classifier has been checked on only 163 real lines from two shops with one owner, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
+> **Status, 25 December 2026 (v0.6.0): classroom prototype.** The classifier has been checked on only 163 real lines from two shops with one owner, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
 
 Contents: [1 Scope](#1-scope) · [2 Pages and API](#2-pages-and-api) · [3 Architecture](#3-architecture) · [4 Data flow](#4-data-flow) · [5 Classifier](#5-statement-line-classifier) · [6 Evidence engine](#6-evidence-engine) · [7 Loan estimate](#7-loan-estimate) · [8 Training loop](#8-training-loop) · [9 Security and privacy](#9-security-and-privacy) · [10 Limits](#10-limits-and-honest-status) · [11 Run, test, deploy](#11-run-test-and-deploy) · [12 Repository map](#12-repository-map) · [13 Licences](#13-licences-and-attribution)
 

@@ -1,10 +1,11 @@
 # Changelog
 
-## 0.6.0 (candidate, not released)
+## 0.6.0 (25 December 2026)
 **Added**
 - `npm run experiments`: eight-algorithm comparison, unseen wording, error-to-loan, fairness, local language model and cost model, with results in `docs/experiments/`.
 - `train.py --no-real`, so the shipped model holds no real statement line and can be rebuilt from a clean clone.
 - Optional margin benchmark by business type (`retentionFull`), off by default.
+- `gate.py`: logistic regression against SVM behind the confidence gate.
 - `.env.example`, troubleshooting table and four tests.
 
 **Fixed**
