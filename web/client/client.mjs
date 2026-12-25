@@ -111,11 +111,13 @@ async function add(list){
    const {rows:accepted,rejected}=ingest('pdf',parsed.rows,{account:'A',existing:rows,senders})
    hashes.add(hash);rows.push(...accepted);skipped+=(parsed.skipped||0)+rejected.length
    files.set(id,{name:file.name,count:accepted.length})
-  }catch(e){files.set(id,{name:file.name,bad:e.key||(/password/i.test(e.message||e.name||'')?'password':'failed')})}
+  }catch(e){files.set(id,{name:file.name,file,bad:e.key||(/password/i.test(e.message||e.name||'')?'password':'failed')})}
   listFiles()
  }
 }
 $('file').onchange=()=>{add([...$('file').files]);$('file').value=''}
+// A password typed after choosing the file opens the locked files straight away.
+$('password').onchange=()=>{const locked=[...files].filter(([,f])=>f.bad==='password');for(const [id] of locked)files.delete(id);add(locked.map(([,f])=>f.file))}
 const drop=$('drop')
 drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
 drop.ondragleave=()=>drop.classList.remove('over')

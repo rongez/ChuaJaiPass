@@ -1,21 +1,23 @@
 {
- "generated": "2026-12-19T11:26:51.112Z",
- "model": "chuajai-v005",
+ "generated": "2026-12-25T05:27:51.173Z",
+ "model": "chuajai-v007",
  "real": [
   {
    "name": "All labelled lines",
-   "n": 144,
+   "n": 163,
    "duplicates": 0,
    "months": [
+    "2026-10",
     "2026-11"
    ],
    "versions": [
     "chuajai-v002",
-    "chuajai-v003"
+    "chuajai-v003",
+    "chuajai-v005"
    ],
-   "modelRight": 136,
-   "accepted": 143,
-   "corrected": 1,
+   "modelRight": 153,
+   "accepted": 160,
+   "corrected": 3,
    "per": {
     "capital_in": {
      "support": 0,
@@ -27,38 +29,44 @@
      "precision": 0,
      "recall": 0
     },
+    "rent": {
+     "support": 1,
+     "precision": null,
+     "recall": 0
+    },
     "sale": {
-     "support": 132,
+     "support": 142,
      "precision": 1,
-     "recall": 0.9621212121212122
+     "recall": 0.9647887323943662
     },
     "stock_purchase": {
-     "support": 11,
-     "precision": 0.9,
-     "recall": 0.8181818181818182
+     "support": 19,
+     "precision": 0.8888888888888888,
+     "recall": 0.8421052631578947
     }
    },
    "classes": [
     "capital_in",
     "other",
+    "rent",
     "sale",
     "stock_purchase"
    ],
    "bands": {
     "small": [
-     104,
-     103
+     114,
+     112
     ],
     "medium": [
-     34,
-     28
+     41,
+     35
     ],
     "large": [
-     6,
-     5
+     8,
+     6
     ]
    },
-   "saleValueFound": 0.8389353144437509,
+   "saleValueFound": 0.859077627023885,
    "falseSaleValue": 0
   }
  ],
@@ -109,7 +117,7 @@
    "risk": "None if default holds",
    "got": "stock_purchase",
    "ok": true,
-   "review": true
+   "review": false
   },
   {
    "type": "Personal shopping paid from the shop account",

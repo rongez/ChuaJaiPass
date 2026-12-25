@@ -28,12 +28,15 @@ function checkMonths(months){
 }
 
 // Module A · cash retention: the share of sales the seller keeps after outflows.
-export function retentionSignal(months){
+// full: the kept share that scores zero risk. A lender may pass a benchmark for the business type (fairness check,
+// ml/experiments/fairness.mjs). The default is the same for everyone.
+export function retentionSignal(months,full=RETENTION.full){
  checkMonths(months)
+ if(!(finite(full,'full')>0&&full<=1))throw new RangeError('full must be above 0 and at most 1')
  const sales=months.reduce((s,m)=>s+m.sales,0),kept=months.reduce((s,m)=>s+m.kept,0)
  if(sales<=0)return result('retention',null,[],{sales,kept,ratio:null})
  const ratio=kept/sales
- return result('retention',clamp(1-ratio/RETENTION.full),[],{sales,kept,ratio:round(ratio)})
+ return result('retention',clamp(1-ratio/full),[],{sales,kept,ratio:round(ratio)})
 }
 
 // Module B · stability: how much monthly sales move, plus sharp-drop and empty-month flags.

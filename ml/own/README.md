@@ -5,7 +5,10 @@ A small model you train on your own labelled statement lines. 22 categories, lis
 ## The starting rule
 Money in is a sale and money out is buying stock, unless the line looks unusual. A credit of at least ฿10,000 that is 5× the statement's usual credit (or a round thousand at 3×) is **capital in**, not a customer payment. Wording that matches a category (salary, rent, electricity, fuel, ATM and so on) goes to that category instead. The rule is in `weak_labels.py` (training) and `src/domain/classifier.mjs` (app); the numbers are in `src/config/policy.mjs`.
 
-## What is in v5 (chuajai-v005)
+## What is in v7 (chuajai-v007)
+The shipped model. Same recipe as v5 below, plus synthetic large customer payments and **no real lines** (`.venv/bin/python ml/own/train.py --no-real`). Results: [docs/experiments](../../docs/experiments/README.md).
+
+## What was in v5 (chuajai-v005, local only)
 Trained on synthetic statements (40 made-up vendors) plus generated lines for each category, 84 hand-written lines (`seed_formats.csv`), 500 public synthetic Thai statements (Netra dataset, CC BY-SA 4.0, labelled with the rule above; fetch with `.venv/bin/python ml/public/fetch_netra.py`) and your 144 labelled lines from November 2026. Real accuracy can't be measured until you have labels from a second month. Earlier versions are kept for rollback (`node ml/own/promote.mjs chuajai-v004`).
 
 ## One click in the seller view (easiest)

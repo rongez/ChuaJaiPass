@@ -37,7 +37,7 @@ The server binds to 127.0.0.1. To reach it from a phone app or LINE, deploy it b
 Response (money in baht):
 ```json
 {
-  "requestId":"…","apiVersion":"1.0.0","model":"chuajai-v005","engine":"engine-1.0.0","indicative":true,"disclaimer":"…",
+  "requestId":"…","apiVersion":"1.0.0","model":"chuajai-v007","engine":"engine-1.0.0","indicative":true,"disclaimer":"…",
   "summary":{"months":[{"month":"2026-09","sales":41200,"kept":12800,"costs":27100,"otherIncome":0,"debtPayments":0,"cashWithdrawals":0}],"totalSales":…,"totalKept":…,"consecutiveHistory":true,"rejectedLines":0},
   "score":{"value":86,"band":1,"status":"unvalidated-baseline","outcome":"READY","needsReview":0},
   "offer":{"available":true,"amount":71000,"annualRate":0.16,"rateMethod":"effective (reducing balance)","legalCapAnnualRate":0.25,

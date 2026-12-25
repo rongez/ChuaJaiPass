@@ -1,6 +1,6 @@
 {
   "name": "chuajai-pass",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Local prototype that turns a market seller's bank statement into reviewed income evidence for a lender.",
   "type": "module",
@@ -17,6 +17,7 @@
     "test:legacy": "node test.mjs && node lab/test.mjs && node v4/tests/unit.mjs && node v4/tests/econ.mjs",
     "monitor": "node src/governance/monitor.mjs",
     "retrain": "sh ml/own/retrain.sh",
-    "validate": "node ml/validation/run.mjs"
+    "validate": "node ml/validation/run.mjs",
+    "experiments": "sh ml/experiments/run.sh"
   }
 }

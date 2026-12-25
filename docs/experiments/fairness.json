@@ -1,0 +1,165 @@
+{
+ "generated": "2026-12-25",
+ "synthetic": true,
+ "seeds": 5,
+ "vulnerable": {
+  "Steady stall (reference)": {
+   "outcome": "READY",
+   "score": 80,
+   "rate": 0.19,
+   "amount": 89000,
+   "reason": null,
+   "sales": 162318,
+   "outcomes": [
+    "READY"
+   ]
+  },
+  "New stall, 2 months of history": {
+   "outcome": "NOT_READY",
+   "score": 80,
+   "rate": 0.19,
+   "amount": 45000,
+   "reason": null,
+   "sales": 167092,
+   "outcomes": [
+    "NOT_READY"
+   ]
+  },
+  "Rainy season: sales down 40% for 2 months": {
+   "outcome": "MANUAL_REVIEW",
+   "score": 69,
+   "rate": 0.22,
+   "amount": 74000,
+   "reason": null,
+   "sales": 131085,
+   "outcomes": [
+    "READY",
+    "MANUAL_REVIEW"
+   ]
+  },
+  "Mostly cash: 30% of sales by QR": {
+   "outcome": "MANUAL_REVIEW",
+   "score": 58,
+   "rate": null,
+   "amount": 0,
+   "reason": "stress",
+   "sales": 49977,
+   "outcomes": [
+    "MANUAL_REVIEW"
+   ]
+  },
+  "Family money in the same account": {
+   "outcome": "READY",
+   "score": 80,
+   "rate": 0.19,
+   "amount": 90000,
+   "reason": null,
+   "sales": 165215,
+   "outcomes": [
+    "READY"
+   ]
+  }
+ },
+ "benchmark": {
+  "Fresh-market stall": {
+   "margin": 0.3,
+   "same_rule_for_all": {
+    "outcome": "READY",
+    "score": 80,
+    "rate": 0.19,
+    "amount": 89000,
+    "reason": null,
+    "sales": 162318,
+    "outcomes": [
+     "READY"
+    ]
+   },
+   "own_benchmark": {
+    "outcome": "READY",
+    "score": 97,
+    "rate": 0.16,
+    "amount": 90000,
+    "reason": null,
+    "sales": 162318,
+    "outcomes": [
+     "READY"
+    ]
+   }
+  },
+  "Dessert shop": {
+   "margin": 0.45,
+   "same_rule_for_all": {
+    "outcome": "READY",
+    "score": 92,
+    "rate": 0.16,
+    "amount": 100000,
+    "reason": null,
+    "sales": 98644,
+    "outcomes": [
+     "READY"
+    ]
+   },
+   "own_benchmark": {
+    "outcome": "READY",
+    "score": 97,
+    "rate": 0.16,
+    "amount": 100000,
+    "reason": null,
+    "sales": 98644,
+    "outcomes": [
+     "READY"
+    ]
+   }
+  },
+  "Bar and restaurant": {
+   "margin": 0.35,
+   "same_rule_for_all": {
+    "outcome": "READY",
+    "score": 81,
+    "rate": 0.19,
+    "amount": 100000,
+    "reason": null,
+    "sales": 757837,
+    "outcomes": [
+     "READY"
+    ]
+   },
+   "own_benchmark": {
+    "outcome": "READY",
+    "score": 94,
+    "rate": 0.16,
+    "amount": 100000,
+    "reason": null,
+    "sales": 757837,
+    "outcomes": [
+     "READY"
+    ]
+   }
+  },
+  "Noodle stall": {
+   "margin": 0.4,
+   "same_rule_for_all": {
+    "outcome": "READY",
+    "score": 88,
+    "rate": 0.16,
+    "amount": 63000,
+    "reason": null,
+    "sales": 55846,
+    "outcomes": [
+     "READY"
+    ]
+   },
+   "own_benchmark": {
+    "outcome": "READY",
+    "score": 97,
+    "rate": 0.16,
+    "amount": 63000,
+    "reason": null,
+    "sales": 55846,
+    "outcomes": [
+     "READY"
+    ]
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # Validation report
 
-Generated 2026-12-19 by `node ml/validation/run.mjs`. Classifier in use: chuajai-v005.
+Generated 2026-12-25 by `node ml/validation/run.mjs`. Classifier in use: chuajai-v007.
 
 This report contains **counts and rates only** (no baht totals of the owner's business). The labelled real lines stay on the owner's Mac in `real/work/` (git-ignored); no descriptions, names, account numbers or single-line amounts are reproduced here.
 
@@ -8,15 +8,15 @@ This report contains **counts and rates only** (no baht totals of the owner's bu
 
 ### All labelled lines
 
-Source: the owner's own business bank statements (Krungsri), lines reviewed in the training workspace. Months: 2026-11. Lines: **144**.
+Source: the owner's own business bank statements (Krungsri), lines reviewed in the training workspace. Months: 2026-10, 2026-11. Lines: **163**.
 
 | Measure | Result | What it means |
 |---|---|---|
-| App suggestion accepted by the owner | **99.3%** (143/144) | Share of reviewed lines where the category the app proposed (rules + model) was right |
-| Model prediction correct, before the line was labelled | **94.4%** (136/144) | Out-of-sample: the model (chuajai-v002, chuajai-v003) had not seen these lines when it predicted |
-| Sales value correctly found | **83.9%** | Share of true sales (in baht) the model labelled as sales |
+| App suggestion accepted by the owner | **98.2%** (160/163) | Share of reviewed lines where the category the app proposed (rules + model) was right |
+| Model prediction correct, before the line was labelled | **93.9%** (153/163) | Out-of-sample: the model (chuajai-v002, chuajai-v003, chuajai-v005) had not seen these lines when it predicted |
+| Sales value correctly found | **85.9%** | Share of true sales (in baht) the model labelled as sales |
 | False-sale value | **0.0%** | Baht the model called sales that were not (the error a lender cares about most) |
-| Corrected by the owner | 1 | Lines where the app's category was changed |
+| Corrected by the owner | 3 | Lines where the app's category was changed |
 
 Per class (model prediction against the owner's label):
 
@@ -24,16 +24,17 @@ Per class (model prediction against the owner's label):
 |---|---|---|---|
 | capital_in | 0 | 0.0% | – |
 | other | 1 | 0.0% | 0.0% |
-| sale | 132 | 100.0% | 96.2% |
-| stock_purchase | 11 | 90.0% | 81.8% |
+| rent | 1 | – | 0.0% |
+| sale | 142 | 100.0% | 96.5% |
+| stock_purchase | 19 | 88.9% | 84.2% |
 
 By line size (model correct):
 
 | Size | Lines | Correct |
 |---|---|---|
-| small (< ฿500) | 104 | 99.0% |
-| medium (฿500–4,999) | 34 | 82.4% |
-| large (≥ ฿5,000) | 6 | 83.3% |
+| small (< ฿500) | 114 | 98.2% |
+| medium (฿500–4,999) | 41 | 85.4% |
+| large (≥ ฿5,000) | 8 | 75.0% |
 
 **Limits.** The lines are the ones the owner reviewed, so they lean towards lines the app flagged; the review rate over whole statements is not in this file. All lines come from a short period, so a later-month test is still needed for a clean out-of-time figure. Two businesses (a bar and restaurant, and a dessert shop) were tested; give each shop its own label file and run with `--shop` to report them separately.
 
@@ -45,8 +46,9 @@ By line size (model correct):
 
 | True class | Predicted | Lines | Share of that class |
 |---|---|---|---|
-| sale | other | 120 | 1.2% |
-| other | sale | 52 | 28.0% |
+| sale | other | 101 | 1.0% |
+| other | sale | 54 | 29.0% |
+| sale | own_transfer | 1 | 0.0% |
 | equipment | packaging | 1 | 16.7% |
 
 **Public Thai statements** · top confusions
@@ -60,8 +62,9 @@ By line size (model correct):
 | True class | Model predicted | Lines |
 |---|---|---|
 | sale | capital_in | 4 |
-| stock_purchase | other | 2 |
+| stock_purchase | other | 3 |
 | other | stock_purchase | 1 |
+| rent | stock_purchase | 1 |
 | sale | other | 1 |
 
 ### Error types, tested with invented look-alike lines
@@ -75,7 +78,7 @@ Each line below is made up to copy the shape of a known hard case and is run thr
 | Large one-off catering order paid by transfer | sale | ✗ capital_in | no | Understates sales |
 | Delivery platform payout | sale | ✓ sale | yes | Understates sales |
 | Card machine settlement | sale | ✓ sale | yes | Understates sales |
-| Supplier paid by plain transfer | stock_purchase | ✓ stock_purchase | yes | None if default holds |
+| Supplier paid by plain transfer | stock_purchase | ✓ stock_purchase | no | None if default holds |
 | Personal shopping paid from the shop account | personal | ✗ stock_purchase | yes | Overstates costs |
 | Loan repayment with a bank wording | debt_payment | ✓ debt_payment | no | Hides existing debt |
 | Own account transfer without SELF wording | own_transfer | ✓ own_transfer | no | Overstates costs |

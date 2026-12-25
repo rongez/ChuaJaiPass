@@ -2,7 +2,7 @@
 
 ChuaJai Pass turns a fresh-market seller's bank statements into an **income pass**: categorised transactions, monthly sales and money kept, an evidence score, and an **indicative** loan amount, interest rate and repayment plan. It runs on the seller's device (or a lender's server) and offers an API for a bank app or LINE OA.
 
-> **Status, 19 December 2026: classroom prototype.** The classifier has no real-world accuracy figure yet, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
+> **Status, 25 December 2026 (v0.6.0): classroom prototype.** The classifier has been checked on only 163 real lines from two shops with one owner, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
 
 Contents: [1 Scope](#1-scope) · [2 Pages and API](#2-pages-and-api) · [3 Architecture](#3-architecture) · [4 Data flow](#4-data-flow) · [5 Classifier](#5-statement-line-classifier) · [6 Evidence engine](#6-evidence-engine) · [7 Loan estimate](#7-loan-estimate) · [8 Training loop](#8-training-loop) · [9 Security and privacy](#9-security-and-privacy) · [10 Limits](#10-limits-and-honest-status) · [11 Run, test, deploy](#11-run-test-and-deploy) · [12 Repository map](#12-repository-map) · [13 Licences](#13-licences-and-attribution)
 
@@ -76,23 +76,23 @@ flowchart LR
 
 | | |
 |---|---|
-| Version | `chuajai-v005` (format `chuajai-own-3`), pointer in `ml/own/models/CURRENT` |
+| Version | `chuajai-v007` (format `chuajai-own-3`), pointer in `ml/own/models/CURRENT` |
 | Categories | 25 ids in `src/config/categories.json` (append-only). Money in: confirmed sale, likely sale, capital in, loan received, salary, rental income, government support, interest. Money out: buy stock, stall rent, staff wages, utilities and phone, market and bank fees, transport and fuel, packaging, equipment, tax, cash withdrawal, debt payment, personal. Either way: own transfer, refund, other. System: review, duplicate. |
 | Default rule (owner's decision) | Money in is a sale and money out is buying stock, unless the line says otherwise. An unusually large credit (≥ ฿10,000 and ≥ 5× the statement median, or a round thousand ≥ 3× median) is capital in. |
 | Order | duplicate → refund marker → own-account marker → mirrored transfer → merchant QR (sale) → category wording and bank channel codes (`match_order`, specific first) → unusually large credit → model, if it knows ≥ 50% of the word pieces and is ≥ 0.90 sure → default rule |
 | Model | Multinomial logistic regression (scikit-learn) on character and word TF-IDF plus direction, amount band, round thousand, size relative to the statement, hour and sender-repeat tokens; square-root class balancing. Exported to JSON; the browser predictor mirrors training features and `promote.mjs` checks parity (gap < 1e-9). |
-| Training data (rows) | Synthetic vendors ≈ 224,000; hand-written seed 84; public Thai statements (Netra Thai Accounting Synth, CC BY-SA 4.0) ≈ 8,000; owner's own labels 144 (all November 2026) |
+| Training data (rows) | Synthetic vendors 225,480; hand-written seed 84; public Thai statements (Netra Thai Accounting Synth, CC BY-SA 4.0) 8,061. **No real line** is in the shipped model: it was trained with `--no-real`, so a clean clone reproduces it and all 163 real lines stay a test |
 
 **Results, each source reported separately.** None of these is real-world accuracy.
 
-| Test set | What it shows | chuajai-v005 | Keyword rules alone |
+| Test set | What it shows | chuajai-v007 | Keyword rules alone |
 |---|---|---|---|
-| Synthetic, unseen vendors | Learned the made-up patterns | macro-F1 0.969, false-sale value 0.2% | 0.889, 19.6% |
-| Synthetic stress (noisy wording) | Robustness to wording | 0.975, 1.0% | 0.895, 22.3% |
+| Synthetic, unseen vendors | Learned the made-up patterns | macro-F1 0.977, false-sale value 0.2% | 0.889, 18.9% |
+| Synthetic stress (noisy wording) | Robustness to wording | 0.986, 1.0% | 0.895, 21.7% |
 | Public Netra validation (379 statements) | Agreement with the rule that labelled it | 1.000 | 1.000 |
-| Real statements, the owner's Krungsri business accounts (144 reviewed lines, Nov 2026) | Model predicting lines it had not seen | **94.4%** of lines; 83.9% of sales value found; 0.0% false-sale value | App (rules + model) suggestion accepted on 99.3% |
+| Real statements, the owner's two shops (163 reviewed lines, Oct and Nov 2026) | Lines the model never trained on | **98.8%** of lines, macro-F1 0.487 (rent and other have one line each) | 98.8%, 0.487 |
 
-The real-statement result is out-of-sample (the model had not seen those lines) but small and from one month; see the [validation report](docs/validation/README.md). Model card: [docs/model-cards/classifier.md](docs/model-cards/classifier.md).
+Two warnings. Every real credit in the sample was a sale, so it cannot test the false-sale error, and on lines this easy keyword rules do as well as the model. The first live figure, predictions made before labelling, was 93.9%; the large-payment fix in v007 was designed after seeing those errors, so 98.8% is not independent. See the [validation report](docs/validation/README.md). Model card: [docs/model-cards/classifier.md](docs/model-cards/classifier.md).
 
 ## 6. Evidence engine
 
@@ -113,7 +113,7 @@ Score = 100 × (1 − composite risk). Bands 1–5 at risk 0.15 / 0.30 / 0.45 / 
 
 | Item | Rule | Basis |
 |---|---|---|
-| Rate | Effective (reducing-balance) 16% / 19% / 22% / 25% a year for bands 1–4; no estimate for band 5 or DECLINE | BOT ceiling for supervised personal loans 25% a year (FPG 4/2563); BOT has signalled a possible cut to 20% in 2027 |
+| Rate | Effective (reducing-balance) 16% / 19% / 22% / 25% a year for bands 1–4; no estimate for band 5 or DECLINE | BOT ceiling for supervised personal loans 25% a year (FPG 4/2563); BOT is reviewing its caps in early 2027 (the 20% figure in the news is a proposal for buy-now-pay-later) |
 | Amount | Present value of min(50% of typical monthly money kept, 20% of typical monthly sales) over 6 months; ≤ 1.5 × monthly sales; ≤ ฿100,000; × 0.5 under 3 months of history; rounded down to ฿1,000; under ฿3,000 → none | Nano-finance limit ฿100,000 per borrower; "typical" = median month |
 | Plans | Daily 120 days (the proposal's plan), weekly 26 or 52 weeks, monthly 6 or 12 months; level installments | Standard amortizing loans, not sales-linked |
 | Over-indebtedness | No estimate if existing loan repayments seen in the statement exceed 30% of sales; all loan repayments (existing + new) ≤ 50% of money kept before debt; new payment still payable if sales fall 20% with costs unchanged; checks shown to the seller | Responsible lending |
@@ -124,10 +124,14 @@ Score = 100 × (1 − composite risk). Bands 1–5 at risk 0.15 / 0.30 / 0.45 / 
 
 `npm run validate` writes [docs/validation/README.md](docs/validation/README.md) (counts and rates only; real lines stay in `real/work/`):
 
-- **Real-world:** 144 reviewed lines from the owner's own Krungsri business statements (a bar and restaurant, and a dessert shop). App suggestion accepted 99.3%; model correct before labelling 94.4%; sales value found 83.9%; false-sale value 0.0%. Per-shop results with `--shop "Name=file.csv"`.
+- **Real-world:** 163 reviewed lines from the owner's own Krungsri business statements (a bar and restaurant, and a dessert shop). App suggestion accepted 98.2%; model correct before labelling 93.9%; sales value found 85.9%; false-sale value 0.0%. Per-shop results with `--shop "Name=file.csv"`.
 - **Failure analysis:** top confusions on synthetic, public and real data, and 12 invented look-alike hard cases run through the full pipeline (9 handled; failures: a friend repaying a loan counted as a sale, a large catering transfer counted as capital, personal shopping counted as stock), with root causes and mitigations.
 - **Fairness:** 4 business types × 3 sizes of synthetic sellers through the same rules. Finding: low-margin businesses (fresh-market stalls) get a higher rate band than high-margin ones with equally steady sales; flagged for lenders.
 - **Over-indebtedness:** every estimate keeps all debt payments within 50% of money kept and passes the 20% sales-drop stress test.
+
+## 7b. Experiments
+
+`npm run experiments` rebuilds every number in [docs/experiments/](docs/experiments/README.md): eight algorithms on the same split, unseen wording, what a labelling error does to the loan amount, fairness twins, a local language model baseline and the cost model.
 
 ## 8. Training loop
 
@@ -152,7 +156,7 @@ Full detail, threats and PDPA gaps: [docs/security.md](docs/security.md).
 
 ## 10. Limits and honest status
 
-- **Classifier:** the real-world figure (94.4% on 144 lines) comes from one month of the owner's own two shops and from lines the owner reviewed; a later month and more sellers are needed for a robust figure.
+- **Classifier:** the real figures come from 163 lines in the owner's own two shops, labelled with the app's suggestion on screen; a later month and more sellers are needed for a robust figure.
 - **Default rule:** every ordinary credit counts as a sale, so a friend's repayment in small amounts would be counted as income.
 - **Score:** unvalidated baseline; the bands have no measured default rate. Needs repayment outcomes to fit weights and test discrimination and calibration.
 - **Loan estimate:** policy rules, not calibrated on repayment; debts not visible in the statement are not seen. A lender must apply its own credit policy.
@@ -167,11 +171,21 @@ Requires Node.js 24.12+ (uses `node:sqlite`) and, for training only, Python 3 wi
 npm start                                  # local: client /, training /train, API on 127.0.0.1:4174
 CHUAJAI_API_KEYS="a-key-of-16-or-more-chars" npm start   # with the API on
 APP_MODE=production npm start              # client page and API only
+npm run experiments                        # rebuild docs/experiments (about two minutes)
 npm test                                   # unit, integration, legacy suites
 ml/own/retrain.sh                          # retrain from the command line
 ```
 
-Tests: 84 unit and 19 integration tests (`node:test`; integration starts real servers on ports 4183–4185), plus legacy scripts. Deploying for a bank app or LINE OA needs an HTTPS reverse proxy or cloud host in front of the server, key management, and logging that meets PDPA; the server never stores request data itself.
+Tests: 88 unit and 19 integration tests (`node:test`; integration starts real servers on ports 4183–4185), plus legacy scripts. No statement to hand? Open `/` and upload the fictional `tests/fixtures/market.pdf`.
+
+| Problem | Fix |
+|---|---|
+| `node:sqlite` not found | Use Node.js 24.12 or later (`node -v`) |
+| Port 4174 in use | Stop the other copy of the server |
+| API answers 503 | Set `CHUAJAI_API_KEYS`; see `.env.example` |
+| Model looks unchanged after training | Reload the page; `ml/own/models/CURRENT` names the version in use |
+
+Deploying for a bank app or LINE OA needs an HTTPS reverse proxy or cloud host in front of the server, key management, and logging that meets PDPA; the server never stores request data itself.
 
 ## 12. Repository map
 

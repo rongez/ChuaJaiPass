@@ -11,7 +11,7 @@
 | Rule | Value | Why |
 |---|---|---|
 | Rate by band 1/2/3/4 | 16% / 19% / 22% / 25% | Stays at or under the BOT cap for supervised personal loans |
-| Legal ceiling | 25% a year, effective rate | BOT Notification FPG 4/2563 (personal loans under supervision). BOT has signalled a possible cut to 20% from 2027: update `legalCapApr` and `aprByBand` if confirmed |
+| Legal ceiling | 25% a year, effective rate | BOT Notification FPG 4/2563 (personal loans under supervision). BOT is reviewing its caps in January and February 2027 (the reported 20% is a proposal for buy-now-pay-later): update `legalCapApr` and `aprByBand` if confirmed |
 | Nano finance limits | 33% a year, ฿100,000 per borrower | Nano finance rules (cap cut from 36% to 33%). Amount is capped at ฿100,000; rates never use the 33% ceiling |
 | Affordability | Monthly-equivalent payment ≤ 50% of a typical month's money kept and ≤ 20% of typical monthly sales, over a 6-month sizing term | Leaves the seller half of what they keep for living and slow weeks |
 | Size cap | ≤ 1.5 × typical monthly sales | Keeps short-term working-capital loans proportionate |

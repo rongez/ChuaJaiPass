@@ -29,4 +29,5 @@ A module that cannot be computed is left out and the remaining weights are resca
 Collect repayment outcomes for sellers who went through the pass, then fit the weights (for example logistic regression on the module risks), measure discrimination (AUC, KS) and calibration per band, and record the result here with a new `ENGINE_VERSION`.
 
 ## Change log
+- 2026-12-25: `assess(..., {retentionFull})` lets a lender set the kept share that earns full marks by business type. Off by default, so scores are unchanged. Tested on synthetic shops only.
 - engine-1.0.0 (2026-12-19): first version, structure adapted from AI-Credit-Intelligence-System (MIT).

@@ -1,0 +1,134 @@
+{
+ "generated": "2026-12-25",
+ "inputs": {
+  "loan": 10000,
+  "days": 120,
+  "apr": 0.25,
+  "informalMonthly": 0.1,
+  "fee": 80,
+  "checkCost": 20,
+  "acquire": 100,
+  "loansPerYear": 3,
+  "reviewMinutes": 20,
+  "wage": 300,
+  "approval": 0.6,
+  "borrowersPerMarket": 126,
+  "funding": 34,
+  "mlSalary": 53208,
+  "oncost": 0.15,
+  "fieldSalary": 25000,
+  "marketsPerOfficer": 30,
+  "hosting": 60000,
+  "security": 150000,
+  "contingency": 0.15,
+  "buildHours": 400,
+  "buildUsd": 50,
+  "fx": 33,
+  "pd": 0.05,
+  "lgd": 0.6,
+  "llmIn": 0.1,
+  "llmOut": 0.5,
+  "tokensIn": 30,
+  "tokensOut": 10,
+  "lines": 1836
+ },
+ "vendor": {
+  "interest": 420,
+  "informal": 4000,
+  "saved": 3580
+ },
+ "lender": {
+  "reviewCostPerApproval": 167,
+  "minutesToCoverFee": 9.6,
+  "netIf12MinutesSaved": 20,
+  "contributionAfterFee": 306,
+  "expectedLossAvoided": {
+   "formula": "PD x LGD x (loan overstatement: rules only minus rules+model) x loan",
+   "rulesOver": 0.5192,
+   "modelOver": 0.0294,
+   "baht": 147
+  }
+ },
+ "platform": {
+  "marginPerLoan": 60,
+  "coreFixed": 1085911,
+  "withOneFieldOfficer": 1482661,
+  "marketByMarket": {
+   "contributionPerMarket": 22680,
+   "officerCostPerMarket": 13225,
+   "netPerMarket": 9455,
+   "breakEvenMarkets": 115
+  },
+  "throughLenderApi": {
+   "breakEvenApprovedLoans": 18099,
+   "breakEvenBorrowers": 6033
+  },
+  "feeSensitivity": {
+   "60": 27148,
+   "80": 18099,
+   "100": 13574
+  },
+  "approvalSensitivity": {
+   "0.4": 21719,
+   "0.5": 19392,
+   "0.6": 18099,
+   "0.7": 17276
+  }
+ },
+ "scenarios": {
+  "conservative": {
+   "approvedLoans": [
+    1000,
+    8000,
+    20000
+   ],
+   "yearlyResult": [
+    -1025911,
+    -605911,
+    114089
+   ],
+   "buildOnce": 660000,
+   "threeYearResult": -2177733,
+   "roiPercent": -48,
+   "year3Result": 114089,
+   "paybackYears": 22.1
+  },
+  "base": {
+   "approvedLoans": [
+    2000,
+    15000,
+    40000
+   ],
+   "yearlyResult": [
+    -965911,
+    -185911,
+    1314089
+   ],
+   "buildOnce": 660000,
+   "threeYearResult": -497733,
+   "roiPercent": -10,
+   "year3Result": 1314089,
+   "paybackYears": 3.4
+  },
+  "optimistic": {
+   "approvedLoans": [
+    4000,
+    30000,
+    80000
+   ],
+   "yearlyResult": [
+    -845911,
+    714089,
+    3714089
+   ],
+   "buildOnce": 660000,
+   "threeYearResult": 2922267,
+   "roiPercent": 47,
+   "year3Result": 3714089,
+   "paybackYears": "within 3"
+  }
+ },
+ "hostedLLM": {
+  "thbPerApplication": 0.48
+ }
+}
