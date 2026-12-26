@@ -1,0 +1,2164 @@
+{
+ "generated": "2026-12-26",
+ "rule": "Winner = highest accuracy on held-out real lines (no real line in training), then lowest false-sale value, then macro-F1, then synthetic stress macro-F1; ties go to the earlier, simpler recipe.",
+ "real_lines": {
+  "count": 163,
+  "labels": {
+   "sale": 142,
+   "stock_purchase": 19,
+   "other": 1,
+   "rent": 1
+  },
+  "months": [
+   "2026-10",
+   "2026-11"
+  ],
+  "source": "owner's own Krungsri statements, reviewed in the app",
+  "file_hash": [
+   "001bb90e07da8aa7"
+  ]
+ },
+ "data_sources": {
+  "synthetic": {
+   "what": "ml/generate_synthetic.py, 40 made-up market vendors, Jun-Nov 2026, plus made-up category, capital and bulk-order lines",
+   "rows": 225480,
+   "hash": [
+    "cfe29c2b4292c863",
+    "d8d0fcb1c7b745a8"
+   ]
+  },
+  "seed": {
+   "what": "ml/own/seed_formats.csv, hand-written wording for PDF and bank formats",
+   "rows": 84
+  },
+  "public_thai": {
+   "what": "botnick/Netra-Thai-Accounting-Synth bank_statement lines (CC BY-SA 4.0, synthetic), weak labels from Tum rule",
+   "url": "https://huggingface.co/datasets/botnick/Netra-Thai-Accounting-Synth",
+   "rows": 8061,
+   "hash": "66e432f34a25ccbe"
+  },
+  "us_categories": {
+   "what": "DoDataThings/us-bank-transaction-categories-v2 (MIT), revision 3e8d052cb7b362fb1a04b6064d2331982553ea56; 12 of 17 categories mapped, amounts drawn from category ranges",
+   "url": "https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2",
+   "rows_in_file": 68000,
+   "hash": "0424aed6e76f74a5"
+  }
+ },
+ "candidates": [
+  {
+   "candidate": {
+    "name": "A current recipe (chuajai-v007)",
+    "C": 2.0
+   },
+   "scores": {
+    "real_heldout": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "rules_on_real": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "train_rows": {
+     "synthetic": 225480,
+     "seed": 84,
+     "public": 8061
+    },
+    "real_month": {
+     "train_month": "2026-10",
+     "rows": 144,
+     "accuracy": 0.9722,
+     "macro_f1": 0.614,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.7273,
+       "support": 11
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "synthetic_stress": {
+     "rows": 11572,
+     "accuracy": 0.9864,
+     "macro_f1": 0.9755,
+     "false_sale_value_share": 0.01,
+     "sale_value_error": -0.0127,
+     "per_class": {
+      "sale": {
+       "precision": 0.9947,
+       "recall": 0.9901,
+       "support": 10289
+      },
+      "own_transfer": {
+       "precision": 0.9934,
+       "recall": 1.0,
+       "support": 151
+      },
+      "refund_reversal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 107
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 393
+      },
+      "personal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "debt_payment": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "other": {
+       "precision": 0.5665,
+       "recall": 0.7097,
+       "support": 186
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 46
+      },
+      "loan_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "rental_income": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 12
+      },
+      "gov_support": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 33
+      },
+      "rent": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "wages": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 11
+      },
+      "transport": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 3
+      },
+      "packaging": {
+       "precision": 0.875,
+       "recall": 1.0,
+       "support": 7
+      },
+      "equipment": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 133
+      }
+     }
+    },
+    "public_rule_agreement": {
+     "rows": 379,
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 151
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 135
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 16
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 17
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 32
+      }
+     }
+    },
+    "seconds": 28.9
+   }
+  },
+  {
+   "candidate": {
+    "name": "B no public Thai data",
+    "C": 2.0,
+    "public": false
+   },
+   "scores": {
+    "real_heldout": {
+     "rows": 163,
+     "accuracy": 0.9448,
+     "macro_f1": 0.4435,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.6316,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "rules_on_real": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "train_rows": {
+     "synthetic": 225480,
+     "seed": 84
+    },
+    "real_month": {
+     "train_month": "2026-10",
+     "rows": 144,
+     "accuracy": 0.9653,
+     "macro_f1": 0.5926,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.6364,
+       "support": 11
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "synthetic_stress": {
+     "rows": 11572,
+     "accuracy": 0.9868,
+     "macro_f1": 0.9733,
+     "false_sale_value_share": 0.0099,
+     "sale_value_error": -0.0126,
+     "per_class": {
+      "sale": {
+       "precision": 0.9948,
+       "recall": 0.9904,
+       "support": 10289
+      },
+      "own_transfer": {
+       "precision": 0.9934,
+       "recall": 1.0,
+       "support": 151
+      },
+      "refund_reversal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 107
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 393
+      },
+      "personal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "debt_payment": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "other": {
+       "precision": 0.5783,
+       "recall": 0.7151,
+       "support": 186
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 46
+      },
+      "loan_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "rental_income": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 12
+      },
+      "gov_support": {
+       "precision": 0.8889,
+       "recall": 1.0,
+       "support": 8
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 33
+      },
+      "rent": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "wages": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 11
+      },
+      "transport": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 3
+      },
+      "packaging": {
+       "precision": 0.875,
+       "recall": 1.0,
+       "support": 7
+      },
+      "equipment": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 133
+      }
+     }
+    },
+    "seconds": 24.7
+   }
+  },
+  {
+   "candidate": {
+    "name": "C public Thai data weight 4",
+    "C": 2.0,
+    "public_weight": 4.0
+   },
+   "scores": {
+    "real_heldout": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "rules_on_real": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "train_rows": {
+     "synthetic": 225480,
+     "seed": 84,
+     "public": 8061
+    },
+    "real_month": {
+     "train_month": "2026-10",
+     "rows": 144,
+     "accuracy": 0.9722,
+     "macro_f1": 0.614,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.7273,
+       "support": 11
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "synthetic_stress": {
+     "rows": 11572,
+     "accuracy": 0.9854,
+     "macro_f1": 0.9749,
+     "false_sale_value_share": 0.0093,
+     "sale_value_error": -0.0178,
+     "per_class": {
+      "sale": {
+       "precision": 0.9949,
+       "recall": 0.9887,
+       "support": 10289
+      },
+      "own_transfer": {
+       "precision": 0.9934,
+       "recall": 1.0,
+       "support": 151
+      },
+      "refund_reversal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 107
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 393
+      },
+      "personal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "debt_payment": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "other": {
+       "precision": 0.5382,
+       "recall": 0.7204,
+       "support": 186
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 46
+      },
+      "loan_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "rental_income": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 12
+      },
+      "gov_support": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 33
+      },
+      "rent": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "wages": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 11
+      },
+      "transport": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 3
+      },
+      "packaging": {
+       "precision": 0.875,
+       "recall": 1.0,
+       "support": 7
+      },
+      "equipment": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 133
+      }
+     }
+    },
+    "public_rule_agreement": {
+     "rows": 379,
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 151
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 135
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 16
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 17
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 32
+      }
+     }
+    },
+    "seconds": 27.2
+   }
+  },
+  {
+   "candidate": {
+    "name": "D + US categories (MIT), 300/class",
+    "C": 2.0,
+    "usv2": 300
+   },
+   "scores": {
+    "real_heldout": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "rules_on_real": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "train_rows": {
+     "synthetic": 225480,
+     "seed": 84,
+     "public": 8061,
+     "usv2": 2672
+    },
+    "real_month": {
+     "train_month": "2026-10",
+     "rows": 144,
+     "accuracy": 0.9722,
+     "macro_f1": 0.614,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.7273,
+       "support": 11
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "synthetic_stress": {
+     "rows": 11572,
+     "accuracy": 0.9856,
+     "macro_f1": 0.9749,
+     "false_sale_value_share": 0.0096,
+     "sale_value_error": -0.0167,
+     "per_class": {
+      "sale": {
+       "precision": 0.9948,
+       "recall": 0.989,
+       "support": 10289
+      },
+      "own_transfer": {
+       "precision": 0.9934,
+       "recall": 1.0,
+       "support": 151
+      },
+      "refund_reversal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 107
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 393
+      },
+      "personal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "debt_payment": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "other": {
+       "precision": 0.5429,
+       "recall": 0.7151,
+       "support": 186
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 46
+      },
+      "loan_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "rental_income": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 12
+      },
+      "gov_support": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 33
+      },
+      "rent": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "wages": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 11
+      },
+      "transport": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 3
+      },
+      "packaging": {
+       "precision": 0.875,
+       "recall": 1.0,
+       "support": 7
+      },
+      "equipment": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 133
+      }
+     }
+    },
+    "public_rule_agreement": {
+     "rows": 379,
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 151
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 135
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 16
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 17
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 32
+      }
+     }
+    },
+    "seconds": 41.3
+   }
+  },
+  {
+   "candidate": {
+    "name": "E + US categories, 1000/class",
+    "C": 2.0,
+    "usv2": 1000
+   },
+   "scores": {
+    "real_heldout": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "rules_on_real": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "train_rows": {
+     "synthetic": 225480,
+     "seed": 84,
+     "public": 8061,
+     "usv2": 7572
+    },
+    "real_month": {
+     "train_month": "2026-10",
+     "rows": 144,
+     "accuracy": 0.9722,
+     "macro_f1": 0.614,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.7273,
+       "support": 11
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "synthetic_stress": {
+     "rows": 11572,
+     "accuracy": 0.9847,
+     "macro_f1": 0.9743,
+     "false_sale_value_share": 0.0093,
+     "sale_value_error": -0.02,
+     "per_class": {
+      "sale": {
+       "precision": 0.9949,
+       "recall": 0.9879,
+       "support": 10289
+      },
+      "own_transfer": {
+       "precision": 0.9934,
+       "recall": 1.0,
+       "support": 151
+      },
+      "refund_reversal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 107
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 393
+      },
+      "personal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "debt_payment": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "other": {
+       "precision": 0.5214,
+       "recall": 0.7204,
+       "support": 186
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 46
+      },
+      "loan_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "rental_income": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 12
+      },
+      "gov_support": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 33
+      },
+      "rent": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "wages": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 11
+      },
+      "transport": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 3
+      },
+      "packaging": {
+       "precision": 0.875,
+       "recall": 1.0,
+       "support": 7
+      },
+      "equipment": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 133
+      }
+     }
+    },
+    "public_rule_agreement": {
+     "rows": 379,
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 151
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 135
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 16
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 17
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 32
+      }
+     }
+    },
+    "seconds": 51.0
+   }
+  },
+  {
+   "candidate": {
+    "name": "F stronger regularisation C=0.5",
+    "C": 0.5
+   },
+   "scores": {
+    "real_heldout": {
+     "rows": 163,
+     "accuracy": 0.9693,
+     "macro_f1": 0.4662,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.8889,
+       "recall": 0.8421,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "rules_on_real": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "train_rows": {
+     "synthetic": 225480,
+     "seed": 84,
+     "public": 8061
+    },
+    "real_month": {
+     "train_month": "2026-10",
+     "rows": 144,
+     "accuracy": 0.9653,
+     "macro_f1": 0.5926,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.6364,
+       "support": 11
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "synthetic_stress": {
+     "rows": 11572,
+     "accuracy": 0.9847,
+     "macro_f1": 0.9722,
+     "false_sale_value_share": 0.0095,
+     "sale_value_error": -0.0187,
+     "per_class": {
+      "sale": {
+       "precision": 0.9949,
+       "recall": 0.988,
+       "support": 10289
+      },
+      "own_transfer": {
+       "precision": 0.9934,
+       "recall": 1.0,
+       "support": 151
+      },
+      "refund_reversal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 107
+      },
+      "stock_purchase": {
+       "precision": 0.9975,
+       "recall": 1.0,
+       "support": 393
+      },
+      "personal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "debt_payment": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "other": {
+       "precision": 0.5234,
+       "recall": 0.7204,
+       "support": 186
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 46
+      },
+      "loan_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "rental_income": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 12
+      },
+      "gov_support": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 33
+      },
+      "rent": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "wages": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 0.9091,
+       "support": 11
+      },
+      "transport": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 3
+      },
+      "packaging": {
+       "precision": 0.875,
+       "recall": 1.0,
+       "support": 7
+      },
+      "equipment": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 133
+      }
+     }
+    },
+    "public_rule_agreement": {
+     "rows": 379,
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 151
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 135
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 16
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 17
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 32
+      }
+     }
+    },
+    "seconds": 27.0
+   }
+  },
+  {
+   "candidate": {
+    "name": "G weaker regularisation C=8",
+    "C": 8.0
+   },
+   "scores": {
+    "real_heldout": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "rules_on_real": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "train_rows": {
+     "synthetic": 225480,
+     "seed": 84,
+     "public": 8061
+    },
+    "real_month": {
+     "train_month": "2026-10",
+     "rows": 144,
+     "accuracy": 0.9653,
+     "macro_f1": 0.5926,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.6364,
+       "support": 11
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "synthetic_stress": {
+     "rows": 11572,
+     "accuracy": 0.9859,
+     "macro_f1": 0.9751,
+     "false_sale_value_share": 0.01,
+     "sale_value_error": -0.0143,
+     "per_class": {
+      "sale": {
+       "precision": 0.9947,
+       "recall": 0.9895,
+       "support": 10289
+      },
+      "own_transfer": {
+       "precision": 0.9934,
+       "recall": 1.0,
+       "support": 151
+      },
+      "refund_reversal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 107
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 393
+      },
+      "personal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "debt_payment": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "other": {
+       "precision": 0.5523,
+       "recall": 0.7097,
+       "support": 186
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 46
+      },
+      "loan_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "rental_income": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 12
+      },
+      "gov_support": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 33
+      },
+      "rent": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "wages": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 11
+      },
+      "transport": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 3
+      },
+      "packaging": {
+       "precision": 0.875,
+       "recall": 1.0,
+       "support": 7
+      },
+      "equipment": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 133
+      }
+     }
+    },
+    "public_rule_agreement": {
+     "rows": 379,
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 151
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 135
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 16
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 17
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 32
+      }
+     }
+    },
+    "seconds": 32.6
+   }
+  },
+  {
+   "candidate": {
+    "name": "H US 300/class + C=0.5",
+    "C": 0.5,
+    "usv2": 300
+   },
+   "scores": {
+    "real_heldout": {
+     "rows": 163,
+     "accuracy": 0.9693,
+     "macro_f1": 0.4662,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.8889,
+       "recall": 0.8421,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "rules_on_real": {
+     "rows": 163,
+     "accuracy": 0.9877,
+     "macro_f1": 0.4875,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 142
+      },
+      "stock_purchase": {
+       "precision": 0.9048,
+       "recall": 1.0,
+       "support": 19
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      },
+      "rent": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "train_rows": {
+     "synthetic": 225480,
+     "seed": 84,
+     "public": 8061,
+     "usv2": 2672
+    },
+    "real_month": {
+     "train_month": "2026-10",
+     "rows": 144,
+     "accuracy": 0.9653,
+     "macro_f1": 0.5926,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 0.6364,
+       "support": 11
+      },
+      "other": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "support": 1
+      }
+     }
+    },
+    "synthetic_stress": {
+     "rows": 11572,
+     "accuracy": 0.9854,
+     "macro_f1": 0.9643,
+     "false_sale_value_share": 0.0094,
+     "sale_value_error": -0.0166,
+     "per_class": {
+      "sale": {
+       "precision": 0.9949,
+       "recall": 0.9888,
+       "support": 10289
+      },
+      "own_transfer": {
+       "precision": 0.9934,
+       "recall": 1.0,
+       "support": 151
+      },
+      "refund_reversal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 107
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 393
+      },
+      "personal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "debt_payment": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "other": {
+       "precision": 0.5403,
+       "recall": 0.7204,
+       "support": 186
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 46
+      },
+      "loan_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 10
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "rental_income": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 12
+      },
+      "gov_support": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 33
+      },
+      "rent": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "wages": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 8
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 132
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 11
+      },
+      "transport": {
+       "precision": 0.75,
+       "recall": 1.0,
+       "support": 3
+      },
+      "packaging": {
+       "precision": 0.875,
+       "recall": 1.0,
+       "support": 7
+      },
+      "equipment": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 0.8333,
+       "support": 6
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 133
+      }
+     }
+    },
+    "public_rule_agreement": {
+     "rows": 379,
+     "accuracy": 1.0,
+     "macro_f1": 1.0,
+     "false_sale_value_share": 0.0,
+     "sale_value_error": 0.0,
+     "per_class": {
+      "sale": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 151
+      },
+      "stock_purchase": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 135
+      },
+      "capital_in": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 4
+      },
+      "salary": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 16
+      },
+      "interest": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "utilities": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 6
+      },
+      "fees": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 17
+      },
+      "tax": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 9
+      },
+      "cash_withdrawal": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "support": 32
+      }
+     }
+    },
+    "seconds": 33.9
+   }
+  }
+ ],
+ "winner": "A current recipe (chuajai-v007)",
+ "winner_index": 0
+}

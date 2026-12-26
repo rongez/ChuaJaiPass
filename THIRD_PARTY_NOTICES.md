@@ -54,3 +54,10 @@ Used in ChuaJai Pass:
 - `ml/own/models/chuajai-v002.json` and the generated `ml/model.mjs` were trained partly on this data.
 
 Share-alike note: whether trained model weights are "adapted material" under CC BY-SA 4.0 is not settled. To be safe, treat `chuajai-v002` (and later versions trained with the public file present) as licensed under CC BY-SA 4.0 with attribution to the dataset above if you share them outside the team. To train a model with no share-alike data, delete or move `work/public/netra_statements.csv` and retrain; `train.py` then skips the public source. The application code is not affected.
+
+## US Bank Transaction Categories v2 (experiments only)
+
+Source: https://huggingface.co/datasets/DoDataThings/us-bank-transaction-categories-v2, revision 3e8d052cb7b362fb1a04b6064d2331982553ea56 (fetched 2026-12-26). Licence: MIT. Synthetic.
+
+- `ml/public/fetch_usv2.py` downloads `transactions-synthetic.csv` into `work/public/usv2/` (git-ignored, not redistributed) and checks its hash.
+- `ml/own/experiment.py` maps 12 of its 17 categories to ChuaJai categories and adds amounts for candidates D, E and H. No model in use was trained on it (`docs/experiments/training.md`).
