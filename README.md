@@ -4,6 +4,8 @@ ChuaJai Pass turns a fresh-market seller's bank statements into an **income pass
 
 > **Status, 26 December 2026 (v0.7.0): classroom prototype.** The classifier has been checked on only 163 real lines from two shops with one owner, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
 
+**[Download the Technical Specification (PDF)](docs/spec/ChuaJai-Pass-Technical-Specification.pdf?raw=1)**
+
 Contents: [1 Scope](#1-scope) · [2 Pages and API](#2-pages-and-api) · [3 Architecture](#3-architecture) · [4 Data flow](#4-data-flow) · [5 Classifier](#5-statement-line-classifier) · [6 Evidence engine](#6-evidence-engine) · [7 Loan estimate](#7-loan-estimate) · [8 Training loop](#8-training-loop) · [9 Security and privacy](#9-security-and-privacy) · [10 Limits](#10-limits-and-honest-status) · [11 Run, test, deploy](#11-run-test-and-deploy) · [12 Repository map](#12-repository-map) · [13 Licences](#13-licences-and-attribution)
 
 ## 1. Scope
@@ -32,35 +34,11 @@ One Node server. `APP_MODE=local` (default) serves everything on **127.0.0.1:417
 
 ## 3. Architecture
 
-Layered after [AI-Credit-Intelligence-System](https://github.com/hiralsarkar/AI-Credit-Intelligence-System) (MIT): modules produce signals, one decision engine applies policy in a fixed order with reason codes, a governance layer records and monitors. Detail: [docs/architecture.md](docs/architecture.md).
+![ChuaJai Pass architecture: a statement or API input is read, sorted, scored and turned into a loan estimate; a separate training loop improves the model](docs/img/architecture.png)
 
-```mermaid
-flowchart LR
-  PDF[(Statement PDF)] --> P[lab/pdf.mjs]
-  API[(API / LINE OA / bank app)] --> I
-  YD[(Your Data, provisional)] --> I
-  P --> I[src/ingest<br/>adapters + contract]
-  I --> C[src/domain/classifier.mjs<br/>rules + chuajai model]
-  C --> E[src/domain/evidence.mjs<br/>months, kept, checklist]
-  E --> S[src/engine<br/>4 signals → score → outcome]
-  E --> L[src/engine/loan.mjs<br/>amount, rate, plans]
-  C --> F[src/domain/cashflow.mjs<br/>chart data]
-  S & L & F --> R[src/service/report.mjs]
-  R --> W[Client page /] & A[API /api/v1] & T[Training /train]
-  T -.labels.-> M[ml/own retrain → gate → promote]
-  M -.ml/model.mjs.-> C
-```
+**Download:** [Technical Specification (PDF)](docs/spec/ChuaJai-Pass-Technical-Specification.pdf?raw=1) · [this picture (PNG)](docs/img/architecture.png?raw=1)
 
-| Layer | Owns | Rule |
-|---|---|---|
-| `src/config/` | `policy.mjs` (every threshold, weight, band, loan rule), `categories.json` (single category list, shared with Python) | No other file repeats a policy number |
-| `src/ingest/` | Transaction contract and adapters: `pdf`, `csv`, `yourdata`, `api` | Every row passes `validate()`; account numbers masked |
-| `src/domain/` | Classifier, evidence, cash flow | Pure, runs in browser and Node |
-| `src/engine/` | Signals, decision, reason codes, loan estimate | Pure, fixed order |
-| `src/service/report.mjs` | One call that the page and the API share | Same answer everywhere |
-| `src/governance/` | Audit record (hashed), drift monitor (PSI) | Reports only |
-| `src/server/` | Routes, static allow-list, API, training endpoints, LLM provider | Only layer with network and file I/O |
-| `ml/` | Python training, synthetic generator, model export | `ml/model.mjs` is generated |
+Folders, layer rules and decision order: [docs/architecture.md](docs/architecture.md). The layout follows [AI-Credit-Intelligence-System](https://github.com/hiralsarkar/AI-Credit-Intelligence-System) (MIT).
 
 ## 4. Data flow
 
@@ -106,7 +84,7 @@ Two warnings. Every real credit in the sample was a sale, so it cannot test the 
 | Evidence quality | 0.20 | weighted share of review, unfamiliar and hand-corrected lines ÷ 0.30 |
 | Affordability | 0.10 | requested payment ÷ (50% of monthly kept) − 1; flags debt > 30% of sales |
 
-Score = 100 × (1 − composite risk). Bands 1–5 at risk 0.15 / 0.30 / 0.45 / 0.60. Outcomes in fixed order: **NOT_READY** (gate failed) → **DECLINE** (risk ≥ 0.60, shown to sellers as "not ready yet") → **MANUAL_REVIEW** (hard flag) → **RESIZE** (payment too high, risk < 0.45) → **READY** (risk < 0.30) → else MANUAL_REVIEW. Reason codes CJ01–CJ38; per-signal contributions explain the score. A missing signal is dropped and the others re-weighted, never assumed.
+Score = 100 × (1 − composite risk). Bands 1–5 at risk 0.15 / 0.30 / 0.45 / 0.60. Outcomes in fixed order: **NOT_READY** (gate failed) → **DECLINE** (risk ≥ 0.60, shown to sellers as "not ready yet") → **MANUAL_REVIEW** (hard flag) → **RESIZE** (payment too high, risk < 0.45) → **READY** (risk < 0.30) → else MANUAL_REVIEW. Reason codes CJ01–CJ41; per-signal contributions explain the score. A missing signal is dropped and the others re-weighted, never assumed.
 
 ## 7. Loan estimate
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Architecture is shown as a picture in the README, and the Technical Specification can be downloaded as a PDF, updated to v0.7.0 with new screenshots and the app's teal colours.
+- Fixed: a cash flow donut with only one group was drawn as a solid circle that hid its total.
+
 ## 0.7.0 (26 December 2026)
 **Added**
 - Statement checks look for edited PDFs, balances that do not add up, impossible dates and invented payment patterns. An impossible statement gets no estimate; other findings send the case to a person and appear on the printed pass. The API returns `statementCheck` and accepts an optional `balance` per payment. Limits: `docs/model-cards/statement-checks.md`.

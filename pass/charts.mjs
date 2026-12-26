@@ -33,7 +33,7 @@ function donut(title,groups,total){
   const a0=a+gap/2,a1=a+Math.max(sweep-gap/2,gap/2+0.001)
   const p=(t,rad)=>(c+rad*Math.cos(t)).toFixed(2)+' '+(c+rad*Math.sin(t)).toFixed(2)
   const large=a1-a0>Math.PI?1:0
-  const d=groups.length===1?'M '+p(-Math.PI/2,r)+' A '+r+' '+r+' 0 1 1 '+p(Math.PI*1.5-0.0001,r)+' L '+p(Math.PI*1.5-0.0001,r-w)+' A '+(r-w)+' '+(r-w)+' 0 1 0 '+p(-Math.PI/2,r-w)+' Z'
+  const d=groups.length===1?'M '+p(-Math.PI/2,r)+' A '+r+' '+r+' 0 1 1 '+p(Math.PI*1.5-0.01,r)+' L '+p(Math.PI*1.5-0.01,r-w)+' A '+(r-w)+' '+(r-w)+' 0 1 0 '+p(-Math.PI/2,r-w)+' Z'
    :'M '+p(a0,r)+' A '+r+' '+r+' 0 '+large+' 1 '+p(a1,r)+' L '+p(a1,r-w)+' A '+(r-w)+' '+(r-w)+' 0 '+large+' 0 '+p(a0,r-w)+' Z'
   picture.append(svg('path',{d,class:'slice g-'+g.key,tabindex:0},svg('title',{},g.name+' · '+baht(g.cents)+' · '+pct(g.share))))
   a+=sweep

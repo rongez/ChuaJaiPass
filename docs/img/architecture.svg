@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 694" width="1440" height="694" font-family="-apple-system,BlinkMacSystemFont,'Helvetica Neue','Segoe UI',Arial,sans-serif" role="img" aria-label="ChuaJai Pass architecture">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5e6b7d"/></marker><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d9583a"/></marker></defs>
+<rect width="1440" height="694" fill="#eff5f9"/><rect x="24" y="24" width="1392" height="446" rx="16" fill="#fff"/><rect x="24" y="492" width="1392" height="178" rx="16" fill="#fff"/>
+<text x="48" y="60" text-anchor="start" font-size="20" fill="#303d4f" font-weight="700">From statement to loan estimate</text>
+<text x="1392" y="60" text-anchor="end" font-size="14" fill="#5e6b7d" >The same code runs in the seller’s browser and behind the API</text>
+<rect x="48" y="128" width="196" height="72" rx="12" fill="#fff" stroke="#b9c6d2" stroke-width="1.6"/>
+<text x="146.0" y="163" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Statement PDF</text>
+<text x="146.0" y="181" text-anchor="middle" font-size="13.5" fill="#5e6b7d">stays in the browser</text>
+<rect x="48" y="228" width="196" height="72" rx="12" fill="#fff" stroke="#b9c6d2" stroke-width="1.6"/>
+<text x="146.0" y="263" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Bank app or LINE OA</text>
+<text x="146.0" y="281" text-anchor="middle" font-size="13.5" fill="#5e6b7d">sends payments by API</text>
+<rect x="48" y="328" width="196" height="72" rx="12" fill="#fff" stroke="#b9c6d2" stroke-width="1.6"/>
+<text x="146.0" y="363" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">CSV or Your Data</text>
+<text x="146.0" y="381" text-anchor="middle" font-size="13.5" fill="#5e6b7d">API input</text>
+<path d="M244,164 C274,164 254,264 280,264 L294,264" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M244,264 L294,264" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M244,364 C274,364 254,264 280,264 L294,264" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="298" y="210" width="178" height="108" rx="12" fill="#e6f7f8" stroke="#0b677a" stroke-width="1.6"/>
+<text x="387.0" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">1. Read</text>
+<text x="387.0" y="264" text-anchor="middle" font-size="13.5" fill="#5e6b7d">check every row,</text>
+<text x="387.0" y="282" text-anchor="middle" font-size="13.5" fill="#5e6b7d">mask long numbers</text>
+<text x="387.0" y="300" text-anchor="middle" font-size="12" font-family="Menlo,Consolas,monospace" fill="#5e6b7d">src/ingest</text>
+<path d="M476,264 L518,264" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="522" y="194" width="216" height="140" rx="12" fill="#e6f7f8" stroke="#0b677a" stroke-width="1.6"/>
+<text x="630.0" y="238" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">2. Sort each payment</text>
+<text x="630.0" y="256" text-anchor="middle" font-size="13.5" fill="#5e6b7d">fixed rules first,</text>
+<text x="630.0" y="274" text-anchor="middle" font-size="13.5" fill="#5e6b7d">then the model if 90% sure,</text>
+<text x="630.0" y="292" text-anchor="middle" font-size="13.5" fill="#5e6b7d">otherwise ask the seller</text>
+<text x="630.0" y="310" text-anchor="middle" font-size="12" font-family="Menlo,Consolas,monospace" fill="#5e6b7d">src/domain</text>
+<path d="M738,264 C764,264 742,124 766,124 L780,124" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M738,264 C764,264 742,214 766,214 L780,214" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M738,264 C764,264 742,314 766,314 L780,314" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M738,264 C764,264 742,404 766,404 L780,404" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="784" y="92" width="236" height="64" rx="12" fill="#e6f7f8" stroke="#0b677a" stroke-width="1.6"/>
+<text x="902.0" y="123" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Cash flow</text>
+<text x="902.0" y="141" text-anchor="middle" font-size="13.5" fill="#5e6b7d">charts by category and week</text>
+<rect x="784" y="178" width="236" height="72" rx="12" fill="#e6f7f8" stroke="#0b677a" stroke-width="1.6"/>
+<text x="902.0" y="204" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">3. Evidence score</text>
+<text x="902.0" y="222" text-anchor="middle" font-size="13.5" fill="#5e6b7d">four signals, reason codes</text>
+<text x="902.0" y="240" text-anchor="middle" font-size="12" font-family="Menlo,Consolas,monospace" fill="#5e6b7d">src/engine</text>
+<rect x="784" y="282" width="236" height="64" rx="12" fill="#e6f7f8" stroke="#0b677a" stroke-width="1.6"/>
+<text x="902.0" y="313" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">4. Loan estimate</text>
+<text x="902.0" y="331" text-anchor="middle" font-size="13.5" fill="#5e6b7d">amount, rate, five plans</text>
+<rect x="784" y="372" width="236" height="64" rx="12" fill="#e6f7f8" stroke="#0b677a" stroke-width="1.6"/>
+<text x="902.0" y="403" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Statement checks</text>
+<text x="902.0" y="421" text-anchor="middle" font-size="13.5" fill="#5e6b7d">edited or invented files</text>
+<path d="M902,250 L902,278" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M902,372 L902,350" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M1020,124 C1046,124 1024,264 1050,264 L1064,264" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M1020,214 C1046,214 1024,264 1050,264 L1064,264" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M1020,314 C1046,314 1024,264 1050,264 L1064,264" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M1020,404 C1046,404 1024,264 1050,264 L1064,264" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1068" y="216" width="140" height="96" rx="12" fill="#0b677a" stroke="#0b677a" stroke-width="1.6"/>
+<text x="1138.0" y="254" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">5. Result</text>
+<text x="1138.0" y="272" text-anchor="middle" font-size="13.5" fill="#d5eef1">one shared</text>
+<text x="1138.0" y="290" text-anchor="middle" font-size="13.5" fill="#d5eef1">report</text>
+<path d="M1208,264 C1232,264 1206,184 1230,184 L1244,184" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<path d="M1208,264 C1232,264 1206,344 1230,344 L1244,344" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1248" y="142" width="148" height="84" rx="12" fill="#fff" stroke="#0b677a" stroke-width="1.6"/>
+<text x="1322.0" y="174" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Seller page</text>
+<text x="1322.0" y="192" text-anchor="middle" font-size="13.5" fill="#5e6b7d">English, Thai</text>
+<text x="1322.0" y="210" text-anchor="middle" font-size="13.5" fill="#5e6b7d">/</text>
+<rect x="1248" y="302" width="148" height="84" rx="12" fill="#fff" stroke="#0b677a" stroke-width="1.6"/>
+<text x="1322.0" y="334" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">API v1</text>
+<text x="1322.0" y="352" text-anchor="middle" font-size="13.5" fill="#5e6b7d">for the partner</text>
+<text x="1322.0" y="370" text-anchor="middle" font-size="13.5" fill="#5e6b7d">/api/v1</text>
+<text x="48" y="528" text-anchor="start" font-size="20" fill="#303d4f" font-weight="700">How the model improves</text>
+<text x="48" y="552" text-anchor="start" font-size="14" fill="#5e6b7d" >Training workspace only, not in the seller page or API</text>
+<path d="M1138,312 L1138,566" fill="none" stroke="#5e6b7d" stroke-width="1.8" marker-end="url(#a)"/>
+<rect x="1040" y="570" width="196" height="84" rx="12" fill="#fff" stroke="#ff7a59" stroke-width="1.6"/>
+<text x="1138.0" y="602" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Training workspace</text>
+<text x="1138.0" y="620" text-anchor="middle" font-size="13.5" fill="#5e6b7d">analyst corrects a line</text>
+<text x="1138.0" y="638" text-anchor="middle" font-size="13.5" fill="#5e6b7d">/train</text>
+<rect x="1272" y="570" width="124" height="84" rx="12" fill="#fff" stroke="#ff7a59" stroke-width="1.6"/>
+<text x="1334.0" y="602" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">RAG helper</text>
+<text x="1334.0" y="620" text-anchor="middle" font-size="13.5" fill="#5e6b7d">20 notes,</text>
+<text x="1334.0" y="638" text-anchor="middle" font-size="13.5" fill="#5e6b7d">advice only</text>
+<path d="M1272,612 L1240,612" fill="none" stroke="#d9583a" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#c)"/>
+<path d="M1040,612 L1008,612" fill="none" stroke="#d9583a" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#c)"/>
+<rect x="838" y="570" width="166" height="84" rx="12" fill="#fff" stroke="#ff7a59" stroke-width="1.6"/>
+<text x="921.0" y="602" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Retrain</text>
+<text x="921.0" y="620" text-anchor="middle" font-size="13.5" fill="#5e6b7d">saved labels</text>
+<text x="921.0" y="638" text-anchor="middle" font-size="12" font-family="Menlo,Consolas,monospace" fill="#5e6b7d">ml/own</text>
+<path d="M838,612 L806,612" fill="none" stroke="#d9583a" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#c)"/>
+<rect x="636" y="570" width="166" height="84" rx="12" fill="#fff" stroke="#ff7a59" stroke-width="1.6"/>
+<text x="719.0" y="602" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Gate</text>
+<text x="719.0" y="620" text-anchor="middle" font-size="13.5" fill="#5e6b7d">compare with the</text>
+<text x="719.0" y="638" text-anchor="middle" font-size="13.5" fill="#5e6b7d">version in use</text>
+<path d="M636,612 L604,612" fill="none" stroke="#d9583a" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#c)"/>
+<rect x="434" y="570" width="166" height="84" rx="12" fill="#fff" stroke="#ff7a59" stroke-width="1.6"/>
+<text x="517.0" y="602" text-anchor="middle" font-size="17" font-weight="700" fill="#303d4f">Promote</text>
+<text x="517.0" y="620" text-anchor="middle" font-size="13.5" fill="#5e6b7d">new version, old</text>
+<text x="517.0" y="638" text-anchor="middle" font-size="13.5" fill="#5e6b7d">ones kept</text>
+<path d="M517,570 C517,460 630,500 630,338" fill="none" stroke="#d9583a" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#c)"/>
+<text x="48" y="602" text-anchor="start" font-size="13" fill="#5e6b7d" >Solid lines: every statement</text>
+<text x="48" y="626" text-anchor="start" font-size="13" fill="#5e6b7d" >Dashed lines: model training</text>
+<text x="48" y="650" text-anchor="start" font-size="13" fill="#0b677a" font-weight="600">Seller page fixes stay on the device</text>
+</svg>
