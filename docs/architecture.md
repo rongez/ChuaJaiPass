@@ -64,3 +64,9 @@ The source project's pricing (RAROC, hurdle rate), Basel capital and IFRS 9 prov
 ## Phase 2 (not done yet)
 
 Move the browser screens (`pass/`, `lab/`, `v4/` UI files and the root CSV demo) under `web/`. That changes public URLs, the report links and the browser tests, so it should be its own change.
+
+## Where retrieval (RAG) is used, and where it is not
+
+`v4/expert.mjs` is a small retrieval-augmented helper in the training workspace. For one payment it searches the 20 short passages in `v4/kb/` (shared words plus an 18-number bilingual vector per passage, held in SQLite), takes up to four matches and gives them to a language model on this computer, which must cite one of them. Its answer is advice for the analyst.
+
+It is not part of the seller page or the API (`POST /expert` returns 404 in production mode), and it does not feed the classifier, the evidence score, the statement checks or the loan estimate. Those must give the same answer every time and be explainable from fixed rules and weights.

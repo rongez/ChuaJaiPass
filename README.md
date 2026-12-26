@@ -2,7 +2,7 @@
 
 ChuaJai Pass turns a fresh-market seller's bank statements into an **income pass**: categorised transactions, monthly sales and money kept, an evidence score, and an **indicative** loan amount, interest rate and repayment plan. It runs on the seller's device (or a lender's server) and offers an API for a bank app or LINE OA.
 
-> **Status, 25 December 2026 (v0.6.0): classroom prototype.** The classifier has been checked on only 163 real lines from two shops with one owner, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
+> **Status, 26 December 2026 (v0.7.0): classroom prototype.** The classifier has been checked on only 163 real lines from two shops with one owner, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
 
 Contents: [1 Scope](#1-scope) · [2 Pages and API](#2-pages-and-api) · [3 Architecture](#3-architecture) · [4 Data flow](#4-data-flow) · [5 Classifier](#5-statement-line-classifier) · [6 Evidence engine](#6-evidence-engine) · [7 Loan estimate](#7-loan-estimate) · [8 Training loop](#8-training-loop) · [9 Security and privacy](#9-security-and-privacy) · [10 Limits](#10-limits-and-honest-status) · [11 Run, test, deploy](#11-run-test-and-deploy) · [12 Repository map](#12-repository-map) · [13 Licences](#13-licences-and-attribution)
 
@@ -68,9 +68,10 @@ flowchart LR
 2. **Ingest.** The adapter maps rows to the contract `{date, time, cents, masked, account, channel, senderRef?, source}`; runs of 4+ digits are masked; invalid rows are counted as skipped, never guessed.
 3. **Classify.** Hard rules, category wording, then the model (§5). Lines the model is unsure of are flagged for review.
 4. **Evidence.** Per month: sales, stock and running costs, debt, personal, tax, cash withdrawals, other income, money kept. Gate: 3 consecutive months.
-5. **Score and outcome.** Four signals → composite risk → band and outcome (§6).
-6. **Loan estimate.** Amount, rate, plans, recommendation (§7).
-7. **Correct.** A seller tap (client) or label (training) changes the line; steps 4–6 re-run immediately.
+5. **Statement checks.** Signs of an edited file, wrong balances, impossible dates or invented patterns stop the estimate or send the case to a person ([limits](docs/model-cards/statement-checks.md)).
+6. **Score and outcome.** Four signals → composite risk → band and outcome (§6).
+7. **Loan estimate.** Amount, rate, plans, recommendation (§7).
+8. **Correct.** A seller tap (client) or label (training) changes the line; steps 4–7 re-run immediately.
 
 ## 5. Statement-line classifier
 
@@ -176,7 +177,7 @@ npm test                                   # unit, integration, legacy suites
 ml/own/retrain.sh                          # retrain from the command line
 ```
 
-Tests: 88 unit and 19 integration tests (`node:test`; integration starts real servers on ports 4183–4185), plus legacy scripts. No statement to hand? Open `/` and upload the fictional `tests/fixtures/market.pdf`.
+Tests: 123 unit and 20 integration tests (`node:test`; integration starts real servers on ports 4183–4185), plus legacy scripts. No statement to hand? Open `/` and upload the fictional `tests/fixtures/market.pdf`.
 
 | Problem | Fix |
 |---|---|
