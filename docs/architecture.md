@@ -29,6 +29,7 @@ flowchart LR
 | `src/domain/` | Statement-line classifier and income evidence | Pure functions, no I/O. Runs in the browser and Node. Features must match `ml/own/train.py`. |
 | `src/engine/` | Module signals, aggregation, routing, reason codes | Pure. Fixed rule order. Missing modules are re-weighted, never assumed. Every outcome carries codes. |
 | `src/governance/` | Decision record (audit), drift and correction monitor | Records hash their content. The monitor only reports. |
+| `src/domain/integrity.mjs` | Statement checks: edited files, balances, impossible dates, invented patterns | Pure. Limits in `src/config/policy.mjs` (INTEGRITY) |
 | `src/engine/loan.mjs` | Indicative loan amount, rate and repayment plans (effective reducing balance) | Pure. Policy and Thai caps in `src/config/policy.mjs` (LOAN). See [loan-offer card](model-cards/loan-offer.md). |
 | `src/service/report.mjs` | One call that runs evidence, decision, loan offer and charts for a set of classified lines | Shared by the client page and the API, so both give the same answer. |
 | `web/client/` | Client page for sellers (`/`) | Shows no model internals. Corrections stay in the browser. |

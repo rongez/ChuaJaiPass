@@ -3,7 +3,7 @@
 // TRAINING: the training workspace at /train (the former seller view and demo, merged). Production serves CORE + CLIENT only.
 export const CORE=Object.freeze([
  'pass/logo.svg','pass/charts.mjs','pass/charts.css',
- 'src/domain/classifier.mjs','src/domain/shop.mjs','src/domain/evidence.mjs','src/domain/cashflow.mjs',
+ 'src/domain/classifier.mjs','src/domain/shop.mjs','src/domain/integrity.mjs','src/domain/evidence.mjs','src/domain/cashflow.mjs',
  'src/config/policy.mjs','src/config/categories.json','src/engine/index.mjs','src/engine/signals.mjs','src/engine/decision.mjs','src/engine/reasons.mjs','src/engine/loan.mjs',
  'src/service/report.mjs','src/governance/audit.mjs',
  'src/ingest/index.mjs','src/ingest/contract.mjs','src/ingest/csv.mjs','src/ingest/adapters/pdf.mjs','src/ingest/adapters/csv.mjs','src/ingest/adapters/yourdata.mjs','src/ingest/adapters/api.mjs',

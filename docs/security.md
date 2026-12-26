@@ -32,6 +32,7 @@ Tests covering these: `tests/integration/server.test.mjs` (headers, allow-list, 
 | A key leaks | Remove it from `CHUAJAI_API_KEYS` and restart; one key per partner so others keep working |
 | Another website tries to write labels or start training | Same-origin and content-type checks; endpoints absent in production |
 | A seller's statement is exposed | Files stay in the browser; the server never receives PDFs; masked text only |
+| A seller uploads an edited or invented statement | Statement checks refuse, stop or mark it (`src/domain/integrity.mjs`); a careful forgery can still pass, so a lender must confirm with the bank |
 | A printed pass is edited | Record ID and hash change; `verifyRecord()` fails |
 | Real labels reach the public repository | `real/work/` is git-ignored; models trained on real labels are not committed without the owner's approval |
 

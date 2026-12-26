@@ -38,7 +38,7 @@ export function cashPattern(rows){
 }
 
 // summary: evidence(); composite: assess().composite; decision: assess().decision.
-export function loanOffer({rows,summary,composite,decision},policy=LOAN){
+export function loanOffer({rows,summary,composite,decision,integrity},policy=LOAN){
  const months=summary.months
  // A typical month: the lower of the mean and the median, so one good month does not inflate the offer.
  const typical=k=>Math.min(mean(months.map(m=>m[k])),quantile(months.map(m=>m[k]),.5))
@@ -48,6 +48,7 @@ export function loanOffer({rows,summary,composite,decision},policy=LOAN){
  const no=(reason,en,th,extra={})=>({available:false,indicative:true,reason,why:[en],whyTh:[th],figures,...extra})
  const thb=c=>'฿'+Math.round(c/100).toLocaleString('en-US'),pc=v=>Math.round(v*100)+'%'
  if(!months.length||!summary.sales)return {...no('no_sales','No customer sales found yet. Check that this is the account your customers pay into.','ยังไม่พบยอดขายจากลูกค้า โปรดตรวจสอบว่าเป็นบัญชีที่ลูกค้าโอนเงินเข้า'),figures:null}
+ if(integrity==='stop')return no('statement_check','Something in this statement cannot be right, so no estimate is given. See the statement check below and download a new copy from your bank.','มีบางอย่างในรายการเดินบัญชีที่ไม่ถูกต้อง จึงยังประเมินไม่ได้ โปรดดูผลการตรวจด้านล่าง และดาวน์โหลดไฟล์ใหม่จากธนาคาร')
  // Over-indebtedness checks. Debt repayments already in the statement count against the seller first.
  // The order below only picks the clearest reason: each of these cases has always meant no estimate.
  const existingDebtShare=sales>0?debt/sales:0

@@ -8,6 +8,7 @@ import {learnShop,checkShop,BUSINESSES} from '../../src/domain/shop.mjs'
 import {report} from '../../src/service/report.mjs'
 import {drawCashflow} from '../../pass/charts.mjs'
 import {decisionRecord} from '../../src/governance/audit.mjs'
+import {checkFile} from '../../src/domain/integrity.mjs'
 import {evidence,handoff} from '../../src/domain/evidence.mjs'
 
 const $=id=>document.getElementById(id)
@@ -31,7 +32,10 @@ const TEXT={
   chartsEyebrow:'Cash flow',chartsTitle:'Where your money comes from and goes',nextTitle:'To show this to a lender',
   verify:'I checked my statements: the dates and categories are right and nothing is missing.',print:'Save my income pass (PDF)',addMore:'Add another statement',
   foot:'ChuaJai Pass reads your statements on this device. Nothing is shared unless you save and send your income pass yourself. Estimates only; a lender makes every lending decision.',
-  reading:'Reading…',lines:n=>n+' payments',failed:'Could not read this file',dup:'Already added',tooBig:'File is over 8 MB',password:'Needs the right password',
+  reading:'Reading…',lines:n=>n+' payments',failed:'Could not read this file',dup:'Already added',tooBig:'File is over 8 MB',password:'Needs the right password',balance:'The balances in this file do not add up. Download it again from your bank.',
+  intEyebrow:'Statement check',intLimit:'This check looks for signs of editing. It cannot prove that a statement is genuine; only the bank can confirm that.',
+  intTitle:{none:'No signs of editing found',check:'A lender will need to see the bank\'s original',stop:'This statement cannot be used'},
+  intText:{none:'The file and payments look consistent.',check:'This can happen with a genuine statement too. For the best result, upload the file exactly as your bank sent it.',stop:'Something here cannot be right in a genuine statement. Download a new copy from your bank and start over.'},
   review:n=>n?n+(n===1?' payment to check':' payments to check'):'All payments checked',allDone:'Everything is categorised. Thank you!',
   upTo:'Up to ',perYear:'a year',ceiling:'Legal ceiling 25% a year',noOffer:'No loan estimate yet',
   months:n=>n+(n===1?' month':' months')+' of statements',
@@ -65,7 +69,10 @@ const TEXT={
   chartsEyebrow:'กระแสเงินสด',chartsTitle:'เงินของคุณมาจากไหนและไปที่ไหน',nextTitle:'ก่อนนำไปให้ผู้ให้กู้ดู',
   verify:'ฉันตรวจสอบแล้ว วันที่และหมวดถูกต้อง และไม่มีรายการขาดหาย',print:'บันทึกใบรับรองรายได้ (PDF)',addMore:'เพิ่มรายการเดินบัญชี',
   foot:'ChuaJai Pass อ่านรายการเดินบัญชีบนเครื่องนี้ ไม่มีการแชร์ข้อมูลเว้นแต่คุณบันทึกและส่งใบรับรองรายได้เอง ตัวเลขทั้งหมดเป็นการประมาณการ ผู้ให้กู้เป็นผู้ตัดสินใจเรื่องสินเชื่อ',
-  reading:'กำลังอ่าน…',lines:n=>n+' รายการ',failed:'อ่านไฟล์นี้ไม่ได้',dup:'เพิ่มไฟล์นี้แล้ว',tooBig:'ไฟล์ใหญ่เกิน 8 MB',password:'ต้องใช้รหัสผ่านที่ถูกต้อง',
+  reading:'กำลังอ่าน…',lines:n=>n+' รายการ',failed:'อ่านไฟล์นี้ไม่ได้',dup:'เพิ่มไฟล์นี้แล้ว',tooBig:'ไฟล์ใหญ่เกิน 8 MB',password:'ต้องใช้รหัสผ่านที่ถูกต้อง',balance:'ยอดคงเหลือในไฟล์นี้ไม่ตรงกัน โปรดดาวน์โหลดใหม่จากธนาคาร',
+  intEyebrow:'ตรวจรายการเดินบัญชี',intLimit:'การตรวจนี้หาร่องรอยการแก้ไขเท่านั้น ไม่สามารถยืนยันว่าเอกสารเป็นของจริง มีเพียงธนาคารที่ยืนยันได้',
+  intTitle:{none:'ไม่พบร่องรอยการแก้ไข',check:'ผู้ให้กู้ต้องขอดูต้นฉบับจากธนาคาร',stop:'ใช้รายการเดินบัญชีนี้ไม่ได้'},
+  intText:{none:'ไฟล์และรายการต่าง ๆ สอดคล้องกัน',check:'เอกสารจริงก็อาจพบกรณีนี้ได้ เพื่อผลที่ดีที่สุด โปรดอัปโหลดไฟล์ตามที่ได้รับจากธนาคารโดยไม่แก้ไข',stop:'มีบางอย่างที่เป็นไปไม่ได้ในเอกสารจริง โปรดดาวน์โหลดไฟล์ใหม่จากธนาคารแล้วเริ่มใหม่'},
   review:n=>n?'ตรวจสอบ '+n+' รายการ':'ตรวจสอบครบทุกรายการแล้ว',allDone:'จัดหมวดครบแล้ว ขอบคุณ!',
   upTo:'สูงสุด ',perYear:'ต่อปี',ceiling:'เพดานตามกฎหมาย 25% ต่อปี',noOffer:'ยังประเมินวงเงินกู้ไม่ได้',
   months:n=>'รายการเดินบัญชี '+n+' เดือน',
@@ -119,7 +126,7 @@ async function add(list){
    const parsed=await readPDF(file,$('password').value)
    const {rows:accepted,rejected}=ingest('pdf',parsed.rows,{account:'A',existing:rows,senders})
    hashes.add(hash);rows.push(...accepted);skipped+=(parsed.skipped||0)+rejected.length
-   files.set(id,{name:file.name,count:accepted.length})
+   files.set(id,{name:file.name,count:accepted.length,findings:parsed.file?checkFile(parsed.file,accepted):[]})
   }catch(e){files.set(id,{name:file.name,file,bad:e.key||(/password/i.test(e.message||e.name||'')?'password':'failed')})}
   listFiles()
  }
@@ -170,7 +177,7 @@ $('addMore').onclick=()=>{$('results').hidden=true;$('welcome').hidden=false;win
 $('verified').onchange=render
 // The printed pass carries a tamper-evident record ID and when the seller gave consent.
 $('print').onclick=async()=>{
- const verified=$('verified').checked,s=evidence(rows,skipped),x=report(rows,{skipped,verified})
+ const verified=$('verified').checked,s=evidence(rows,skipped),x=report(rows,{skipped,verified,files:[...files.values()]})
  const rec=await decisionRecord(rows,s,handoff(s,skipped,verified),{skipped,verified,source:'client-upload',outcome:x.decision,consent:{given:true,at:consentAt||new Date().toISOString()}})
  $('record').textContent=T().record(rec.id,new Date(rec.consent.at).toLocaleString(lang==='th'?'th-TH':'en-GB'))+(shop?' · '+T().business[shop.business]+(shop.open!==null?' · '+hourName(shop.open)+'–'+hourName(shop.close):'')+' · '+T().shopUsual+' '+shop.usual:'')
  window.print()
@@ -178,7 +185,7 @@ $('print').onclick=async()=>{
 
 // ---------- results ----------
 function render(){
- const r=report(rows,{skipped,verified:$('verified').checked})
+ const r=report(rows,{skipped,verified:$('verified').checked,files:[...files.values()]})
  const {summary,composite,decision,offer}=r,t=T()
  const months=summary.months
  $('period').textContent=months.length?months[0].key+' – '+months.at(-1).key+' · '+t.months(months.length):''
@@ -197,6 +204,7 @@ function render(){
  $('sOther').textContent=baht(avg('income'))
  renderOffer(offer)
  renderOut(offer)
+ renderIntegrity(r.integrity)
  renderQueue(r.review)
  drawCashflow($('charts'),rows,{lang})
  const steps=[]
@@ -254,6 +262,11 @@ function renderOut(o){
   li.append(text,b);return li
  }))
  $('outMore').hidden=list.length<=outShown
+}
+function renderIntegrity(c){
+ const t=T()
+ $('intTitle').textContent=t.intTitle[c.level];$('intText').textContent=t.intText[c.level]
+ $('intList').replaceChildren(...c.findings.map(f=>{const li=el('li');li.append(el('span',f[lang]));return li}))
 }
 $('outMore').onclick=()=>{outShown+=10;render()}
 // Optional hint from a language model on this computer (off by default, see src/server/suggest.mjs).

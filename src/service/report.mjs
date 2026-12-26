@@ -4,16 +4,18 @@
 import {label,labels,thaiLabels,CATEGORIES} from '../domain/classifier.mjs'
 import {evidence} from '../domain/evidence.mjs'
 import {breakdown,byCategory,weekly} from '../domain/cashflow.mjs'
+import {integrity} from '../domain/integrity.mjs'
 import {assess,loanOffer} from '../engine/index.mjs'
 
-export function report(rows,{skipped=0,verified=false,retentionFull}={}){
+export function report(rows,{skipped=0,verified=false,retentionFull,files=[],now}={}){
  const summary=evidence(rows,skipped)
  const lines={total:rows.length,review:rows.filter(r=>label(r)===8).length,unfamiliar:rows.filter(r=>r.coverage!=null&&r.coverage<.5).length,
   corrected:rows.filter(r=>r.override!=null&&r.override!==r.suggested).length}
- const {composite,decision}=assess(summary,{lines,skipped,verified,retentionFull})
- const offer=loanOffer({rows,summary,composite,decision})
+ const checks=integrity(rows,{files,now})
+ const {composite,decision}=assess(summary,{lines,skipped,verified,retentionFull,integrity:checks.level})
+ const offer=loanOffer({rows,summary,composite,decision,integrity:checks.level})
  const review=rows.filter(r=>(r.unsure||label(r)===8)&&r.override==null&&!r.checked&&label(r)!==9)
- return {summary,composite,decision,offer,charts:{breakdown:breakdown(rows),byCategory:byCategory(rows),weekly:weekly(rows)},review}
+ return {summary,composite,decision,offer,integrity:checks,charts:{breakdown:breakdown(rows),byCategory:byCategory(rows),weekly:weekly(rows)},review}
 }
 
 // A line as an outside system should see it: no model internals.
