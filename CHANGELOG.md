@@ -8,9 +8,12 @@
 - Language model test with four sizes, unseen wording, 66 new wordings through the real app code, and the effect on the loan estimate.
 
 **Changed**
+- "No loan estimate yet" now gives the reason in English and Thai with the seller's own monthly numbers. The rules did not change: the same vendors get an estimate as before.
+- When there is no estimate, the page lists the biggest payments out, so the seller can mark transfers to their own accounts. The printed pass tells the lender how many were marked and their total.
 - Client page colours follow the team's slide deck (teal) instead of deep blue. The logo file is unchanged.
 
 **Fixed**
+- The Thai page showed no reason when most kinds of estimate were refused.
 - The expert test no longer depends on `LLM_PROVIDER`, which made GitHub's test run fail.
 
 **Known limits**

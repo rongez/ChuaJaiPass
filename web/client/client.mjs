@@ -24,6 +24,7 @@ const TEXT={
   sMonthly:'Typical monthly sales',sKept:'Money kept per month',sCosts:'Stock and running costs',sOther:'Other money in (not sales)',
   offerEyebrow:'Your loan estimate',rate:'Interest rate',disclaimer:'This is an estimate from your statement, not a loan approval. Only a lender decides the amount, the rate and the plan. Rates shown use the effective (reducing-balance) method and stay within the Bank of Thailand\'s 25% a year ceiling for personal loans.',
   reviewEyebrow:'Help us get it right',reviewText:'We weren\'t sure about these payments. Tap the right category: your results update straight away.',keepAll:'They\'re all correct',more:'Show more',hint:name=>'AI hint: '+name+'? Tap to confirm.',
+  outEyebrow:'Money going out',outTitle:'Your biggest payments out',outText:'These lower the money you have left. Mark a payment only if it went to another account of your own. Your results update straight away.',outOwn:'My own transfer',outUndo:'Undo',outMarked:'Marked as your own transfer',claims:(n,a)=>'The seller marked '+n+(n===1?' payment':' payments')+' out ('+a+') as own transfers. A lender should check this.',
   shopEyebrow:'One quick check',shopTitle:'Is this your shop?',shopText:'We filled this in from your statement. Tap what you sell and fix anything that is wrong.',shopSell:'What do you sell?',shopOpen:'Open from',shopClose:'to',shopUsual:'Usual sale (baht)',shopOk:'Yes, show my results',notSure:'Not sure',
   business:{food:'Cooked food',fresh:'Fresh produce',drinks:'Drinks and desserts',goods:'Clothes and goods',service:'Services',other:'Something else'},
   groupTitle:(n,a,b)=>n+' payments look like normal sales: '+a+' to '+b+', while your shop is open.',groupAsk:'Are they all from customers?',groupYes:'Yes, all sales',groupShow:'Show me each one',
@@ -57,6 +58,7 @@ const TEXT={
   sMonthly:'ยอดขายต่อเดือนโดยทั่วไป',sKept:'เงินที่เหลือต่อเดือน',sCosts:'ค่าสินค้าและค่าใช้จ่ายร้าน',sOther:'เงินเข้าอื่น (ไม่ใช่ยอดขาย)',
   offerEyebrow:'ประมาณการวงเงินกู้ของคุณ',rate:'อัตราดอกเบี้ย',disclaimer:'นี่เป็นการประมาณการจากรายการเดินบัญชี ไม่ใช่การอนุมัติสินเชื่อ ผู้ให้กู้เป็นผู้ตัดสินวงเงิน อัตราดอกเบี้ย และแผนผ่อนเท่านั้น อัตราที่แสดงคิดแบบลดต้นลดดอก (effective rate) และไม่เกินเพดาน 25% ต่อปีของสินเชื่อส่วนบุคคลตามที่ธนาคารแห่งประเทศไทยกำหนด',
   reviewEyebrow:'ช่วยเราให้แม่นยำขึ้น',reviewText:'เราไม่แน่ใจรายการเหล่านี้ แตะหมวดที่ถูกต้อง ผลลัพธ์จะอัปเดตทันที',keepAll:'ถูกต้องทั้งหมด',hint:name=>'AI แนะนำ: '+name+'? แตะเพื่อยืนยัน',
+  outEyebrow:'เงินออก',outTitle:'รายการเงินออกที่ใหญ่ที่สุด',outText:'รายการเหล่านี้ทำให้เงินที่เหลือลดลง ทำเครื่องหมายเฉพาะรายการที่โอนไปบัญชีอื่นของคุณเอง ผลลัพธ์จะอัปเดตทันที',outOwn:'โอนเข้าบัญชีตัวเอง',outUndo:'ยกเลิก',outMarked:'ทำเครื่องหมายว่าโอนเข้าบัญชีตัวเองแล้ว',claims:(n,a)=>'ผู้ขายระบุว่าเงินออก '+n+' รายการ ('+a+') เป็นการโอนเข้าบัญชีตัวเอง ผู้ให้กู้ควรตรวจสอบ',
   shopEyebrow:'ตรวจสอบสั้น ๆ',shopTitle:'นี่คือร้านของคุณใช่ไหม',shopText:'เรากรอกให้จากรายการเดินบัญชีแล้ว แตะประเภทสินค้า และแก้ไขหากไม่ถูกต้อง',shopSell:'คุณขายอะไร',shopOpen:'เปิดตั้งแต่',shopClose:'ถึง',shopUsual:'ยอดขายปกติต่อครั้ง (บาท)',shopOk:'ใช่ ดูผลลัพธ์',notSure:'ไม่แน่ใจ',
   business:{food:'อาหารปรุงสุก',fresh:'ของสด',drinks:'เครื่องดื่มและขนม',goods:'เสื้อผ้าและของใช้',service:'บริการ',other:'อื่น ๆ'},
   groupTitle:(n,a,b)=>n+' รายการดูเป็นยอดขายปกติ: '+a+' ถึง '+b+' ในเวลาเปิดร้าน',groupAsk:'ทั้งหมดมาจากลูกค้าใช่ไหม',groupYes:'ใช่ ยอดขายทั้งหมด',groupShow:'ดูทีละรายการ',more:'ดูเพิ่มเติม',
@@ -84,7 +86,7 @@ const TEXT={
   sale:'ยอดขาย'}
 }
 const T=()=>TEXT[lang]
-const baht=c=>'฿'+Math.round(c/100).toLocaleString('en-US')
+const baht=c=>(Math.round(c/100)<0?'−':'')+'฿'+Math.abs(Math.round(c/100)).toLocaleString('en-US')
 const bahtExact=c=>'฿'+(c/100).toLocaleString('en-US',{maximumFractionDigits:0})
 // Category buttons, in the order a seller thinks of them.
 const CHOICES={in:[1,10,11,12,13,14,15,2,3,7],out:[4,16,17,18,19,20,21,22,23,24,6,5,2,3,7]}
@@ -189,11 +191,12 @@ function render(){
  ring.setAttribute('stroke-dasharray',c.toFixed(1));ring.setAttribute('stroke-dashoffset',(c*(1-(score??0)/100)).toFixed(1))
  ring.classList.toggle('low',score!=null&&score<55)
  const avg=k=>months.length?months.reduce((s,m)=>s+m[k],0)/months.length:0
- $('sSales').textContent=baht(offer.typicalMonth?.sales??avg('sales'))
- $('sKept').textContent=baht(offer.typicalMonth?.kept??avg('kept'))
+ $('sSales').textContent=baht((offer.typicalMonth??offer.figures)?.sales??avg('sales'))
+ $('sKept').textContent=baht((offer.typicalMonth??offer.figures)?.kept??avg('kept'))
  $('sCosts').textContent=baht(avg('cost'))
  $('sOther').textContent=baht(avg('income'))
  renderOffer(offer)
+ renderOut(offer)
  renderQueue(r.review)
  drawCashflow($('charts'),rows,{lang})
  const steps=[]
@@ -206,6 +209,7 @@ function render(){
 }
 function renderOffer(o){
  const t=T()
+ document.querySelector('.offer .rate').hidden=!o.available
  $('plans').replaceChildren();$('why').replaceChildren();$('checks').replaceChildren()
  if(!o.available){
   $('offerAmount').textContent=t.noOffer;$('offerSub').textContent=((lang==='th'?o.whyTh:o.why)||[]).join(' ')
@@ -229,6 +233,29 @@ function renderOffer(o){
   check(t.checks.total,pct(c.totalDebtShareOfKept),t.checks.totalOf,c.totalDebtShareOfKept<=c.maxTotalDebtShare+0.005),
   check(t.checks.stress,c.passesStress?t.checks.pass:t.checks.fail,'',c.passesStress))
 }
+// The largest payments out, shown when there is no estimate, so the seller can mark transfers to their own accounts.
+// Marked payments stay in the list (with Undo) and are stated on the printed pass, because only the seller vouches for them.
+let outShown=5
+const markedOwn=r=>r.cents<0&&r.override===2&&r.suggested!==2
+function renderOut(o){
+ const t=T(),marked=rows.filter(markedOwn)
+ const list=rows.filter(r=>r.cents<0&&label(r)!==9&&(label(r)!==2||markedOwn(r))).sort((a,b)=>a.cents-b.cents)
+ $('outSection').hidden=!list.length||!((!o.available&&o.reason!=='no_sales')||marked.length)
+ $('claims').hidden=!marked.length
+ $('claims').textContent=marked.length?t.claims(marked.length,bahtExact(-marked.reduce((s,r)=>s+r.cents,0))):''
+ $('outList').replaceChildren(...list.slice(0,outShown).map(r=>{
+  const own=markedOwn(r),li=el('li',null,own?'marked':''),text=el('div'),b=el('button',own?t.outUndo:t.outOwn,'chip');b.type='button'
+  text.append(el('b','−'+bahtExact(-r.cents)),el('span',r.date+(r.time?' '+r.time.slice(0,5):'')+' · '+r.masked),el('small',own?t.outMarked:catName(label(r)),'muted'))
+  b.onclick=()=>{
+   if(own){r.override=r.before?.override;r.checked=r.before?.checked}
+   else{r.before={override:r.override,checked:r.checked};r.override=2;r.checked=true}
+   render()
+  }
+  li.append(text,b);return li
+ }))
+ $('outMore').hidden=list.length<=outShown
+}
+$('outMore').onclick=()=>{outShown+=10;render()}
 // Optional hint from a language model on this computer (off by default, see src/server/suggest.mjs).
 // It only marks a choice. The seller still has to tap, and "They're all correct" leaves hinted payments open.
 let hints=false
