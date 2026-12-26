@@ -49,6 +49,18 @@ describe('indicative offer',()=>{
   const thin=report(seller({margin:4}),{verified:true}).offer
   assert.equal(thin.available,false);assert.match(thin.reason,/no_margin|weak_evidence/)
  })
+ it('explains every no in English and Thai with the seller\'s own numbers',()=>{
+  const month=(sales,out,debt=0)=>({sales,out,kept:sales-out,debt}),thb=/฿[\d,]+/
+  const ask=(m,band=2,history=true)=>loanOffer({rows:[],summary:{months:[m,m,m],sales:m.sales*3,history},composite:{band},decision:{}})
+  const cases={no_margin:ask(month(10000000,16500000),5),stress:ask(month(10000000,8500000)),existing_debt:ask(month(10000000,6000000,3500000)),
+   weak_evidence:ask(month(10000000,5000000),5),too_small:ask(month(500000,350000))}
+  for(const [reason,o] of Object.entries(cases)){
+   assert.equal(o.available,false);assert.equal(o.reason,reason)
+   assert.match(o.why[0],thb);assert.match(o.whyTh[0],thb);assert.match(o.whyTh[0],/[ก-๙]/)
+  }
+  assert.match(cases.no_margin.why[0],/฿100,000.*฿165,000/);assert.match(cases.stress.why[0],/฿15,000.*20%.*฿20,000/)
+  const none=loanOffer({rows:[],summary:{months:[],sales:0},composite:{},decision:{}});assert.match(none.whyTh[0],/[ก-๙]/)
+ })
  it('makes no offer without sales',()=>{
   assert.equal(loanOffer({rows:[],summary:{months:[],sales:0},composite:{},decision:{}}).available,false)
  })

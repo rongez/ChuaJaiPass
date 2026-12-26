@@ -1,0 +1,113 @@
+{
+ "generated": "2026-12-25",
+ "synthetic": true,
+ "vendors": 24,
+ "arms": {
+  "Today: no shop details": {
+   "questionsPerMonth": 34.4,
+   "paymentsInTheGroupPerMonth": 0,
+   "nonSalesReadAsSales": 220,
+   "ofThoseAsked": 197,
+   "ofThatMoneyAsked": 0.9383,
+   "falseSaleValueBeforeChecks": 0.0068,
+   "falseSaleValueAfterChecks": 0.0001,
+   "worstAfterChecks": 0.0029,
+   "loanTooHighAfterChecksMedian": 0,
+   "loanTooHighAfterChecksWorst": 0
+  },
+  "Usual sale only": {
+   "questionsPerMonth": 5.2,
+   "paymentsInTheGroupPerMonth": 29,
+   "nonSalesReadAsSales": 220,
+   "ofThoseAsked": 52,
+   "ofThatMoneyAsked": 0.4299,
+   "falseSaleValueBeforeChecks": 0.0068,
+   "falseSaleValueAfterChecks": 0.0031,
+   "worstAfterChecks": 0.0179,
+   "loanTooHighAfterChecksMedian": 0,
+   "loanTooHighAfterChecksWorst": 0.125
+  },
+  "Hours and usual sale, read from the statement": {
+   "questionsPerMonth": 5.2,
+   "paymentsInTheGroupPerMonth": 29,
+   "nonSalesReadAsSales": 220,
+   "ofThoseAsked": 59,
+   "ofThatMoneyAsked": 0.4498,
+   "falseSaleValueBeforeChecks": 0.0068,
+   "falseSaleValueAfterChecks": 0.0031,
+   "worstAfterChecks": 0.0179,
+   "loanTooHighAfterChecksMedian": 0,
+   "loanTooHighAfterChecksWorst": 0.125
+  },
+  "Hours and usual sale, given by the seller (05:00 to 18:00)": {
+   "questionsPerMonth": 5.2,
+   "paymentsInTheGroupPerMonth": 29,
+   "nonSalesReadAsSales": 220,
+   "ofThoseAsked": 59,
+   "ofThatMoneyAsked": 0.4498,
+   "falseSaleValueBeforeChecks": 0.0068,
+   "falseSaleValueAfterChecks": 0.0031,
+   "worstAfterChecks": 0.0179,
+   "loanTooHighAfterChecksMedian": 0,
+   "loanTooHighAfterChecksWorst": 0.125
+  }
+ },
+ "examples": [
+  {
+   "baht": 20000,
+   "time": "04:00",
+   "today": "Capital in",
+   "withShop": "Capital in, ask"
+  },
+  {
+   "baht": 20000,
+   "time": "12:00",
+   "today": "Capital in",
+   "withShop": "Capital in, ask"
+  },
+  {
+   "baht": 2000,
+   "time": "04:00",
+   "today": "Capital in",
+   "withShop": "Capital in, ask"
+  },
+  {
+   "baht": 2000,
+   "time": "12:00",
+   "today": "Capital in",
+   "withShop": "Capital in, ask"
+  },
+  {
+   "baht": 120,
+   "time": "04:00",
+   "today": "Likely sale, ask",
+   "withShop": "Likely sale, ask"
+  },
+  {
+   "baht": 120,
+   "time": "12:00",
+   "today": "Likely sale, ask",
+   "withShop": "Likely sale, in the group"
+  }
+ ],
+ "real": {
+  "lines": 163,
+  "withTime": 163,
+  "credits": 142,
+  "creditsThatAreSales": 142,
+  "outsideDaytime8to16": 136,
+  "outsideLearnedHours": 6,
+  "questionsToday": {
+   "asked": 11,
+   "inTheGroup": 0
+  },
+  "questionsWithLearnedShop": {
+   "asked": 12,
+   "inTheGroup": 0
+  },
+  "questionsIfWronglyDaytime": {
+   "asked": 18,
+   "inTheGroup": 0
+  }
+ }
+}

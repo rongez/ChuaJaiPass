@@ -8,6 +8,7 @@
 | "Unusually large" | Credit ≥ ฿10,000 and either ≥ 5× the statement's median credit, or a round thousand ≥ 3× the median. Settings in `src/config/policy.mjs` (`CAPITAL_RULE`) and `ml/own/weak_labels.py`. |
 | Model | Multinomial logistic regression on character/word TF-IDF plus banded amount, time, sender-repeat, round-thousand and size-relative-to-statement features |
 | Training data | Synthetic vendors V00–27 plus generated lines for each category from the example wordings in `categories.json`; `ml/own/seed_formats.csv` (84 hand-written lines); 500 public synthetic Thai statements (Netra, CC BY-SA 4.0, weak-labelled with the rule); no real lines (`--no-real`, so the 163 real lines are a pure test). v007 adds synthetic large customer payments (3 to 12 times the usual sale, under ฿10,000) because the first real test showed they were mistaken for capital. Class weights are square-root balanced so a rare class can't swallow sales. |
+| Data ledger | Exact counts, sources, licences and file hashes: [docs/experiments/training.md](../experiments/training.md). On 26 Dec 2026 eight training recipes were compared on the real lines; this recipe won and stays in use. Status and path to production: [docs/model-status-and-go-live.md](../model-status-and-go-live.md). |
 | Code | Training `ml/own/train.py`; browser predictor `src/domain/classifier.mjs`; parity checked by `ml/own/promote.mjs` and `tests/unit/pass.test.mjs` |
 
 ## Results (each source reported separately)

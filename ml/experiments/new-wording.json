@@ -1,0 +1,533 @@
+{
+ "_comment": "66 bank-line wordings, 3 per category, invented on 25 December 2026 before any model was run on them. Not real statement lines, never used in training. Written by the assistant that built the test, so they are clearer than many real lines.",
+ "rows": [
+  {
+   "label": "sale",
+   "cents": 18000,
+   "time": "14:10",
+   "text": "ค่าข้าวมันไก่ 3 กล่อง",
+   "typical": 100,
+   "key": "ค่าข้าวมันไก่ 3 กล่อง"
+  },
+  {
+   "label": "sale",
+   "cents": 9500,
+   "time": "14:10",
+   "text": "FOOD ORDER TBL 4",
+   "typical": 100,
+   "key": "FOOD ORDER TBL 4"
+  },
+  {
+   "label": "sale",
+   "cents": 24000,
+   "time": "14:10",
+   "text": "ลูกค้าโอนค่าขนม",
+   "typical": 100,
+   "key": "ลูกค้าโอนค่าขนม"
+  },
+  {
+   "label": "own_transfer",
+   "cents": 300000,
+   "time": "14:10",
+   "text": "ย้ายเงินไปบัญชีออมทรัพย์ของฉัน",
+   "typical": 100,
+   "key": "ย้ายเงินไปบัญชีออมทรัพย์ของฉัน"
+  },
+  {
+   "label": "own_transfer",
+   "cents": -250000,
+   "time": "14:10",
+   "text": "MOVE TO MY SAVINGS POCKET",
+   "typical": 100,
+   "key": "MOVE TO MY SAVINGS POCKET"
+  },
+  {
+   "label": "own_transfer",
+   "cents": -150000,
+   "time": "14:10",
+   "text": "เก็บเข้ากระเป๋าเงินออม",
+   "typical": 100,
+   "key": "เก็บเข้ากระเป๋าเงินออม"
+  },
+  {
+   "label": "refund_reversal",
+   "cents": 42000,
+   "time": "14:10",
+   "text": "ร้านส่งของคืนยอดสินค้าชำรุด",
+   "typical": 100,
+   "key": "ร้านส่งของคืนยอดสินค้าชำรุด"
+  },
+  {
+   "label": "refund_reversal",
+   "cents": -15000,
+   "time": "14:10",
+   "text": "โอนคืนลูกค้า สินค้าหมด",
+   "typical": 100,
+   "key": "โอนคืนลูกค้า สินค้าหมด"
+  },
+  {
+   "label": "refund_reversal",
+   "cents": 89000,
+   "time": "14:10",
+   "text": "CHARGEBACK CREDIT",
+   "typical": 100,
+   "key": "CHARGEBACK CREDIT"
+  },
+  {
+   "label": "capital_in",
+   "cents": 3000000,
+   "time": "14:10",
+   "text": "แม่ให้ทุนเปิดร้าน",
+   "typical": 100,
+   "key": "แม่ให้ทุนเปิดร้าน"
+  },
+  {
+   "label": "capital_in",
+   "cents": 2500000,
+   "time": "14:10",
+   "text": "OWNER INVESTMENT INTO SHOP",
+   "typical": 100,
+   "key": "OWNER INVESTMENT INTO SHOP"
+  },
+  {
+   "label": "capital_in",
+   "cents": 4000000,
+   "time": "14:10",
+   "text": "หุ้นส่วนลงเงินเพิ่ม",
+   "typical": 100,
+   "key": "หุ้นส่วนลงเงินเพิ่ม"
+  },
+  {
+   "label": "loan_in",
+   "cents": 2000000,
+   "time": "14:10",
+   "text": "รับเงินกู้สหกรณ์",
+   "typical": 100,
+   "key": "รับเงินกู้สหกรณ์"
+  },
+  {
+   "label": "loan_in",
+   "cents": 1500000,
+   "time": "14:10",
+   "text": "NANO FINANCE DISBURSEMENT",
+   "typical": 100,
+   "key": "NANO FINANCE DISBURSEMENT"
+  },
+  {
+   "label": "loan_in",
+   "cents": 1000000,
+   "time": "14:10",
+   "text": "สินเชื่อเงินสดโอนเข้า",
+   "typical": 100,
+   "key": "สินเชื่อเงินสดโอนเข้า"
+  },
+  {
+   "label": "salary",
+   "cents": 1450000,
+   "time": "14:10",
+   "text": "เงินเดือนงานประจำ",
+   "typical": 100,
+   "key": "เงินเดือนงานประจำ"
+  },
+  {
+   "label": "salary",
+   "cents": 980000,
+   "time": "14:10",
+   "text": "PART TIME JOB PAY NOV",
+   "typical": 100,
+   "key": "PART TIME JOB PAY NOV"
+  },
+  {
+   "label": "salary",
+   "cents": 1200000,
+   "time": "14:10",
+   "text": "ค่าจ้างจากบริษัท",
+   "typical": 100,
+   "key": "ค่าจ้างจากบริษัท"
+  },
+  {
+   "label": "rental_income",
+   "cents": 450000,
+   "time": "14:10",
+   "text": "ผู้เช่าห้องจ่ายค่าห้อง",
+   "typical": 100,
+   "key": "ผู้เช่าห้องจ่ายค่าห้อง"
+  },
+  {
+   "label": "rental_income",
+   "cents": 300000,
+   "time": "14:10",
+   "text": "TENANT PAYMENT ROOM 2",
+   "typical": 100,
+   "key": "TENANT PAYMENT ROOM 2"
+  },
+  {
+   "label": "rental_income",
+   "cents": 200000,
+   "time": "14:10",
+   "text": "เก็บค่าเช่าที่ดินจากคนเช่า",
+   "typical": 100,
+   "key": "เก็บค่าเช่าที่ดินจากคนเช่า"
+  },
+  {
+   "label": "gov_support",
+   "cents": 60000,
+   "time": "14:10",
+   "text": "เงินผู้สูงอายุ",
+   "typical": 100,
+   "key": "เงินผู้สูงอายุ"
+  },
+  {
+   "label": "gov_support",
+   "cents": 100000,
+   "time": "14:10",
+   "text": "โครงการรัฐช่วยเหลือค่าครองชีพ",
+   "typical": 100,
+   "key": "โครงการรัฐช่วยเหลือค่าครองชีพ"
+  },
+  {
+   "label": "gov_support",
+   "cents": 70000,
+   "time": "14:10",
+   "text": "CHILD SUPPORT GRANT DEPT OF SOCIAL",
+   "typical": 100,
+   "key": "CHILD SUPPORT GRANT DEPT OF SOCIAL"
+  },
+  {
+   "label": "interest",
+   "cents": 1200,
+   "time": "14:10",
+   "text": "ดบ.รับ",
+   "typical": 100,
+   "key": "ดบ.รับ"
+  },
+  {
+   "label": "interest",
+   "cents": 3500,
+   "time": "14:10",
+   "text": "SAVINGS INT PAID",
+   "typical": 100,
+   "key": "SAVINGS INT PAID"
+  },
+  {
+   "label": "interest",
+   "cents": 800,
+   "time": "14:10",
+   "text": "ดอกผลเงินฝาก",
+   "typical": 100,
+   "key": "ดอกผลเงินฝาก"
+  },
+  {
+   "label": "stock_purchase",
+   "cents": -180000,
+   "time": "14:10",
+   "text": "ซื้อหมูและผักตลาดไท",
+   "typical": 100,
+   "key": "ซื้อหมูและผักตลาดไท"
+  },
+  {
+   "label": "stock_purchase",
+   "cents": -240000,
+   "time": "14:10",
+   "text": "WHOLESALE CHICKEN 20KG",
+   "typical": 100,
+   "key": "WHOLESALE CHICKEN 20KG"
+  },
+  {
+   "label": "stock_purchase",
+   "cents": -95000,
+   "time": "14:10",
+   "text": "ค่าแป้งและน้ำตาล",
+   "typical": 100,
+   "key": "ค่าแป้งและน้ำตาล"
+  },
+  {
+   "label": "rent",
+   "cents": -300000,
+   "time": "14:10",
+   "text": "ค่าแผงเดือนนี้",
+   "typical": 100,
+   "key": "ค่าแผงเดือนนี้"
+  },
+  {
+   "label": "rent",
+   "cents": -500000,
+   "time": "14:10",
+   "text": "STALL SPACE MONTHLY",
+   "typical": 100,
+   "key": "STALL SPACE MONTHLY"
+  },
+  {
+   "label": "rent",
+   "cents": -40000,
+   "time": "14:10",
+   "text": "ค่าที่ขายของรายวัน",
+   "typical": 100,
+   "key": "ค่าที่ขายของรายวัน"
+  },
+  {
+   "label": "wages",
+   "cents": -40000,
+   "time": "14:10",
+   "text": "ค่าแรงน้องช่วยขาย",
+   "typical": 100,
+   "key": "ค่าแรงน้องช่วยขาย"
+  },
+  {
+   "label": "wages",
+   "cents": -350000,
+   "time": "14:10",
+   "text": "PAY HELPER 7 DAYS",
+   "typical": 100,
+   "key": "PAY HELPER 7 DAYS"
+  },
+  {
+   "label": "wages",
+   "cents": -60000,
+   "time": "14:10",
+   "text": "จ้างคนล้างจาน",
+   "typical": 100,
+   "key": "จ้างคนล้างจาน"
+  },
+  {
+   "label": "utilities",
+   "cents": -78000,
+   "time": "14:10",
+   "text": "จ่ายค่าไฟ",
+   "typical": 100,
+   "key": "จ่ายค่าไฟ"
+  },
+  {
+   "label": "utilities",
+   "cents": -39900,
+   "time": "14:10",
+   "text": "TRUE MOVE POSTPAID BILL",
+   "typical": 100,
+   "key": "TRUE MOVE POSTPAID BILL"
+  },
+  {
+   "label": "utilities",
+   "cents": -21000,
+   "time": "14:10",
+   "text": "กปน. งวดพย.",
+   "typical": 100,
+   "key": "กปน. งวดพย."
+  },
+  {
+   "label": "fees",
+   "cents": -1500,
+   "time": "14:10",
+   "text": "ค่าทำเนียมโอนต่างธนาคาร",
+   "typical": 100,
+   "key": "ค่าทำเนียมโอนต่างธนาคาร"
+  },
+  {
+   "label": "fees",
+   "cents": -32000,
+   "time": "14:10",
+   "text": "GRAB MERCHANT COMMISSION",
+   "typical": 100,
+   "key": "GRAB MERCHANT COMMISSION"
+  },
+  {
+   "label": "fees",
+   "cents": -20000,
+   "time": "14:10",
+   "text": "SMS ALERT CHARGE YEARLY",
+   "typical": 100,
+   "key": "SMS ALERT CHARGE YEARLY"
+  },
+  {
+   "label": "transport",
+   "cents": -50000,
+   "time": "14:10",
+   "text": "เติมน้ำมันรถกระบะ",
+   "typical": 100,
+   "key": "เติมน้ำมันรถกระบะ"
+  },
+  {
+   "label": "transport",
+   "cents": -8500,
+   "time": "14:10",
+   "text": "LALAMOVE DELIVERY",
+   "typical": 100,
+   "key": "LALAMOVE DELIVERY"
+  },
+  {
+   "label": "transport",
+   "cents": -4000,
+   "time": "14:10",
+   "text": "ค่าจอดรถ",
+   "typical": 100,
+   "key": "ค่าจอดรถ"
+  },
+  {
+   "label": "packaging",
+   "cents": -35000,
+   "time": "14:10",
+   "text": "กล่องโฟมกับถุงหิ้ว",
+   "typical": 100,
+   "key": "กล่องโฟมกับถุงหิ้ว"
+  },
+  {
+   "label": "packaging",
+   "cents": -29000,
+   "time": "14:10",
+   "text": "PAPER CUPS 500 PCS",
+   "typical": 100,
+   "key": "PAPER CUPS 500 PCS"
+  },
+  {
+   "label": "packaging",
+   "cents": -18000,
+   "time": "14:10",
+   "text": "หนังยางและถุงแกง",
+   "typical": 100,
+   "key": "หนังยางและถุงแกง"
+  },
+  {
+   "label": "equipment",
+   "cents": -290000,
+   "time": "14:10",
+   "text": "เตาแก๊สใหม่",
+   "typical": 100,
+   "key": "เตาแก๊สใหม่"
+  },
+  {
+   "label": "equipment",
+   "cents": -120000,
+   "time": "14:10",
+   "text": "FIX FREEZER COMPRESSOR",
+   "typical": 100,
+   "key": "FIX FREEZER COMPRESSOR"
+  },
+  {
+   "label": "equipment",
+   "cents": -450000,
+   "time": "14:10",
+   "text": "เครื่องปั่นน้ำผลไม้",
+   "typical": 100,
+   "key": "เครื่องปั่นน้ำผลไม้"
+  },
+  {
+   "label": "tax",
+   "cents": -43200,
+   "time": "14:10",
+   "text": "สมทบประกันตน ม.40",
+   "typical": 100,
+   "key": "สมทบประกันตน ม.40"
+  },
+  {
+   "label": "tax",
+   "cents": -90000,
+   "time": "14:10",
+   "text": "REVENUE DEPT PND94",
+   "typical": 100,
+   "key": "REVENUE DEPT PND94"
+  },
+  {
+   "label": "tax",
+   "cents": -30000,
+   "time": "14:10",
+   "text": "ภาษีป้าย",
+   "typical": 100,
+   "key": "ภาษีป้าย"
+  },
+  {
+   "label": "cash_withdrawal",
+   "cents": -200000,
+   "time": "14:10",
+   "text": "กดเงินตู้",
+   "typical": 100,
+   "key": "กดเงินตู้"
+  },
+  {
+   "label": "cash_withdrawal",
+   "cents": -500000,
+   "time": "14:10",
+   "text": "CARDLESS WDL",
+   "typical": 100,
+   "key": "CARDLESS WDL"
+  },
+  {
+   "label": "cash_withdrawal",
+   "cents": -100000,
+   "time": "14:10",
+   "text": "เบิกเงินสดหน้าเคาน์เตอร์",
+   "typical": 100,
+   "key": "เบิกเงินสดหน้าเคาน์เตอร์"
+  },
+  {
+   "label": "debt_payment",
+   "cents": -150000,
+   "time": "14:10",
+   "text": "ผ่อนมอเตอร์ไซค์งวด 8",
+   "typical": 100,
+   "key": "ผ่อนมอเตอร์ไซค์งวด 8"
+  },
+  {
+   "label": "debt_payment",
+   "cents": -220000,
+   "time": "14:10",
+   "text": "KTC MIN PAYMENT",
+   "typical": 100,
+   "key": "KTC MIN PAYMENT"
+  },
+  {
+   "label": "debt_payment",
+   "cents": -100000,
+   "time": "14:10",
+   "text": "ใช้หนี้กองทุนหมู่บ้าน",
+   "typical": 100,
+   "key": "ใช้หนี้กองทุนหมู่บ้าน"
+  },
+  {
+   "label": "personal",
+   "cents": -65000,
+   "time": "14:10",
+   "text": "ค่าขนมลูกไปโรงเรียน",
+   "typical": 100,
+   "key": "ค่าขนมลูกไปโรงเรียน"
+  },
+  {
+   "label": "personal",
+   "cents": -129000,
+   "time": "14:10",
+   "text": "NETFLIX AND SHOPEE CLOTHES",
+   "typical": 100,
+   "key": "NETFLIX AND SHOPEE CLOTHES"
+  },
+  {
+   "label": "personal",
+   "cents": -80000,
+   "time": "14:10",
+   "text": "ซื้อยาให้แม่",
+   "typical": 100,
+   "key": "ซื้อยาให้แม่"
+  },
+  {
+   "label": "other",
+   "cents": -50000,
+   "time": "14:10",
+   "text": "ทำบุญวัด",
+   "typical": 100,
+   "key": "ทำบุญวัด"
+  },
+  {
+   "label": "other",
+   "cents": 200000,
+   "time": "14:10",
+   "text": "LOTTERY PRIZE",
+   "typical": 100,
+   "key": "LOTTERY PRIZE"
+  },
+  {
+   "label": "other",
+   "cents": -10000,
+   "time": "14:10",
+   "text": "บริจาคน้ำท่วม",
+   "typical": 100,
+   "key": "บริจาคน้ำท่วม"
+  }
+ ]
+}

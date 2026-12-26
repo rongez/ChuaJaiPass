@@ -18,7 +18,7 @@ export const DISPLAY=Object.freeze({
  DECLINE:'Not ready on current evidence'
 })
 
-// gates: {skipped, pending, sales, consecutiveMonths, verified}
+// gates: {skipped, pending, sales, consecutiveMonths, verified, integrity:'none'|'check'|'stop'}
 export function gateCodes(g){
  const codes=[]
  if(g.skipped)codes.push('CJ01')
@@ -26,6 +26,7 @@ export function gateCodes(g){
  if(!g.sales)codes.push('CJ03')
  if((g.consecutiveMonths??0)<GATES.minConsecutiveMonths)codes.push('CJ04')
  if(!g.verified)codes.push('CJ05')
+ if(g.integrity==='stop')codes.push('CJ40')
  return codes
 }
 
@@ -49,6 +50,8 @@ export function makeDecision(composite,gates,{now=()=>new Date().toISOString()}=
  if(composite.risk>=ROUTING.declineMin){codes.unshift('CJ33');return done(DECISIONS.DECLINE)}
  // 3. Hard overrides go to a person whatever the score.
  if(overrides.length){codes.unshift('CJ32');return done(DECISIONS.MANUAL_REVIEW,{overrides})}
+ // Statement checks found something: never ready without a person.
+ if(gates.integrity==='check'){codes.unshift('CJ41');return done(DECISIONS.MANUAL_REVIEW)}
  // 4. Payment too high: offer a smaller payment when the evidence supports it.
  if(over){
   if(composite.risk<ROUTING.resizeMax){codes.unshift('CJ31');return done(DECISIONS.RESIZE,{suggestedPayment:aff.detail.cap})}

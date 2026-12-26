@@ -58,6 +58,34 @@
    "loanOverstatedWorst": 0.0455,
    "loansMoreThan10pcTooHigh": 0,
    "rateChanged": 0
+  },
+  "Rules + model, local LLM answers checks (gemma4-12b)": {
+   "vendors": 24,
+   "linesPerMonth": 431,
+   "flaggedPerMonth": 34.4,
+   "falseSaleValue": 0.0068,
+   "worstFalseSaleValue": 0.0335,
+   "salesError": 0.0039,
+   "worstSalesError": 0.0297,
+   "loansCompared": 24,
+   "loanOverstatedMedian": 0.0286,
+   "loanOverstatedWorst": 0.1429,
+   "loansMoreThan10pcTooHigh": 4,
+   "rateChanged": 0
+  },
+  "Rules + model, local LLM answers checks (llama3-2-3b)": {
+   "vendors": 24,
+   "linesPerMonth": 431,
+   "flaggedPerMonth": 34.4,
+   "falseSaleValue": 0.0068,
+   "worstFalseSaleValue": 0.0335,
+   "salesError": 0.0041,
+   "worstSalesError": 0.0297,
+   "loansCompared": 24,
+   "loanOverstatedMedian": 0.0294,
+   "loanOverstatedWorst": 0.1429,
+   "loansMoreThan10pcTooHigh": 3,
+   "rateChanged": 0
   }
  },
  "sensitivity": {

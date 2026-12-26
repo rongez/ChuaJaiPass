@@ -12,6 +12,7 @@
 //   account   one capital letter, the seller's own account label
 //   channel   one of CHANNELS
 //   senderRef optional, the source's masked counterparty reference (becomes an alias like P01)
+//   balance   optional integer, balance after the payment, only used by the statement checks
 //   source    'pdf' | 'csv' | 'yourdata' | 'api'
 // }
 export const CHANNELS=Object.freeze(['QRM','QR','PP','TRF','REV','BILL','INT','LN','UNKNOWN'])
@@ -27,6 +28,12 @@ export function validDate(d){
 // Removes runs of 4+ digits (account, card and reference numbers) and collapses spaces.
 export function mask(text){
  return String(text??'').replace(/[0-9xX*]{4,}/g,'#').replace(/\s+/g,' ').trim().slice(0,LIMITS.maxText)
+}
+
+// Optional balance after a payment, in satang. Missing or unreadable values are left out.
+export function balanceOf(v){
+ const n=v==null||String(v).trim()===''?NaN:Number(v)
+ return Number.isFinite(n)?{balance:Math.round(n*100)}:{}
 }
 
 export function validate(t){

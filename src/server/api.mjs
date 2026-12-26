@@ -7,6 +7,7 @@
 import {createHash,timingSafeEqual,randomUUID} from 'node:crypto'
 import {ingest} from '../ingest/index.mjs'
 import {classify,CATEGORIES,modelInfo,fits} from '../domain/classifier.mjs'
+import {checkBalances} from '../domain/integrity.mjs'
 import {report,publicLine} from '../service/report.mjs'
 import {ENGINE_VERSION,SCORE_STATUS} from '../config/policy.mjs'
 
@@ -52,6 +53,7 @@ export function assessPayload(payload){
  try{ingested=ingest(kind,raw,{account:'A'})}catch(e){throw Object.assign(Error(e.message),{status:400})}
  const {rows,rejected}=ingested
  if(!rows.length)throw Object.assign(Error('No valid transactions.'),{status:422,details:rejected.slice(0,20)})
+ const added=checkBalances(rows) // in the order the caller sent, before sorting
  rows.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))
  classify(rows)
  // Corrections the seller made in the bank app or LINE: [{index, category}] where index refers to the returned list.
@@ -61,7 +63,7 @@ export function assessPayload(payload){
   if(!r||!CATEGORIES[id]?.train||!fits(id,r.cents))throw Object.assign(Error('Bad correction '+JSON.stringify(c)),{status:400})
   r.override=id===r.suggested?undefined:id;r.checked=true
  }
- const x=report(rows,{skipped:rejected.length,verified:payload?.verified===true})
+ const x=report(rows,{skipped:rejected.length,verified:payload?.verified===true,files:[{findings:added}]})
  const o=x.offer,b=v=>Math.round(v)/100
  return {requestId:randomUUID(),apiVersion:API_VERSION,consent:{given:true,at:new Date(Date.parse(consent.at)).toISOString()},model:modelInfo.version,engine:ENGINE_VERSION,indicative:true,
   disclaimer:'Indicative estimate from bank statement evidence. Not a credit decision or a loan offer; only a lender decides. The score is an unvalidated baseline, not a probability of default.',
@@ -74,6 +76,7 @@ export function assessPayload(payload){
     maxTotalDebtShare:o.checks.maxTotalDebtShare,salesShock:o.checks.salesShock,passesStress:o.checks.passesStress},
    plans:o.plans.map(p=>({id:p.id,frequency:p.frequency,payments:p.periods,installment:b(p.installment),totalInterest:b(p.interest),totalRepaid:b(p.total),recommended:p.recommended,comfortable:p.comfortable}))}
    :{available:false,reason:o.reason,message:o.why?.[0],messageTh:o.whyTh?.[0]},
+  statementCheck:{level:x.integrity.level,bankConfirmed:false,findings:x.integrity.findings.map(f=>({code:f.code,level:f.level,message:f.en,messageTh:f.th}))},
   charts:{moneyIn:x.charts.breakdown.in.map(g=>({group:g.key,name:g.name,amount:b(g.cents),share:g.share})),moneyOut:x.charts.breakdown.out.map(g=>({group:g.key,name:g.name,amount:b(g.cents),share:g.share})),
    weekly:x.charts.weekly.map(w=>({weekStart:w.week,sell:b(w.sell),buy:b(w.buy)}))},
   transactions:rows.map(publicLine)}

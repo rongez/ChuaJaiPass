@@ -132,3 +132,15 @@ export const LOAN=Object.freeze({
  // while every cost stays the same (a deliberately harsh month).
  salesShock:0.20
 })
+
+// Statement checks (src/domain/integrity.mjs). Set on made-up vendors and tested on others: ml/experiments/tamper.mjs.
+export const INTEGRITY=Object.freeze({
+ resaveMinutes:10,                    // changed this long after it was made
+ fontMinAmounts:15,fontMaxShare:.1,   // at most this share of amounts in another font looks like an edit; more looks like a layout
+ copyMinDays:8,copyShare:.6,          // equal daily totals in two months
+ loopMinBaht:1000,loopTimes:3,loopMin:3,loopShare:.1, // money in and out again
+ minSales:30,senderShare:.5,
+ timesMin:60,timesShare:.1,
+ jumpTimes:3,
+ changedShare:.2
+})

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.7.0 (26 December 2026)
+**Added**
+- Statement checks look for edited PDFs, balances that do not add up, impossible dates and invented payment patterns. An impossible statement gets no estimate; other findings send the case to a person and appear on the printed pass. The API returns `statementCheck` and accepts an optional `balance` per payment. Limits: `docs/model-cards/statement-checks.md`.
+- `npm run train:compare`: eight training recipes compared on real lines, with every data source, count and licence in `docs/experiments/training.md`. The recipe in use won, so the model is still chuajai-v007.
+- `docs/model-status-and-go-live.md`: where the model stands and the gates before real use.
+- Optional AI hint on payments the app is unsure about, from a language model on the same computer. Off by default (`SUGGEST_MODEL`), local mode only, never applied without a tap.
+- "Is this your shop?" step on the client page: opening hours and usual sale are read from the statement, the seller taps what they sell. Large payments, especially while the shop is closed, are asked about; normal-looking ones are asked about together.
+- `ml/experiments/shop.mjs`: what those details change.
+- Language model test with four sizes, unseen wording, 66 new wordings through the real app code, and the effect on the loan estimate.
+
+**Changed**
+- "No loan estimate yet" now gives the reason in English and Thai with the seller's own monthly numbers. The rules did not change: the same vendors get an estimate as before.
+- When there is no estimate, the page lists the biggest payments out, so the seller can mark transfers to their own accounts. The printed pass tells the lender how many were marked and their total.
+- Client page colours follow the team's slide deck (teal) instead of deep blue. The logo file is unchanged.
+
+**Fixed**
+- The Thai page showed no reason when most kinds of estimate were refused.
+- The expert test no longer depends on `LLM_PROVIDER`, which made GitHub's test run fail.
+
+**Known limits**
+- A careful forgery with every balance redone passes the statement checks. They have not been tested on genuine bank PDFs, so the false alarm rate is unknown.
+- On 66 new wordings the app alone is right on 25 and asks about 41. Two loan payouts were read as capital and three expenses went to the wrong expense category without a question.
+
 ## 0.6.0 (25 December 2026)
 **Added**
 - `npm run experiments`: eight-algorithm comparison, unseen wording, error-to-loan, fairness, local language model and cost model, with results in `docs/experiments/`.

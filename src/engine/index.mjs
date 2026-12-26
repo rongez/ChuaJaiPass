@@ -13,11 +13,11 @@ export function consecutiveMonths(months){
  return best
 }
 
-export function assess(summary,{lines,skipped=0,verified=false,request=null,now,retentionFull}={}){
+export function assess(summary,{lines,skipped=0,verified=false,request=null,now,retentionFull,integrity}={}){
  const months=summary.months.map(m=>({key:m.key,sales:m.sales,kept:m.kept,debt:m.debt||0}))
  const signals=[retentionSignal(months,retentionFull),stabilitySignal(months),evidenceSignal(lines),affordabilitySignal(months,request)]
  const composite=aggregate(signals)
- const gates={skipped,pending:summary.pending,sales:summary.sales,consecutiveMonths:consecutiveMonths(months),verified}
+ const gates={skipped,pending:summary.pending,sales:summary.sales,consecutiveMonths:consecutiveMonths(months),verified,integrity}
  return {composite,decision:makeDecision(composite,gates,now?{now}:{})}
 }
 export * from './loan.mjs'

@@ -59,6 +59,7 @@ export function krungsri(pages){
  const entries=[],totals=[0,0],reported=[null,null]
  let balance=null
  const fail=()=>{throw Error('Krungsri layout or balances could not be reconciled. Verify the original PDF.')}
+ const wrong=()=>{throw Object.assign(Error('The balances or totals in this statement do not add up. Download it again from the bank.'),{key:'balance'})}
  const amount=s=>Math.round(Number(s.replaceAll(',',''))*100)
  const numeric=s=>/^-?[\d,]+\.\d{2}$/.test(s)
  for(const page of pages){
@@ -78,7 +79,7 @@ export function krungsri(pages){
    }
    if(balance===null||!numeric(after)||numeric(debit)===numeric(credit))fail()
    const incoming=numeric(credit),value=amount(incoming?credit:debit)
-   if(value<=0||balance+(incoming?value:-value)!==amount(after))fail()
+   if(value<=0||balance+(incoming?value:-value)!==amount(after))wrong()
    balance=amount(after);totals[Number(incoming)]+=value
    const detail=col(349,490)
    const qr=/QR\s*PromptPay/i.test(detail)
@@ -104,6 +105,7 @@ export function krungsri(pages){
    entries.push(row)
   }
  }
- if(!entries.length||entries.length>5000||totals.some((n,i)=>n!==reported[i]))fail()
+ if(!entries.length||entries.length>5000)fail()
+ if(totals.some((n,i)=>n!==reported[i]))wrong()
  return {rows:entries,skipped:0,bank:true}
 }

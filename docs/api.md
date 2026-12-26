@@ -31,6 +31,7 @@ The server binds to 127.0.0.1. To reach it from a phone app or LINE, deploy it b
 ```
 - `amount`: signed THB (+ money in, − money out). `channel` optional: QRM, QR, PP, TRF, REV, BILL, INT, LN. `counterparty` optional, only used to spot repeat senders, never returned.
 - Instead of `transactions` you may send `"source":"yourdata","yourdata":{...open-banking transactions...}` or `"source":"csv","csv":"date,description,amount\n..."`.
+- `balance` optional: the balance after each payment, on every row and in statement order. If the balances do not add up there is no offer.
 - `corrections`: the seller's choices from your app, by `index` in the returned `transactions` list and a category key from `/categories`. Send the same transactions again with corrections to get updated numbers.
 - `verified`: the seller confirmed the statement is complete.
 
@@ -47,6 +48,8 @@ Response (money in baht):
   "transactions":[{"date":"2026-11-03","time":"08:15","amount":1250.5,"description":"QR PROMPTPAY IN","category":"sale","categoryId":1,"categoryName":"Sale","categoryNameTh":"…","needsReview":false}]
 }
 ```
+`statementCheck` in the response is `{"level":"none|check|stop","bankConfirmed":false,"findings":[{"code","level","message","messageTh"}]}`. `check` sends the case to a person; `stop` gives no offer. `none` does not prove the statement is genuine. See `docs/model-cards/statement-checks.md`.
+
 Errors: `400` bad body, `401` key, `413` too large, `415` not JSON, `422` no valid transactions (with `details`), `429` rate limit, `503` API off.
 
 ## LINE OA flow

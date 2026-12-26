@@ -20,6 +20,7 @@ What protects sellers' data in ChuaJai Pass today, where it lives in the code, a
 | Training endpoints | `/labels` and `/retrain` accept same-origin JSON only (403 otherwise) and do not exist in production mode. | `src/server/app.mjs` |
 | Audit | Each income pass can carry a record with a SHA-256 fingerprint of the lines and labels, model and engine versions, outcome, reason codes and consent; `verifyRecord()` detects edits. | `src/governance/audit.mjs` |
 | AI explanations | The local model (Ollama) receives preset help topics only, never statement data; external providers are off unless configured. | `src/server/provider.mjs` |
+| AI hints | Off by default and absent in production mode. When `SUGGEST_MODEL` is set, the masked wording, direction, amount, time and typical credit of an unsure payment go to Ollama on 127.0.0.1 only; cloud model names are refused. The answer is limited to the category list and never applied without a tap, so wording that tries to instruct the model can at most produce a wrong hint. | `src/server/suggest.mjs` |
 
 Tests covering these: `tests/integration/server.test.mjs` (headers, allow-list, same-origin, API auth, consent, limits, production mode) and `tests/unit/governance.test.mjs` (record tamper check).
 
@@ -31,6 +32,7 @@ Tests covering these: `tests/integration/server.test.mjs` (headers, allow-list, 
 | A key leaks | Remove it from `CHUAJAI_API_KEYS` and restart; one key per partner so others keep working |
 | Another website tries to write labels or start training | Same-origin and content-type checks; endpoints absent in production |
 | A seller's statement is exposed | Files stay in the browser; the server never receives PDFs; masked text only |
+| A seller uploads an edited or invented statement | Statement checks refuse, stop or mark it (`src/domain/integrity.mjs`); a careful forgery can still pass, so a lender must confirm with the bank |
 | A printed pass is edited | Record ID and hash change; `verifyRecord()` fails |
 | Real labels reach the public repository | `real/work/` is git-ignored; models trained on real labels are not committed without the owner's approval |
 

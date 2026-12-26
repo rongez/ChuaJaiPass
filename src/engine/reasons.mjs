@@ -24,7 +24,10 @@ export const REASONS=Object.freeze({
  CJ35:{en:'A month in the period shows no sales.',th:'มีเดือนที่ไม่มียอดขาย',blocks:false},
  CJ36:{en:'Debt repayments are a large share of sales.',th:'การชำระหนี้เป็นสัดส่วนสูงเมื่อเทียบกับยอดขาย',blocks:false},
  CJ37:{en:'No loan request given, so affordability was left out of the score.',th:'ไม่ได้ระบุค่างวด จึงไม่ได้รวมความสามารถในการชำระในคะแนน',blocks:false},
- CJ38:{en:'Requested payment is above the guideline and the evidence score is outside the resize band.',th:'ค่างวดสูงกว่าแนวทาง และคะแนนอยู่นอกช่วงที่ลดค่างวดได้',blocks:false}
+ CJ38:{en:'Requested payment is above the guideline and the evidence score is outside the resize band.',th:'ค่างวดสูงกว่าแนวทาง และคะแนนอยู่นอกช่วงที่ลดค่างวดได้',blocks:false},
+ // Statement checks
+ CJ40:{en:'The statement has a mistake a genuine one cannot have. Get a new copy from the bank.',th:'รายการเดินบัญชีมีข้อผิดพลาดที่ไม่ควรมีในเอกสารจริง โปรดขอฉบับใหม่จากธนาคาร',blocks:true},
+ CJ41:{en:'The statement checks found something a person must compare with the bank original.',th:'การตรวจรายการเดินบัญชีพบจุดที่เจ้าหน้าที่ต้องเทียบกับต้นฉบับของธนาคาร',blocks:false}
 })
 
 export function explain(codes,lang='en'){return codes.map(code=>({code,text:REASONS[code]?.[lang]??code}))}

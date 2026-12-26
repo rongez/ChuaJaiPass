@@ -38,21 +38,32 @@ export function cashPattern(rows){
 }
 
 // summary: evidence(); composite: assess().composite; decision: assess().decision.
-export function loanOffer({rows,summary,composite,decision},policy=LOAN){
+export function loanOffer({rows,summary,composite,decision,integrity},policy=LOAN){
  const months=summary.months
- const no=(reason,why)=>({available:false,reason,why:[why],whyTh:[],indicative:true})
- if(!months.length||!summary.sales)return no('no_sales','No customer sales found yet.')
- if(decision?.decision==='DECLINE'||composite?.band===5)return no('weak_evidence','The statement does not yet show enough steady income for an offer.')
- const band=composite?.band??4
- const apr=Math.min(policy.aprByBand[band]??policy.legalCapApr,policy.legalCapApr)
  // A typical month: the lower of the mean and the median, so one good month does not inflate the offer.
  const typical=k=>Math.min(mean(months.map(m=>m[k])),quantile(months.map(m=>m[k]),.5))
- const sales=typical('sales'),kept=typical('kept'),debt=typical('debt')
+ const sales=typical('sales'),kept=typical('kept'),debt=typical('debt'),paidOut=mean(months.map(m=>m.out??m.sales-m.kept))
+ const figures={sales:Math.round(sales),paidOut:Math.round(paidOut),kept:Math.round(kept),debt:Math.round(debt)}
+ // Every "no" says why in English and Thai, with the seller's own monthly numbers.
+ const no=(reason,en,th,extra={})=>({available:false,indicative:true,reason,why:[en],whyTh:[th],figures,...extra})
+ const thb=c=>'฿'+Math.round(c/100).toLocaleString('en-US'),pc=v=>Math.round(v*100)+'%'
+ if(!months.length||!summary.sales)return {...no('no_sales','No customer sales found yet. Check that this is the account your customers pay into.','ยังไม่พบยอดขายจากลูกค้า โปรดตรวจสอบว่าเป็นบัญชีที่ลูกค้าโอนเงินเข้า'),figures:null}
+ if(integrity==='stop')return no('statement_check','Something in this statement cannot be right, so no estimate is given. See the statement check below and download a new copy from your bank.','มีบางอย่างในรายการเดินบัญชีที่ไม่ถูกต้อง จึงยังประเมินไม่ได้ โปรดดูผลการตรวจด้านล่าง และดาวน์โหลดไฟล์ใหม่จากธนาคาร')
  // Over-indebtedness checks. Debt repayments already in the statement count against the seller first.
+ // The order below only picks the clearest reason: each of these cases has always meant no estimate.
  const existingDebtShare=sales>0?debt/sales:0
- if(existingDebtShare>policy.maxExistingDebtShare)return {...no('existing_debt','You already repay more than '+Math.round(policy.maxExistingDebtShare*100)+'% of your sales to other loans. Adding another loan now could be too much.'),
-  whyTh:['คุณผ่อนหนี้เดิมเกิน '+Math.round(policy.maxExistingDebtShare*100)+'% ของยอดขายแล้ว การกู้เพิ่มตอนนี้อาจเป็นภาระเกินไป'],checks:{existingDebtShare}}
- if(kept<=0)return no('no_margin','Money paid out is as large as sales, so there is no room for a repayment yet.')
+ if(existingDebtShare>policy.maxExistingDebtShare)return no('existing_debt',
+  'You already repay about '+thb(debt)+' a month to other loans. That is '+pc(existingDebtShare)+' of your sales, and the limit is '+pc(policy.maxExistingDebtShare)+'. Adding another loan now could be too much.',
+  'คุณผ่อนหนี้เดิมประมาณเดือนละ '+thb(debt)+' คิดเป็น '+pc(existingDebtShare)+' ของยอดขาย ซึ่งเกินเกณฑ์ '+pc(policy.maxExistingDebtShare)+' การกู้เพิ่มตอนนี้อาจเป็นภาระเกินไป',{checks:{existingDebtShare}})
+ if(kept<=0)return paidOut>=sales?no('no_margin',
+  'Each month, sales come to about '+thb(sales)+' but about '+thb(paidOut)+' is paid out. Nothing is left for a loan payment.',
+  'แต่ละเดือนมียอดขายประมาณ '+thb(sales)+' แต่มีเงินออกประมาณ '+thb(paidOut)+' จึงไม่เหลือเงินสำหรับผ่อนเงินกู้'):
+  no('no_margin','In a typical month, more money is paid out than your sales bring in, so nothing is left for a loan payment.','ในเดือนทั่วไป เงินออกมากกว่ายอดขาย จึงไม่เหลือเงินสำหรับผ่อนเงินกู้')
+ if(decision?.decision==='DECLINE'||composite?.band===5)return no('weak_evidence',
+  'You keep about '+thb(kept)+' a month from sales of about '+thb(sales)+', but your income is not yet steady or clear enough for an estimate. '+(summary.history===false?'Add statements for at least three months in a row.':'Check the payments below.'),
+  'คุณเหลือเงินประมาณเดือนละ '+thb(kept)+' จากยอดขายประมาณ '+thb(sales)+' แต่รายได้ยังไม่สม่ำเสมอหรือชัดเจนพอที่จะประเมิน '+(summary.history===false?'โปรดเพิ่มรายการเดินบัญชีอย่างน้อยสามเดือนติดต่อกัน':'โปรดตรวจสอบรายการด้านล่าง'))
+ const band=composite?.band??4
+ const apr=Math.min(policy.aprByBand[band]??policy.legalCapApr,policy.legalCapApr)
  const stressedKept=kept-policy.salesShock*sales
  const limits=[
   ['affordability',Math.min(policy.paymentShareOfKept*kept,policy.paymentShareOfSales*sales)],
@@ -60,8 +71,12 @@ export function loanOffer({rows,summary,composite,decision},policy=LOAN){
   ['stress',stressedKept]]
  const payLimit=limits.reduce((a,b)=>b[1]<a[1]?b:a)
  const monthlyPayment=Math.max(0,payLimit[1])
- if(monthlyPayment<=0)return {...no('stress','If sales fell by '+Math.round(policy.salesShock*100)+'% in a month, there would be nothing left for a repayment.'),
-  whyTh:['ถ้ายอดขายลดลง '+Math.round(policy.salesShock*100)+'% ในเดือนใดเดือนหนึ่ง จะไม่เหลือเงินพอผ่อน'],checks:{existingDebtShare,stressedKept}}
+ if(monthlyPayment<=0&&payLimit[0]==='existing_debt')return no('existing_debt',
+  'Your loan payments, about '+thb(debt)+' a month, already take half or more of what your shop has left. There is no room for another loan.',
+  'ค่างวดหนี้เดิมประมาณเดือนละ '+thb(debt)+' ใช้เงินที่เหลือของร้านไปแล้วครึ่งหนึ่งหรือมากกว่า จึงไม่มีที่ว่างสำหรับเงินกู้เพิ่ม',{checks:{existingDebtShare,stressedKept}})
+ if(monthlyPayment<=0)return no('stress',
+  'You keep about '+thb(kept)+' a month from sales of about '+thb(sales)+'. To be safe if sales drop '+pc(policy.salesShock)+', you need to keep more than '+thb(policy.salesShock*sales)+'.',
+  'คุณเหลือเงินประมาณเดือนละ '+thb(kept)+' จากยอดขายประมาณ '+thb(sales)+' เพื่อให้ปลอดภัยหากยอดขายลดลง '+pc(policy.salesShock)+' ต้องเหลือมากกว่า '+thb(policy.salesShock*sales),{checks:{existingDebtShare,stressedKept}})
  let amount=principalFor(monthlyPayment,apr/12,policy.sizingTermMonths)
  const caps=[[payLimit[0],amount],['sales',policy.maxMonthsOfSales*sales],['legal',policy.maxAmountBaht*100]]
  const binding=caps.reduce((a,b)=>b[1]<a[1]?b:a)
@@ -70,7 +85,9 @@ export function loanOffer({rows,summary,composite,decision},policy=LOAN){
  if(shortHistory)amount*=policy.shortHistoryFactor
  const step=policy.roundToBaht*100
  amount=Math.floor(amount/step)*step
- if(amount<policy.minAmountBaht*100)return no('too_small','The amount the statement supports is below ฿'+policy.minAmountBaht.toLocaleString('en-US')+'.')
+ if(amount<policy.minAmountBaht*100)return no('too_small',
+  'You keep about '+thb(kept)+' a month, which supports a loan below the smallest amount, '+thb(policy.minAmountBaht*100)+'.'+(shortHistory?' With three months in a row, the estimate is no longer halved.':''),
+  'คุณเหลือเงินประมาณเดือนละ '+thb(kept)+' ซึ่งรองรับวงเงินต่ำกว่าขั้นต่ำ '+thb(policy.minAmountBaht*100)+(shortHistory?' หากมีรายการครบสามเดือนติดต่อกัน วงเงินจะไม่ถูกลดครึ่งหนึ่ง':''))
  const pattern=cashPattern(rows)
  const plans=policy.options.map(o=>{
   const pay=installment(amount,apr/o.perYear,o.periods),total=pay*o.periods

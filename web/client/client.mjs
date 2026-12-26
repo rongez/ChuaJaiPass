@@ -4,9 +4,11 @@
 import {readPDF} from '../../lab/pdf.mjs'
 import {ingest} from '../../src/ingest/index.mjs'
 import {classify,label,labels,thaiLabels} from '../../src/domain/classifier.mjs'
+import {learnShop,checkShop,BUSINESSES} from '../../src/domain/shop.mjs'
 import {report} from '../../src/service/report.mjs'
 import {drawCashflow} from '../../pass/charts.mjs'
 import {decisionRecord} from '../../src/governance/audit.mjs'
+import {checkFile} from '../../src/domain/integrity.mjs'
 import {evidence,handoff} from '../../src/domain/evidence.mjs'
 
 const $=id=>document.getElementById(id)
@@ -22,11 +24,18 @@ const TEXT={
   pwTitle:'My PDF has a password',pwPlaceholder:'PDF password',consent:'I agree to have my statements analysed on this device.',analyse:'See my results',restart:'Start over',
   sMonthly:'Typical monthly sales',sKept:'Money kept per month',sCosts:'Stock and running costs',sOther:'Other money in (not sales)',
   offerEyebrow:'Your loan estimate',rate:'Interest rate',disclaimer:'This is an estimate from your statement, not a loan approval. Only a lender decides the amount, the rate and the plan. Rates shown use the effective (reducing-balance) method and stay within the Bank of Thailand\'s 25% a year ceiling for personal loans.',
-  reviewEyebrow:'Help us get it right',reviewText:'We weren\'t sure about these payments. Tap the right category: your results update straight away.',keepAll:'They\'re all correct',more:'Show more',
+  reviewEyebrow:'Help us get it right',reviewText:'We weren\'t sure about these payments. Tap the right category: your results update straight away.',keepAll:'They\'re all correct',more:'Show more',hint:name=>'AI hint: '+name+'? Tap to confirm.',
+  outEyebrow:'Money going out',outTitle:'Your biggest payments out',outText:'These lower the money you have left. Mark a payment only if it went to another account of your own. Your results update straight away.',outOwn:'My own transfer',outUndo:'Undo',outMarked:'Marked as your own transfer',claims:(n,a)=>'The seller marked '+n+(n===1?' payment':' payments')+' out ('+a+') as own transfers. A lender should check this.',
+  shopEyebrow:'One quick check',shopTitle:'Is this your shop?',shopText:'We filled this in from your statement. Tap what you sell and fix anything that is wrong.',shopSell:'What do you sell?',shopOpen:'Open from',shopClose:'to',shopUsual:'Usual sale (baht)',shopOk:'Yes, show my results',notSure:'Not sure',
+  business:{food:'Cooked food',fresh:'Fresh produce',drinks:'Drinks and desserts',goods:'Clothes and goods',service:'Services',other:'Something else'},
+  groupTitle:(n,a,b)=>n+' payments look like normal sales: '+a+' to '+b+', while your shop is open.',groupAsk:'Are they all from customers?',groupYes:'Yes, all sales',groupShow:'Show me each one',
   chartsEyebrow:'Cash flow',chartsTitle:'Where your money comes from and goes',nextTitle:'To show this to a lender',
   verify:'I checked my statements: the dates and categories are right and nothing is missing.',print:'Save my income pass (PDF)',addMore:'Add another statement',
   foot:'ChuaJai Pass reads your statements on this device. Nothing is shared unless you save and send your income pass yourself. Estimates only; a lender makes every lending decision.',
-  reading:'Reading…',lines:n=>n+' payments',failed:'Could not read this file',dup:'Already added',tooBig:'File is over 8 MB',password:'Needs the right password',
+  reading:'Reading…',lines:n=>n+' payments',failed:'Could not read this file',dup:'Already added',tooBig:'File is over 8 MB',password:'Needs the right password',balance:'The balances in this file do not add up. Download it again from your bank.',
+  intEyebrow:'Statement check',intLimit:'This check looks for signs of editing. It cannot prove that a statement is genuine; only the bank can confirm that.',
+  intTitle:{none:'No signs of editing found',check:'A lender will need to see the bank\'s original',stop:'This statement cannot be used'},
+  intText:{none:'The file and payments look consistent.',check:'This can happen with a genuine statement too. For the best result, upload the file exactly as your bank sent it.',stop:'Something here cannot be right in a genuine statement. Download a new copy from your bank and start over.'},
   review:n=>n?n+(n===1?' payment to check':' payments to check'):'All payments checked',allDone:'Everything is categorised. Thank you!',
   upTo:'Up to ',perYear:'a year',ceiling:'Legal ceiling 25% a year',noOffer:'No loan estimate yet',
   months:n=>n+(n===1?' month':' months')+' of statements',
@@ -52,11 +61,18 @@ const TEXT={
   pwTitle:'ไฟล์ PDF มีรหัสผ่าน',pwPlaceholder:'รหัสผ่าน PDF',consent:'ฉันยินยอมให้วิเคราะห์รายการเดินบัญชีบนเครื่องนี้',analyse:'ดูผลลัพธ์',restart:'เริ่มใหม่',
   sMonthly:'ยอดขายต่อเดือนโดยทั่วไป',sKept:'เงินที่เหลือต่อเดือน',sCosts:'ค่าสินค้าและค่าใช้จ่ายร้าน',sOther:'เงินเข้าอื่น (ไม่ใช่ยอดขาย)',
   offerEyebrow:'ประมาณการวงเงินกู้ของคุณ',rate:'อัตราดอกเบี้ย',disclaimer:'นี่เป็นการประมาณการจากรายการเดินบัญชี ไม่ใช่การอนุมัติสินเชื่อ ผู้ให้กู้เป็นผู้ตัดสินวงเงิน อัตราดอกเบี้ย และแผนผ่อนเท่านั้น อัตราที่แสดงคิดแบบลดต้นลดดอก (effective rate) และไม่เกินเพดาน 25% ต่อปีของสินเชื่อส่วนบุคคลตามที่ธนาคารแห่งประเทศไทยกำหนด',
-  reviewEyebrow:'ช่วยเราให้แม่นยำขึ้น',reviewText:'เราไม่แน่ใจรายการเหล่านี้ แตะหมวดที่ถูกต้อง ผลลัพธ์จะอัปเดตทันที',keepAll:'ถูกต้องทั้งหมด',more:'ดูเพิ่มเติม',
+  reviewEyebrow:'ช่วยเราให้แม่นยำขึ้น',reviewText:'เราไม่แน่ใจรายการเหล่านี้ แตะหมวดที่ถูกต้อง ผลลัพธ์จะอัปเดตทันที',keepAll:'ถูกต้องทั้งหมด',hint:name=>'AI แนะนำ: '+name+'? แตะเพื่อยืนยัน',
+  outEyebrow:'เงินออก',outTitle:'รายการเงินออกที่ใหญ่ที่สุด',outText:'รายการเหล่านี้ทำให้เงินที่เหลือลดลง ทำเครื่องหมายเฉพาะรายการที่โอนไปบัญชีอื่นของคุณเอง ผลลัพธ์จะอัปเดตทันที',outOwn:'โอนเข้าบัญชีตัวเอง',outUndo:'ยกเลิก',outMarked:'ทำเครื่องหมายว่าโอนเข้าบัญชีตัวเองแล้ว',claims:(n,a)=>'ผู้ขายระบุว่าเงินออก '+n+' รายการ ('+a+') เป็นการโอนเข้าบัญชีตัวเอง ผู้ให้กู้ควรตรวจสอบ',
+  shopEyebrow:'ตรวจสอบสั้น ๆ',shopTitle:'นี่คือร้านของคุณใช่ไหม',shopText:'เรากรอกให้จากรายการเดินบัญชีแล้ว แตะประเภทสินค้า และแก้ไขหากไม่ถูกต้อง',shopSell:'คุณขายอะไร',shopOpen:'เปิดตั้งแต่',shopClose:'ถึง',shopUsual:'ยอดขายปกติต่อครั้ง (บาท)',shopOk:'ใช่ ดูผลลัพธ์',notSure:'ไม่แน่ใจ',
+  business:{food:'อาหารปรุงสุก',fresh:'ของสด',drinks:'เครื่องดื่มและขนม',goods:'เสื้อผ้าและของใช้',service:'บริการ',other:'อื่น ๆ'},
+  groupTitle:(n,a,b)=>n+' รายการดูเป็นยอดขายปกติ: '+a+' ถึง '+b+' ในเวลาเปิดร้าน',groupAsk:'ทั้งหมดมาจากลูกค้าใช่ไหม',groupYes:'ใช่ ยอดขายทั้งหมด',groupShow:'ดูทีละรายการ',more:'ดูเพิ่มเติม',
   chartsEyebrow:'กระแสเงินสด',chartsTitle:'เงินของคุณมาจากไหนและไปที่ไหน',nextTitle:'ก่อนนำไปให้ผู้ให้กู้ดู',
   verify:'ฉันตรวจสอบแล้ว วันที่และหมวดถูกต้อง และไม่มีรายการขาดหาย',print:'บันทึกใบรับรองรายได้ (PDF)',addMore:'เพิ่มรายการเดินบัญชี',
   foot:'ChuaJai Pass อ่านรายการเดินบัญชีบนเครื่องนี้ ไม่มีการแชร์ข้อมูลเว้นแต่คุณบันทึกและส่งใบรับรองรายได้เอง ตัวเลขทั้งหมดเป็นการประมาณการ ผู้ให้กู้เป็นผู้ตัดสินใจเรื่องสินเชื่อ',
-  reading:'กำลังอ่าน…',lines:n=>n+' รายการ',failed:'อ่านไฟล์นี้ไม่ได้',dup:'เพิ่มไฟล์นี้แล้ว',tooBig:'ไฟล์ใหญ่เกิน 8 MB',password:'ต้องใช้รหัสผ่านที่ถูกต้อง',
+  reading:'กำลังอ่าน…',lines:n=>n+' รายการ',failed:'อ่านไฟล์นี้ไม่ได้',dup:'เพิ่มไฟล์นี้แล้ว',tooBig:'ไฟล์ใหญ่เกิน 8 MB',password:'ต้องใช้รหัสผ่านที่ถูกต้อง',balance:'ยอดคงเหลือในไฟล์นี้ไม่ตรงกัน โปรดดาวน์โหลดใหม่จากธนาคาร',
+  intEyebrow:'ตรวจรายการเดินบัญชี',intLimit:'การตรวจนี้หาร่องรอยการแก้ไขเท่านั้น ไม่สามารถยืนยันว่าเอกสารเป็นของจริง มีเพียงธนาคารที่ยืนยันได้',
+  intTitle:{none:'ไม่พบร่องรอยการแก้ไข',check:'ผู้ให้กู้ต้องขอดูต้นฉบับจากธนาคาร',stop:'ใช้รายการเดินบัญชีนี้ไม่ได้'},
+  intText:{none:'ไฟล์และรายการต่าง ๆ สอดคล้องกัน',check:'เอกสารจริงก็อาจพบกรณีนี้ได้ เพื่อผลที่ดีที่สุด โปรดอัปโหลดไฟล์ตามที่ได้รับจากธนาคารโดยไม่แก้ไข',stop:'มีบางอย่างที่เป็นไปไม่ได้ในเอกสารจริง โปรดดาวน์โหลดไฟล์ใหม่จากธนาคารแล้วเริ่มใหม่'},
   review:n=>n?'ตรวจสอบ '+n+' รายการ':'ตรวจสอบครบทุกรายการแล้ว',allDone:'จัดหมวดครบแล้ว ขอบคุณ!',
   upTo:'สูงสุด ',perYear:'ต่อปี',ceiling:'เพดานตามกฎหมาย 25% ต่อปี',noOffer:'ยังประเมินวงเงินกู้ไม่ได้',
   months:n=>'รายการเดินบัญชี '+n+' เดือน',
@@ -77,7 +93,7 @@ const TEXT={
   sale:'ยอดขาย'}
 }
 const T=()=>TEXT[lang]
-const baht=c=>'฿'+Math.round(c/100).toLocaleString('en-US')
+const baht=c=>(Math.round(c/100)<0?'−':'')+'฿'+Math.abs(Math.round(c/100)).toLocaleString('en-US')
 const bahtExact=c=>'฿'+(c/100).toLocaleString('en-US',{maximumFractionDigits:0})
 // Category buttons, in the order a seller thinks of them.
 const CHOICES={in:[1,10,11,12,13,14,15,2,3,7],out:[4,16,17,18,19,20,21,22,23,24,6,5,2,3,7]}
@@ -88,7 +104,7 @@ function localize(){
  $('lang').textContent=lang==='en'?'ไทย':'English'
  for(const e of document.querySelectorAll('[data-t]')){const v=T()[e.dataset.t];if(typeof v==='string')e.textContent=v}
  for(const e of document.querySelectorAll('[data-tp]'))e.placeholder=T()[e.dataset.tp]
- listFiles();if(!$('results').hidden)render()
+ listFiles();if(!$('shop').hidden)drawShop();if(!$('results').hidden)render()
 }
 $('lang').onclick=()=>{lang=lang==='en'?'th':'en';localize()}
 $('restart').onclick=()=>location.reload()
@@ -110,7 +126,7 @@ async function add(list){
    const parsed=await readPDF(file,$('password').value)
    const {rows:accepted,rejected}=ingest('pdf',parsed.rows,{account:'A',existing:rows,senders})
    hashes.add(hash);rows.push(...accepted);skipped+=(parsed.skipped||0)+rejected.length
-   files.set(id,{name:file.name,count:accepted.length})
+   files.set(id,{name:file.name,count:accepted.length,findings:parsed.file?checkFile(parsed.file,accepted):[]})
   }catch(e){files.set(id,{name:file.name,file,bad:e.key||(/password/i.test(e.message||e.name||'')?'password':'failed')})}
   listFiles()
  }
@@ -123,16 +139,37 @@ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')}
 drop.ondragleave=()=>drop.classList.remove('over')
 drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');add([...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name)))}
 $('consent').onchange=()=>{consentAt=$('consent').checked?new Date().toISOString():null;listFiles()}
+// ---------- shop: three details, two already filled in from the statement ----------
+let shop=null,business=null,groupOpen=false
+const hourName=h=>String(h).padStart(2,'0')+':00'
+function drawShop(){
+ $('shopType').replaceChildren(...BUSINESSES.map(k=>{const b=el('button',T().business[k],'chip'+(k===business?' guess':''));b.type='button';b.setAttribute('aria-pressed',k===business);b.onclick=()=>{business=k;drawShop()};return b}))
+ for(const id of ['shopFrom','shopTo']){
+  const v=$(id).value;$(id).replaceChildren(...['',...Array(24).keys()].map(h=>{const o=el('option',h===''?T().notSure:hourName(h));o.value=h;return o}));$(id).value=v
+ }
+ $('shopOk').disabled=!business
+}
+function showShop(){
+ const s=shop||learnShop(rows)
+ drawShop();$('shopFrom').value=s.open??'';$('shopTo').value=s.close??'';$('shopUsualSale').value=s.usual||''
+ $('welcome').hidden=true;$('shop').hidden=false;$('restart').hidden=false;window.scrollTo({top:0})
+}
+$('shopForm').onsubmit=e=>{
+ e.preventDefault()
+ const hour=id=>$(id).value===''?null:Number($(id).value),open=hour('shopFrom'),close=hour('shopTo')
+ shop=checkShop({business,open:close===null?null:open,close:open===null?null:close,usual:Number($('shopUsualSale').value)})
+ showResults()
+}
 function showResults(){
  rows.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))
- classify(rows)
- $('welcome').hidden=true;$('results').hidden=false;$('restart').hidden=false
+ classify(rows,new Set(),shop)
+ $('welcome').hidden=true;$('shop').hidden=true;$('results').hidden=false;$('restart').hidden=false
  render();window.scrollTo({top:0})
 }
-$('analyse').onclick=showResults
+$('analyse').onclick=showShop
 // For tests and other front ends (for example a LINE LIFF page) that already hold contract rows.
-export function load(contractRows,{skippedLines=0,language}={}){
- rows=[...contractRows];skipped=skippedLines
+export function load(contractRows,{skippedLines=0,language,shopDetails=null}={}){
+ rows=[...contractRows];skipped=skippedLines;shop=shopDetails&&checkShop(shopDetails)
  if(language)lang=language==='th'?'th':'en'
  localize();showResults()
 }
@@ -140,15 +177,15 @@ $('addMore').onclick=()=>{$('results').hidden=true;$('welcome').hidden=false;win
 $('verified').onchange=render
 // The printed pass carries a tamper-evident record ID and when the seller gave consent.
 $('print').onclick=async()=>{
- const verified=$('verified').checked,s=evidence(rows,skipped),x=report(rows,{skipped,verified})
+ const verified=$('verified').checked,s=evidence(rows,skipped),x=report(rows,{skipped,verified,files:[...files.values()]})
  const rec=await decisionRecord(rows,s,handoff(s,skipped,verified),{skipped,verified,source:'client-upload',outcome:x.decision,consent:{given:true,at:consentAt||new Date().toISOString()}})
- $('record').textContent=T().record(rec.id,new Date(rec.consent.at).toLocaleString(lang==='th'?'th-TH':'en-GB'))
+ $('record').textContent=T().record(rec.id,new Date(rec.consent.at).toLocaleString(lang==='th'?'th-TH':'en-GB'))+(shop?' · '+T().business[shop.business]+(shop.open!==null?' · '+hourName(shop.open)+'–'+hourName(shop.close):'')+' · '+T().shopUsual+' '+shop.usual:'')
  window.print()
 }
 
 // ---------- results ----------
 function render(){
- const r=report(rows,{skipped,verified:$('verified').checked})
+ const r=report(rows,{skipped,verified:$('verified').checked,files:[...files.values()]})
  const {summary,composite,decision,offer}=r,t=T()
  const months=summary.months
  $('period').textContent=months.length?months[0].key+' – '+months.at(-1).key+' · '+t.months(months.length):''
@@ -161,11 +198,13 @@ function render(){
  ring.setAttribute('stroke-dasharray',c.toFixed(1));ring.setAttribute('stroke-dashoffset',(c*(1-(score??0)/100)).toFixed(1))
  ring.classList.toggle('low',score!=null&&score<55)
  const avg=k=>months.length?months.reduce((s,m)=>s+m[k],0)/months.length:0
- $('sSales').textContent=baht(offer.typicalMonth?.sales??avg('sales'))
- $('sKept').textContent=baht(offer.typicalMonth?.kept??avg('kept'))
+ $('sSales').textContent=baht((offer.typicalMonth??offer.figures)?.sales??avg('sales'))
+ $('sKept').textContent=baht((offer.typicalMonth??offer.figures)?.kept??avg('kept'))
  $('sCosts').textContent=baht(avg('cost'))
  $('sOther').textContent=baht(avg('income'))
  renderOffer(offer)
+ renderOut(offer)
+ renderIntegrity(r.integrity)
  renderQueue(r.review)
  drawCashflow($('charts'),rows,{lang})
  const steps=[]
@@ -178,6 +217,7 @@ function render(){
 }
 function renderOffer(o){
  const t=T()
+ document.querySelector('.offer .rate').hidden=!o.available
  $('plans').replaceChildren();$('why').replaceChildren();$('checks').replaceChildren()
  if(!o.available){
   $('offerAmount').textContent=t.noOffer;$('offerSub').textContent=((lang==='th'?o.whyTh:o.why)||[]).join(' ')
@@ -201,25 +241,84 @@ function renderOffer(o){
   check(t.checks.total,pct(c.totalDebtShareOfKept),t.checks.totalOf,c.totalDebtShareOfKept<=c.maxTotalDebtShare+0.005),
   check(t.checks.stress,c.passesStress?t.checks.pass:t.checks.fail,'',c.passesStress))
 }
+// The largest payments out, shown when there is no estimate, so the seller can mark transfers to their own accounts.
+// Marked payments stay in the list (with Undo) and are stated on the printed pass, because only the seller vouches for them.
+let outShown=5
+const markedOwn=r=>r.cents<0&&r.override===2&&r.suggested!==2
+function renderOut(o){
+ const t=T(),marked=rows.filter(markedOwn)
+ const list=rows.filter(r=>r.cents<0&&label(r)!==9&&(label(r)!==2||markedOwn(r))).sort((a,b)=>a.cents-b.cents)
+ $('outSection').hidden=!list.length||!((!o.available&&o.reason!=='no_sales')||marked.length)
+ $('claims').hidden=!marked.length
+ $('claims').textContent=marked.length?t.claims(marked.length,bahtExact(-marked.reduce((s,r)=>s+r.cents,0))):''
+ $('outList').replaceChildren(...list.slice(0,outShown).map(r=>{
+  const own=markedOwn(r),li=el('li',null,own?'marked':''),text=el('div'),b=el('button',own?t.outUndo:t.outOwn,'chip');b.type='button'
+  text.append(el('b','−'+bahtExact(-r.cents)),el('span',r.date+(r.time?' '+r.time.slice(0,5):'')+' · '+r.masked),el('small',own?t.outMarked:catName(label(r)),'muted'))
+  b.onclick=()=>{
+   if(own){r.override=r.before?.override;r.checked=r.before?.checked}
+   else{r.before={override:r.override,checked:r.checked};r.override=2;r.checked=true}
+   render()
+  }
+  li.append(text,b);return li
+ }))
+ $('outMore').hidden=list.length<=outShown
+}
+function renderIntegrity(c){
+ const t=T()
+ $('intTitle').textContent=t.intTitle[c.level];$('intText').textContent=t.intText[c.level]
+ $('intList').replaceChildren(...c.findings.map(f=>{const li=el('li');li.append(el('span',f[lang]));return li}))
+}
+$('outMore').onclick=()=>{outShown+=10;render()}
+// Optional hint from a language model on this computer (off by default, see src/server/suggest.mjs).
+// It only marks a choice. The seller still has to tap, and "They're all correct" leaves hinted payments open.
+let hints=false
+fetch('/suggest').then(r=>r.ok?r.json():{}).then(x=>{hints=x.on===true;if(hints&&!$('results').hidden)render()}).catch(()=>{})
+const differs=r=>r.hint!=null&&r.hint!==label(r)&&!(r.hint===1&&label(r)===0)
+async function askHints(list){
+ for(const r of list){
+  if(r.hint!==undefined||r.checked)continue
+  r.hint=null
+  try{
+   const a=await fetch('/suggest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({cents:r.cents,text:r.masked,time:(r.time||'').slice(0,5),typical:r.typical||0})})
+   if(a.ok)r.hint=(await a.json()).id
+  }catch{}
+  if(differs(r)&&!r.checked)render()
+ }
+}
+// Payments that fit the shop's hours and usual sale: one question instead of many.
+function groupCard(list){
+ const t=T(),c=list.map(r=>r.cents),item=el('article',null,'item group'),actions=el('div',null,'chips')
+ const yes=el('button',t.groupYes,'chip guess'),show=el('button',t.groupShow,'chip')
+ yes.type=show.type='button'
+ yes.onclick=()=>{for(const r of list)r.checked=true;render()}
+ show.onclick=()=>{groupOpen=true;render()}
+ actions.append(yes,show);item.append(el('b',t.groupTitle(list.length,bahtExact(Math.min(...c)),bahtExact(Math.max(...c)))),el('span',t.groupAsk),actions)
+ return item
+}
 function renderQueue(list){
  const t=T()
  $('reviewTitle').textContent=t.review(list.length)
  $('keepAll').hidden=!list.length
  $('queue').replaceChildren()
  if(!list.length){$('queue').append(el('div',t.allDone,'empty'));$('more').hidden=true;return}
- for(const r of list.slice(0,shown)){
+ const group=groupOpen?[]:list.filter(r=>r.fits&&!differs(r)),single=group.length>1?list.filter(r=>!group.includes(r)):list
+ if(group.length>1)$('queue').append(groupCard(group))
+ for(const r of single.slice(0,shown)){
   const item=el('article',null,'item'),head=el('header')
   head.append(el('span',r.date+(r.time?' '+r.time:'')+' · '+r.masked),el('b',(r.cents>0?'+':'−')+bahtExact(Math.abs(r.cents)),r.cents>0?'in':'out'))
   const chips=el('div',null,'chips')
-  for(const id of CHOICES[r.cents>0?'in':'out']){
+  const choices=CHOICES[r.cents>0?'in':'out']
+  for(const id of differs(r)&&!choices.includes(r.hint)?[...choices,r.hint]:choices){
    const b=el('button',catName(id),'chip'+((id===label(r)||(id===1&&label(r)===0))?' guess':''));b.type='button'
    b.onclick=()=>{r.override=id===r.suggested?undefined:(id===1&&r.suggested===0?undefined:id);r.checked=true;item.classList.add('done');setTimeout(()=>{render();for(const x of document.querySelectorAll('.offer,.statusBar,.stats .stat'))x.classList.add('flash');setTimeout(()=>document.querySelectorAll('.flash').forEach(x=>x.classList.remove('flash')),900)},220)}
    chips.append(b)
   }
-  item.append(head,chips);$('queue').append(item)
+  item.append(head);if(r.note)item.append(el('small',lang==='th'?r.thai:r.reason,'muted'));if(differs(r))item.append(el('small',t.hint(catName(r.hint)),'hint'))
+  item.append(chips);$('queue').append(item)
  }
- $('more').hidden=list.length<=shown
+ $('more').hidden=single.length<=shown
+ if(hints)askHints(single.slice(0,shown))
 }
 $('more').onclick=()=>{shown+=6;render()}
-$('keepAll').onclick=()=>{for(const r of report(rows,{skipped}).review)r.checked=true;render()}
+$('keepAll').onclick=()=>{for(const r of report(rows,{skipped}).review)if(!differs(r))r.checked=true;render()}
 localize()
