@@ -18,6 +18,7 @@
     "monitor": "node src/governance/monitor.mjs",
     "retrain": "sh ml/own/retrain.sh",
     "validate": "node ml/validation/run.mjs",
-    "experiments": "sh ml/experiments/run.sh"
+    "experiments": "sh ml/experiments/run.sh",
+    "train:compare": ".venv/bin/python ml/own/experiment.py"
   }
 }

@@ -1,7 +1,7 @@
 {
   "title": "Sales classification",
   "options": [
-    "Distinguish merchant QR from personal PromptPay. Check uncertain receipts.",
-    "Keep likely sales separate from confirmed merchant receipts."
+    "Most money in is a sale, but an unusually large or round credit is often owner, family or loan money. Check it before counting it.",
+    "Keep likely sales separate from confirmed merchant receipts. A QR reference alone cannot prove a sale."
   ]
 }
