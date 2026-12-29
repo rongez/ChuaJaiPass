@@ -1,0 +1,30 @@
+{
+ "generated": "2026-12-29",
+ "synthetic": true,
+ "vendors": 24,
+ "payments": 63667,
+ "parts": {
+  "model, at least 90% sure": {
+   "payments": 55348,
+   "right": 55225,
+   "share": 0.869,
+   "rightShare": 0.998
+  },
+  "fixed rule": {
+   "payments": 3143,
+   "right": 3143,
+   "share": 0.049,
+   "rightShare": 1
+  },
+  "default label, vendor is asked": {
+   "payments": 5176,
+   "right": 4979,
+   "share": 0.081,
+   "rightShare": 0.962
+  }
+ },
+ "labels": {
+  "app": 25,
+  "model": 22
+ }
+}
