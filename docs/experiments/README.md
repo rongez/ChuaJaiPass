@@ -33,7 +33,7 @@ Logistic regression 42% right overall; at 0.90 confidence it decides 14% of line
 The size depends on the margin assumption. With 30% kept, the first two rows become 96.4% and 5.8%; with 45% kept, 9.4% and 0.0%.
 
 ## D. Fairness, language model, economics
-See `fairness.json` and `economics.json`, where every input is listed. Most cost inputs are assumptions.
+See `fairness.json` and `economics.json`, where every input is listed. `fairness-weak.json` tests if the margin benchmark still notices a weak shop: it does for a dessert shop that keeps 27% (usual 45%), and it does not for a fresh-market stall that keeps 24% (usual 30%), so the benchmark stays switched off. Most cost inputs are assumptions.
 
 ### Bigger local language models (`llm.json`, `pipeline.json`)
 MacBook Pro, M5 Pro, 24 GB. Ollama, temperature 0, no examples given, one plain sentence per category ("guide" prompt). All lines are synthetic or invented; no real statement line was sent to any language model.

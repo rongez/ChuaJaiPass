@@ -13,6 +13,7 @@ mkdir -p work
 node ml/experiments/pipeline.mjs
 node ml/experiments/shop.mjs
 node ml/experiments/fairness.mjs
+node ml/experiments/fairness-weak.mjs
 node ml/experiments/economics.mjs
 for m in llama3.2:3b gemma4:12b; do
   if curl -sf http://127.0.0.1:11434/api/tags | grep -q "\"$m\""; then .venv/bin/python ml/experiments/llm.py A B D "$m"; else echo "Skipped llm.py: no local $m"; fi

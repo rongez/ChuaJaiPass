@@ -1,0 +1,51 @@
+{
+ "generated": "2026-12-29",
+ "synthetic": true,
+ "vendorsPerCase": 30,
+ "cases": [
+  {
+   "name": "Dessert shop",
+   "usualMargin": 0.45,
+   "keeps": 0.45,
+   "ratesSameRule": {
+    "0.16": 30
+   },
+   "ratesOwnBenchmark": {
+    "0.16": 30
+   }
+  },
+  {
+   "name": "Dessert shop",
+   "usualMargin": 0.45,
+   "keeps": 0.27,
+   "ratesSameRule": {
+    "0.19": 30
+   },
+   "ratesOwnBenchmark": {
+    "0.19": 30
+   }
+  },
+  {
+   "name": "Fresh-market stall",
+   "usualMargin": 0.3,
+   "keeps": 0.3,
+   "ratesSameRule": {
+    "0.19": 30
+   },
+   "ratesOwnBenchmark": {
+    "0.16": 30
+   }
+  },
+  {
+   "name": "Fresh-market stall",
+   "usualMargin": 0.3,
+   "keeps": 0.24,
+   "ratesSameRule": {
+    "0.19": 30
+   },
+   "ratesOwnBenchmark": {
+    "0.16": 30
+   }
+  }
+ ]
+}

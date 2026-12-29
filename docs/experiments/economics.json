@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-25",
+ "generated": "2026-12-29",
  "inputs": {
   "loan": 10000,
   "days": 120,
@@ -35,7 +35,9 @@
  "vendor": {
   "interest": 420,
   "informal": 4000,
-  "saved": 3580
+  "saved": 3580,
+  "informalRepaidDaily": 2149,
+  "savedRepaidDaily": 1729
  },
  "lender": {
   "reviewCostPerApproval": 167,
@@ -57,11 +59,27 @@
    "contributionPerMarket": 22680,
    "officerCostPerMarket": 13225,
    "netPerMarket": 9455,
-   "breakEvenMarkets": 109
+   "breakEvenMarkets": 109,
+   "threeLoansAYear": {
+    "markets": 109,
+    "loans": 41202,
+    "staff": 3.6
+   },
+   "twoLoansAYear": {
+    "markets": 541,
+    "loans": 136332,
+    "staff": 18
+   },
+   "fourWholeStaff": {
+    "loans": 43535,
+    "markets": 116
+   },
+   "firstYearNetPerMarketWithAcquisition": -3145
   },
   "throughLenderApi": {
    "breakEvenApprovedLoans": 17085,
-   "breakEvenBorrowers": 5695
+   "breakEvenBorrowers": 5695,
+   "lenderKeepsAYear": 341700
   },
   "feeSensitivity": {
    "60": 25628,
