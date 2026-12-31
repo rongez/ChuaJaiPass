@@ -2,7 +2,7 @@
 
 ChuaJai Pass turns a fresh-market seller's bank statements into an **income pass**: categorised transactions, monthly sales and money kept, an evidence score, and an **indicative** loan amount, interest rate and repayment plan. It runs on the seller's device (or a lender's server) and offers an API for a bank app or LINE OA.
 
-> **Status, 26 December 2026 (v0.7.0): classroom prototype.** The classifier has been checked on only 163 real lines from two shops with one owner, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
+> **Status, 31 December 2026 (v0.7.1): classroom prototype.** The classifier has been checked on only 163 real lines from two shops with one owner, the evidence score is an **unvalidated baseline** (not a probability of default), and every loan figure is an **indicative estimate, not a credit decision**. Only a lender decides. See [Limits](#10-limits-and-honest-status).
 
 **[Download the Technical Specification (PDF)](docs/spec/ChuaJai-Pass-Technical-Specification.pdf?raw=1)**
 
@@ -175,6 +175,7 @@ Deploying for a bank app or LINE OA needs an HTTPS reverse proxy or cloud host i
 | `src/` | config, ingest, domain, engine, service, governance, server |
 | `ml/own/` | Classifier training, gate, promote, model versions ([README](ml/own/README.md)) |
 | `ml/public/` | Public data fetch (data itself git-ignored) |
+| `reports/archive/` | Documents from earlier prototypes. Their figures are out of date |
 | `lab/`, `v4/`, root `*.mjs` | PDF reader, earlier prototypes, CSV demo ([notes](docs/legacy-prototype.md)) |
 | `tests/` | Unit, integration, fictional fixtures (never served) |
 | `docs/` | Architecture, API, model cards |

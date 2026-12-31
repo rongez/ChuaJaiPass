@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 (31 December 2026)
+The app, the model (chuajai-v007) and the loan rules are the same as in 0.7.0. This version adds the results that the progress report uses.
+
+**Added**
+- `ml/experiments/decided-by.mjs`: which part of the app labels each payment, and how often it is right.
+- `ml/experiments/fairness-weak.mjs`: whether the margin benchmark still notices a shop that is doing worse than others of its type.
+- `ml/experiments/economics.mjs` compares reaching vendors with our own staff and through a lender's app.
+
+**Changed**
+- Reports from earlier prototypes moved to `reports/archive/`, because their figures are out of date.
 - Architecture is shown as a picture in the README, and the Technical Specification can be downloaded as a PDF, updated to v0.7.0 with new screenshots and the app's teal colours.
 - Fixed: a cash flow donut with only one group was drawn as a solid circle that hid its total.
 
